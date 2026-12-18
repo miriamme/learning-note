@@ -1,0 +1,897 @@
+<!-- generated: spring-notes -->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DAY 4. IoC / DI / Bean · Spring Boot 학습 노트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <a id="brand" href="index.html">Spring Boot 노트</a>
+    <nav aria-label="커리큘럼">
+      <h4>커리큘럼 · 17강</h4>
+      <a href="01.spring-boot.html"><b>01</b>DAY 1. Spring Boot 기본 개념</a>
+<a href="02.java-environment.html"><b>02</b>DAY 1. Java 개발 환경 설정</a>
+<a href="03.vscode.html"><b>03</b>DAY 1. VS Code 환경 설정</a>
+<a href="04.project.html"><b>04</b>DAY 1. 프로젝트 생성</a>
+<a href="05.maven.html"><b>05</b>DAY 1. Maven과 pom.xml</a>
+<a href="06.run-and-build.html"><b>06</b>DAY 1. 애플리케이션 실행과 빌드</a>
+<a href="07.controller.html"><b>07</b>DAY 2. Controller와 라우팅</a>
+<a href="08.http-parameters.html"><b>08</b>DAY 2. HTTP 요청 파라미터</a>
+<a href="09.thymeleaf.html"><b>09</b>DAY 3. Thymeleaf 화면 개발</a>
+<a href="10.ioc-di-bean.html" class="active" aria-current="page"><b>10</b>DAY 4. IoC / DI / Bean</a>
+<a href="11.service-repository.html"><b>11</b>DAY 5. Service와 Repository</a>
+<a href="12.mssql.html"><b>12</b>DAY 6. MSSQL 연동</a>
+<a href="13.jpa-hibernate.html"><b>13</b>DAY 7. JPA와 Hibernate</a>
+<a href="14.mybatis.html"><b>14</b>DAY 8. MyBatis와 프로시저</a>
+<a href="15.board-crud.html"><b>15</b>DAY 9. 게시판 CRUD</a>
+<a href="16.spring-security.html"><b>16</b>DAY 10. Spring Security</a>
+<a href="17.test-deploy.html"><b>17</b>DAY 11. 테스트와 배포</a>
+    </nav>
+  </aside>
+  <div id="veil"></div>
+  <main>
+    <header>
+      <button id="menu" aria-label="목차">목차</button>
+      <span id="crumb">Spring Boot　/　<b>10강</b></span>
+      <button id="search">강의 검색</button>
+      <button id="theme" aria-label="테마 변경">테마</button>
+    </header>
+    <article>
+      <div class="hero">
+        <canvas aria-hidden="true"></canvas>
+        <div class="over"><em>LESSON 10</em></div>
+        <h1>DAY 4. IoC / DI / Bean</h1>
+        <div class="summary">FreeBoard의 게시판 목록을 Controller에서 Service로 분리해 Spring이 객체를 만들고 연결하는 과정을 확인합니다. 이어서 알림 구현체 선택과 Bean의 생명주기를 실습합니다.</div>
+      </div>
+      <section id="lesson"><p><strong>실습 환경</strong> · Java 21, Spring Boot 4.x, Maven Wrapper, Lombok, Thymeleaf, Windows CMD</p>
+<p><strong>준비 사항</strong> · 9강에서 사용한 <code>BoardDto(int id, String title, String content, String writer)</code>와 <code>templates/board/list.html</code>을 그대로 사용합니다. Java 파일 경로는 <code>src/main/java/com/example/freeboard/</code> 기준입니다. 서버 포트를 변경했다면 아래 8080을 실제 포트로 바꾸세요.</p>
+<h2>1. IoC, DI, Bean의 관계</h2>
+<p>게시판 목록을 출력하려면 Controller에 게시물을 조회할 Service가 필요합니다. 이때 <strong>누가 객체를 만들고, 어떻게 전달하며, 얼마 동안 공유할지</strong>를 나누어 생각하면 구조가 보입니다.</p>
+<table>
+<thead>
+<tr>
+<th>용어</th>
+<th>의미</th>
+<th>FreeBoard에서 확인할 부분</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IoC · Inversion of Control</td>
+<td>객체 생성과 연결을 컨테이너에 맡기는 설계 원칙</td>
+<td>Controller가 Service를 직접 생성하지 않음</td>
+</tr>
+<tr>
+<td>DI · Dependency Injection</td>
+<td>필요한 객체를 외부에서 전달하는 방식</td>
+<td>생성자로 BoardService를 받음</td>
+</tr>
+<tr>
+<td>Bean</td>
+<td>Spring 컨테이너가 관리하는 객체</td>
+<td>BoardViewController, BoardServiceImpl</td>
+</tr>
+<tr>
+<td>ApplicationContext</td>
+<td>Bean 등록 정보와 조회 기능 등을 제공하는 컨테이너 인터페이스</td>
+<td>타입 또는 이름으로 Bean 조회</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Bean 인스턴스를 언제 만들고 공유할지 결정하는 규칙</td>
+<td>singleton, request, prototype</td>
+</tr>
+</tbody></table>
+<p>DI는 IoC를 구현하는 대표적인 방법입니다. 직접 <code>new</code>로 생성한 DTO나 지역 변수도 애플리케이션의 객체지만, 자동으로 Spring Bean이 되지는 않습니다.</p>
+<h2>2. 의존성 주입이 없는 경우</h2>
+<p>아래는 구조를 비교하기 위한 예시입니다. 프로젝트에 추가할 실습 코드는 6절부터 시작합니다.</p>
+<pre><code class="language-java"><span class="tok-keyword">class</span> <span class="tok-type">BoardService</span> {
+    <span class="tok-type">String</span> <span class="tok-method">getTitle</span>() {
+        <span class="tok-keyword">return</span> <span class="tok-string">&quot;자유게시판&quot;</span>;
+    }
+}
+
+<span class="tok-keyword">class</span> <span class="tok-type">BoardController</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">BoardService</span> service = <span class="tok-keyword">new</span> <span class="tok-type">BoardService</span>();
+
+    <span class="tok-type">String</span> <span class="tok-method">list</span>() {
+        <span class="tok-keyword">return</span> service.<span class="tok-method">getTitle</span>();
+    }
+}
+</code></pre>
+<p>Controller가 Service의 구체 타입과 생성 방법을 모두 알고 있습니다. 나중에 BoardService 생성자에 Repository가 추가되면 Controller도 객체 생성 방법을 바꿔야 합니다.</p>
+<pre><code class="language-java"><span class="tok-keyword">class</span> <span class="tok-type">BoardController</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">BoardService</span> service;
+
+    <span class="tok-type">BoardController</span>(<span class="tok-type">BoardService</span> service) {
+        <span class="tok-keyword">this</span>.service = service;
+    }
+}
+</code></pre>
+<p>이제 호출자가 Service를 준비합니다. 테스트에서는 테스트 코드가, 실제 서비스에서는 Spring이 이 역할을 맡을 수 있습니다. 이 예시처럼 인터페이스 없이도 생성자 주입은 가능합니다.</p>
+<h2>3. ASP.NET Core와 Spring Boot 비교</h2>
+<p>ASP.NET Core 기본 DI 컨테이너에서는 서비스 타입, 구현 타입, 수명을 등록할 때 함께 지정할 수 있습니다.</p>
+<pre><code class="language-csharp">builder.<span class="tok-type">Services</span>.<span class="tok-type">AddSingleton</span>&lt;<span class="tok-type">IBoardService</span>, <span class="tok-type">BoardService</span>&gt;();
+
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">BoardController</span> : <span class="tok-type">Controller</span>
+{
+    <span class="tok-keyword">private</span> <span class="tok-keyword">readonly</span> <span class="tok-type">IBoardService</span> _service;
+
+    <span class="tok-keyword">public</span> <span class="tok-type">BoardController</span>(<span class="tok-type">IBoardService</span> service)
+    {
+        _service = service;
+    }
+}
+</code></pre>
+<p>Spring에서 <code>@Service</code>를 붙인 구현체가 컴포넌트 스캔에 포함되면 기본 스코프는 singleton입니다. 생성자 주입을 사용하더라도 <code>@RequestScope</code> 등으로 수명을 따로 지정할 수 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th>비교 항목</th>
+<th>ASP.NET Core</th>
+<th>Spring</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>서비스 등록</td>
+<td>builder.Services</td>
+<td>컴포넌트 스캔 또는 @Bean</td>
+</tr>
+<tr>
+<td>단일 인스턴스</td>
+<td>AddSingleton</td>
+<td>기본 singleton</td>
+</tr>
+<tr>
+<td>요청 범위</td>
+<td>일반적인 웹 요청의 AddScoped</td>
+<td>@RequestScope</td>
+</tr>
+<tr>
+<td>매번 새로 조회</td>
+<td>AddTransient와 유사</td>
+<td>prototype</td>
+</tr>
+<tr>
+<td>복수 구현체</td>
+<td>IEnumerable&lt;T&gt;</td>
+<td>List&lt;T&gt;</td>
+</tr>
+<tr>
+<td>특정 구현체</td>
+<td>Keyed Services</td>
+<td>@Qualifier 등</td>
+</tr>
+</tbody></table>
+<p>ASP.NET Core의 Scope는 웹 요청 밖에서도 만들 수 있습니다. Spring의 request는 HTTP 요청에 결합되어 있습니다. 두 개념은 쓰임이 겹치지만 범위가 완전히 같지는 않습니다.</p>
+<h2>4. Bean 등록 방법</h2>
+<table>
+<thead>
+<tr>
+<th>선언</th>
+<th>적용 대상</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@Component</code></td>
+<td>클래스</td>
+<td>범용 컴포넌트</td>
+</tr>
+<tr>
+<td><code>@Controller</code></td>
+<td>클래스</td>
+<td>MVC 요청과 화면 처리</td>
+</tr>
+<tr>
+<td><code>@RestController</code></td>
+<td>클래스</td>
+<td>반환값을 응답 본문으로 처리</td>
+</tr>
+<tr>
+<td><code>@Service</code></td>
+<td>클래스</td>
+<td>업무 규칙과 유스케이스 처리</td>
+</tr>
+<tr>
+<td><code>@Repository</code></td>
+<td>클래스</td>
+<td>데이터 접근, 예외 변환 대상 표시</td>
+</tr>
+<tr>
+<td><code>@Configuration</code></td>
+<td>클래스</td>
+<td>설정 및 Bean 생성 방법 선언</td>
+</tr>
+<tr>
+<td><code>@Bean</code></td>
+<td>메서드</td>
+<td>메서드가 반환한 객체를 등록</td>
+</tr>
+</tbody></table>
+<p>직접 작성한 클래스는 역할에 맞춰 컴포넌트 계열 어노테이션을 붙입니다. 생성 옵션이 필요한 외부 라이브러리 객체라면 설정 클래스에서 <code>@Bean</code> 메서드로 만드는 방식이 편리합니다. 같은 구현체를 두 방식으로 중복 등록하면 예상보다 많은 후보가 생길 수 있습니다.</p>
+<h2>5. Component Scan</h2>
+<pre><code class="language-text">com.example
+├── freeboard
+│   ├── FreeboardApplication.java  (@SpringBootApplication)
+│   ├── controller
+│   ├── service
+│   ├── repository
+│   ├── component
+│   ├── config
+│   └── dto
+└── common
+</code></pre>
+<p>기본 스캔은 메인 클래스가 속한 <code>com.example.freeboard</code>와 그 하위 패키지를 대상으로 합니다. 형제 패키지 <code>com.example.common</code>은 기본 범위 밖입니다. dto 폴더가 검색 범위에 있어도 일반 record는 등록 대상이 아닙니다.</p>
+<blockquote>
+<p>Bean을 찾지 못하면 구현 클래스의 어노테이션, 파일 상단의 package 선언, 메인 클래스 위치를 차례로 확인하세요. 후보가 여러 개라는 오류라면 13절의 선택 규칙을 확인합니다.</p>
+</blockquote>
+<h2>6. BoardService 생성</h2>
+<p>이번 실습에서는 인터페이스와 구현체를 나눠 주입 과정을 확인합니다. 단일 구현체로 충분한 프로젝트에서는 구현 클래스 하나에 <code>@Service</code>를 붙여도 됩니다.</p>
+<h3>service/BoardService.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.service;
+
+<span class="tok-keyword">import</span> java.util.<span class="tok-type">List</span>;
+<span class="tok-keyword">import</span> com.example.freeboard.dto.<span class="tok-type">BoardDto</span>;
+
+<span class="tok-keyword">public</span> <span class="tok-keyword">interface</span> <span class="tok-type">BoardService</span> {
+    <span class="tok-type">List</span>&lt;<span class="tok-type">BoardDto</span>&gt; <span class="tok-method">getList</span>();
+    <span class="tok-type">BoardDto</span> <span class="tok-method">getById</span>(<span class="tok-keyword">int</span> id);
+    <span class="tok-keyword">int</span> <span class="tok-method">getTotalCount</span>();
+}
+</code></pre>
+<h3>service/BoardServiceImpl.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.service;
+
+<span class="tok-keyword">import</span> java.util.<span class="tok-type">List</span>;
+<span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Service</span>;
+<span class="tok-keyword">import</span> com.example.freeboard.dto.<span class="tok-type">BoardDto</span>;
+
+<span class="tok-annotation">@Service</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">BoardServiceImpl</span> <span class="tok-keyword">implements</span> <span class="tok-type">BoardService</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">List</span>&lt;<span class="tok-type">BoardDto</span>&gt; boards = <span class="tok-type">List</span>.<span class="tok-method">of</span>(
+        <span class="tok-keyword">new</span> <span class="tok-type">BoardDto</span>(<span class="tok-number">1</span>, <span class="tok-string">&quot;첫 번째 게시물&quot;</span>, <span class="tok-string">&quot;내용 1&quot;</span>, <span class="tok-string">&quot;admin&quot;</span>),
+        <span class="tok-keyword">new</span> <span class="tok-type">BoardDto</span>(<span class="tok-number">2</span>, <span class="tok-string">&quot;두 번째 게시물&quot;</span>, <span class="tok-string">&quot;내용 2&quot;</span>, <span class="tok-string">&quot;user01&quot;</span>),
+        <span class="tok-keyword">new</span> <span class="tok-type">BoardDto</span>(<span class="tok-number">3</span>, <span class="tok-string">&quot;세 번째 게시물&quot;</span>, <span class="tok-string">&quot;내용 3&quot;</span>, <span class="tok-string">&quot;user02&quot;</span>)
+    );
+
+    <span class="tok-annotation">@Override</span>
+    <span class="tok-keyword">public</span> <span class="tok-type">List</span>&lt;<span class="tok-type">BoardDto</span>&gt; <span class="tok-method">getList</span>() {
+        <span class="tok-keyword">return</span> boards;
+    }
+
+    <span class="tok-annotation">@Override</span>
+    <span class="tok-keyword">public</span> <span class="tok-type">BoardDto</span> <span class="tok-method">getById</span>(<span class="tok-keyword">int</span> id) {
+        <span class="tok-keyword">return</span> boards.<span class="tok-method">stream</span>()
+            .<span class="tok-method">filter</span>(board -&gt; board.<span class="tok-method">id</span>() == id)
+            .<span class="tok-method">findFirst</span>()
+            .<span class="tok-method">orElse</span>(<span class="tok-number">null</span>);
+    }
+
+    <span class="tok-annotation">@Override</span>
+    <span class="tok-keyword">public</span> <span class="tok-keyword">int</span> <span class="tok-method">getTotalCount</span>() {
+        <span class="tok-keyword">return</span> boards.<span class="tok-method">size</span>();
+    }
+}
+</code></pre>
+<p><code>implements</code>로 인터페이스 구현을 선언하고 <code>@Override</code>로 메서드 시그니처를 검증합니다. <code>List.of</code>로 만든 목록은 변경할 수 없습니다. 이 단계는 조회 전용입니다.</p>
+<h3>Stream API와 LINQ</h3>
+<pre><code class="language-csharp"><span class="tok-keyword">return</span> boards.<span class="tok-type">FirstOrDefault</span>(board =&gt; board.<span class="tok-type">Id</span> == id);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Java Stream</th>
+<th>C# LINQ</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>filter</td>
+<td>Where</td>
+<td>필터링</td>
+</tr>
+<tr>
+<td>map</td>
+<td>Select</td>
+<td>값 변환</td>
+</tr>
+<tr>
+<td>findFirst().orElse(null)</td>
+<td>참조 타입의 FirstOrDefault</td>
+<td>첫 결과 또는 null</td>
+</tr>
+<tr>
+<td>anyMatch</td>
+<td>Any</td>
+<td>조건 충족 여부</td>
+</tr>
+<tr>
+<td>skip / limit</td>
+<td>Skip / Take</td>
+<td>범위 선택</td>
+</tr>
+<tr>
+<td>sorted</td>
+<td>OrderBy</td>
+<td>정렬</td>
+</tr>
+<tr>
+<td>toList</td>
+<td>ToList</td>
+<td>목록 생성</td>
+</tr>
+</tbody></table>
+<p>Java의 <code>findFirst()</code>는 <code>Optional&lt;T&gt;</code>를 반환합니다. 이번에는 기존 반환 타입을 유지하려고 <code>orElse(null)</code>로 변환했습니다. <code>Stream.toList()</code>의 결과는 수정할 수 없습니다.</p>
+<h2>7. Controller에 Service 주입</h2>
+<p>9강의 <code>controller/BoardViewController.java</code>를 아래 코드로 <strong>교체</strong>합니다. 같은 URL의 이전 메서드를 남기면 중복 매핑이 발생할 수 있습니다.</p>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.controller;
+
+<span class="tok-keyword">import</span> com.example.freeboard.service.<span class="tok-type">BoardService</span>;
+<span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Controller</span>;
+<span class="tok-keyword">import</span> org.springframework.ui.<span class="tok-type">Model</span>;
+<span class="tok-keyword">import</span> org.springframework.web.bind.annotation.<span class="tok-type">GetMapping</span>;
+<span class="tok-keyword">import</span> org.springframework.web.bind.annotation.<span class="tok-type">RequestMapping</span>;
+
+<span class="tok-annotation">@Controller</span>
+<span class="tok-annotation">@RequestMapping</span>(<span class="tok-string">&quot;/mvc/board&quot;</span>)
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">BoardViewController</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">BoardService</span> boardService;
+
+    <span class="tok-keyword">public</span> <span class="tok-type">BoardViewController</span>(<span class="tok-type">BoardService</span> boardService) {
+        <span class="tok-keyword">this</span>.boardService = boardService;
+    }
+
+    <span class="tok-annotation">@GetMapping</span>(<span class="tok-string">&quot;/list&quot;</span>)
+    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">list</span>(<span class="tok-type">Model</span> model) {
+        model.<span class="tok-method">addAttribute</span>(<span class="tok-string">&quot;title&quot;</span>, <span class="tok-string">&quot;자유게시판&quot;</span>);
+        model.<span class="tok-method">addAttribute</span>(<span class="tok-string">&quot;boards&quot;</span>, boardService.<span class="tok-method">getList</span>());
+        model.<span class="tok-method">addAttribute</span>(<span class="tok-string">&quot;totalCount&quot;</span>, boardService.<span class="tok-method">getTotalCount</span>());
+        <span class="tok-keyword">return</span> <span class="tok-string">&quot;board/list&quot;</span>;
+    }
+}
+</code></pre>
+<p>프로젝트 루트에서 실행합니다.</p>
+<pre><code class="language-cmd"><span class="tok-keyword">mvnw.cmd</span> spring-boot:run
+</code></pre>
+<p>새 CMD 창에서 확인합니다.</p>
+<pre><code class="language-cmd"><span class="tok-keyword">curl</span> <span class="tok-type">-i</span> <span class="tok-string">http://localhost:8080/mvc/board/list</span>
+</code></pre>
+<p>브라우저에서는 게시물 세 건이 보여야 합니다. Controller는 <code>BoardService</code> 타입만 알고, 컨테이너가 그 타입을 구현한 <code>BoardServiceImpl</code> 인스턴스를 전달합니다.</p>
+<h2>8. 의존성 주입의 세 가지 방식</h2>
+<p>아래 세 코드는 같은 역할을 설명하는 대안입니다. 한 클래스에 모두 적용하지 않습니다.</p>
+<h3>8.1 생성자 주입</h3>
+<pre><code class="language-java"><span class="tok-annotation">@Service</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">SampleService</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">BoardService</span> boardService;
+
+    <span class="tok-keyword">public</span> <span class="tok-type">SampleService</span>(<span class="tok-type">BoardService</span> boardService) {
+        <span class="tok-keyword">this</span>.boardService = boardService;
+    }
+}
+</code></pre>
+<p>필수 의존성이 생성자에 드러나고 <code>final</code>로 참조 재할당을 막을 수 있습니다. 생성자가 하나라면 <code>@Autowired</code>를 생략할 수 있습니다. 테스트에서도 <code>new SampleService(fakeBoardService)</code>처럼 직접 생성할 수 있습니다.</p>
+<h3>8.2 필드 주입</h3>
+<pre><code class="language-java"><span class="tok-annotation">@Service</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">SampleService</span> {
+    <span class="tok-annotation">@Autowired</span>
+    <span class="tok-keyword">private</span> <span class="tok-type">BoardService</span> boardService;
+}
+</code></pre>
+<p>Spring이 객체를 생성한 뒤 필드를 채웁니다. 테스트에서 직접 <code>new SampleService()</code>를 호출하면 Spring의 주입 과정이 실행되지 않아 필드가 null로 남습니다.</p>
+<h3>8.3 Setter 주입</h3>
+<pre><code class="language-java"><span class="tok-annotation">@Service</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">SampleService</span> {
+    <span class="tok-keyword">private</span> <span class="tok-type">BoardService</span> boardService;
+
+    <span class="tok-annotation">@Autowired</span>
+    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">setBoardService</span>(<span class="tok-type">BoardService</span> boardService) {
+        <span class="tok-keyword">this</span>.boardService = boardService;
+    }
+}
+</code></pre>
+<p>Setter 주입도 <code>@Autowired</code>의 기본값은 필수입니다. 선택적으로 만들려면 <code>@Autowired(required = false)</code>를 사용하고 호출되지 않았을 때의 동작을 설계합니다. 이 예제의 import는 <code>org.springframework.beans.factory.annotation.Autowired</code>입니다.</p>
+<h2>9. Lombok과 생성자 주입</h2>
+<p>7절에서 생성자를 지우고 클래스에 <code>@RequiredArgsConstructor</code>를 추가합니다. 다음은 변경되는 부분입니다.</p>
+<pre><code class="language-java"><span class="tok-keyword">import</span> lombok.<span class="tok-type">RequiredArgsConstructor</span>;
+
+<span class="tok-annotation">@Controller</span>
+<span class="tok-annotation">@RequestMapping</span>(<span class="tok-string">&quot;/mvc/board&quot;</span>)
+<span class="tok-annotation">@RequiredArgsConstructor</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">BoardViewController</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">BoardService</span> boardService;
+
+    <span class="tok-comment">// 7절의 list(Model model) 메서드를 그대로 유지합니다.</span>
+}
+</code></pre>
+<p>Lombok은 초기화되지 않은 <code>final</code> 필드와 초기화되지 않은 <code>@NonNull</code> 필드에 대한 생성자를 컴파일 시 생성합니다. Spring이 이 생성자를 호출합니다. 동일한 생성자를 직접 작성해 두면 중복 선언 오류가 발생합니다.</p>
+<table>
+<thead>
+<tr>
+<th>어노테이션</th>
+<th>생성하는 코드</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>@Getter / @Setter</td>
+<td>접근자 / 변경자</td>
+</tr>
+<tr>
+<td>@RequiredArgsConstructor</td>
+<td>필수 필드 생성자</td>
+</tr>
+<tr>
+<td>@NoArgsConstructor / @AllArgsConstructor</td>
+<td>인자 없는 생성자 / 전체 필드 생성자</td>
+</tr>
+<tr>
+<td>@ToString / @EqualsAndHashCode</td>
+<td>문자열 표현 / 동등성 및 해시</td>
+</tr>
+<tr>
+<td>@Data</td>
+<td>접근자, 변경자, 동등성 등 묶음</td>
+</tr>
+<tr>
+<td>@Builder</td>
+<td>빌더</td>
+</tr>
+<tr>
+<td>@Slf4j</td>
+<td>로거 필드</td>
+</tr>
+</tbody></table>
+<p><strong>List는 필드 선언만으로 주입될까요?</strong> <code>private List&lt;NotificationService&gt; services;</code>만 작성하면 값이 들어오지 않습니다. <code>@RequiredArgsConstructor</code>와 초기화되지 않은 <code>private final List&lt;NotificationService&gt; services;</code>를 함께 사용하면 생성자 주입이 일어납니다.</p>
+<h2>10. @Configuration과 @Bean</h2>
+<p>날짜와 시간을 조회하는 코드를 테스트하려면 시간의 출처를 바꿀 수 있어야 합니다. 서울 시간대를 사용하는 <code>Clock</code>을 Bean으로 등록해 봅니다.</p>
+<h3>config/AppConfig.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.config;
+
+<span class="tok-keyword">import</span> java.time.<span class="tok-type">Clock</span>;
+<span class="tok-keyword">import</span> java.time.<span class="tok-type">ZoneId</span>;
+<span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Bean</span>;
+<span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Configuration</span>;
+
+<span class="tok-annotation">@Configuration</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">AppConfig</span> {
+    <span class="tok-annotation">@Bean</span>
+    <span class="tok-keyword">public</span> <span class="tok-type">Clock</span> <span class="tok-method">appClock</span>() {
+        <span class="tok-keyword">return</span> <span class="tok-type">Clock</span>.<span class="tok-method">system</span>(<span class="tok-type">ZoneId</span>.<span class="tok-method">of</span>(<span class="tok-string">&quot;Asia/Seoul&quot;</span>));
+    }
+}
+</code></pre>
+<h3>service/DateService.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.service;
+
+<span class="tok-keyword">import</span> java.time.<span class="tok-type">Clock</span>;
+<span class="tok-keyword">import</span> java.time.<span class="tok-type">LocalDateTime</span>;
+<span class="tok-keyword">import</span> java.time.format.<span class="tok-type">DateTimeFormatter</span>;
+<span class="tok-keyword">import</span> lombok.<span class="tok-type">RequiredArgsConstructor</span>;
+<span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Service</span>;
+
+<span class="tok-annotation">@Service</span>
+<span class="tok-annotation">@RequiredArgsConstructor</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">DateService</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">Clock</span> appClock;
+
+    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">getCurrentDateTime</span>() {
+        <span class="tok-keyword">return</span> <span class="tok-type">LocalDateTime</span>.<span class="tok-method">now</span>(appClock)
+            .<span class="tok-method">format</span>(<span class="tok-type">DateTimeFormatter</span>.<span class="tok-method">ofPattern</span>(<span class="tok-string">&quot;yyyy-MM-dd HH:mm:ss&quot;</span>));
+    }
+}
+</code></pre>
+<h3>controller/DateController.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.controller;
+
+<span class="tok-keyword">import</span> com.example.freeboard.service.<span class="tok-type">DateService</span>;
+<span class="tok-keyword">import</span> lombok.<span class="tok-type">RequiredArgsConstructor</span>;
+<span class="tok-keyword">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="tok-annotation">@RestController</span>
+<span class="tok-annotation">@RequiredArgsConstructor</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">DateController</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">DateService</span> dateService;
+
+    <span class="tok-annotation">@GetMapping</span>(<span class="tok-string">&quot;/date&quot;</span>)
+    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">date</span>() {
+        <span class="tok-keyword">return</span> <span class="tok-string">&quot;현재 시간: %s&quot;</span>.<span class="tok-method">formatted</span>(dateService.<span class="tok-method">getCurrentDateTime</span>());
+    }
+}
+</code></pre>
+<pre><code class="language-cmd"><span class="tok-keyword">curl</span> <span class="tok-string">http://localhost:8080/date</span>
+</code></pre>
+<p>기본 Bean 이름은 메서드 이름인 <code>appClock</code>입니다. 테스트에서는 <code>Clock.fixed(...)</code>로 만든 객체를 DateService 생성자에 전달해 출력값을 고정할 수 있습니다.</p>
+<h2>11. Bean Scope와 성능</h2>
+<table>
+<thead>
+<tr>
+<th>Spring 스코프</th>
+<th>인스턴스를 공유하는 범위</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>singleton</td>
+<td>같은 컨테이너의 동일한 Bean 정의</td>
+</tr>
+<tr>
+<td>prototype</td>
+<td>컨테이너에 새로 요청할 때마다 생성</td>
+</tr>
+<tr>
+<td>request</td>
+<td>하나의 HTTP 요청</td>
+</tr>
+<tr>
+<td>session</td>
+<td>하나의 HTTP 세션</td>
+</tr>
+<tr>
+<td>application</td>
+<td>하나의 ServletContext</td>
+</tr>
+<tr>
+<td>websocket</td>
+<td>하나의 WebSocket 세션</td>
+</tr>
+</tbody></table>
+<h3>Singleton과 Scoped의 비용 비교</h3>
+<p>요청마다 서로 다른 Service 5개와 Repository 5개를 모두 한 번 이상 사용하고, 초당 1,000건이 들어온다고 가정합니다. 모든 객체가 singleton이면 컨테이너 하나에서 해당 Bean 10개를 공유합니다. 모두 요청 범위라면 1초 동안 대상 객체가 10,000개 생성됩니다. 프록시와 DTO 등은 제외한 단순 계산입니다.</p>
+<p>생성자 실행과 객체 할당은 줄어들 수 있습니다. 그러나 누적 할당량은 현재 메모리 점유량과 다릅니다. 실제 응답 속도는 DB 작업, 네트워크 지연, 공유 자원 경합에도 영향을 받습니다. 동일한 부하에서 처리량, 95백분위 응답 시간, 할당량, GC 시간을 함께 비교하세요.</p>
+<h3>사용자별 상태를 공유하지 않기</h3>
+<pre><code class="language-java"><span class="tok-comment">// 위험한 예: 여러 요청이 같은 필드를 덮어쓸 수 있습니다.</span>
+<span class="tok-keyword">private</span> <span class="tok-type">String</span> currentUser;
+</code></pre>
+<pre><code class="language-java"><span class="tok-comment">// 사용자별 값은 호출 인자로 전달합니다.</span>
+<span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">getUserMessage</span>(<span class="tok-type">String</span> userId) {
+    <span class="tok-keyword">return</span> <span class="tok-string">&quot;현재 사용자: %s&quot;</span>.<span class="tok-method">formatted</span>(userId);
+}
+</code></pre>
+<p><code>final</code>은 참조를 다시 대입하지 못하게 합니다. 참조 대상이 변경 가능한 목록이면 내부 데이터의 스레드 안전성은 별도로 보장해야 합니다. <code>synchronized</code>를 무분별하게 추가하면 한 번에 한 스레드만 실행되어 병목이 생길 수 있습니다.</p>
+<h3>EF Core와 JPA에서 DB 작업을 처리하는 방식</h3>
+<p>EF Core의 <code>AddDbContext</code>는 기본적으로 Scoped입니다. Singleton 서비스가 Scoped DbContext를 생성자에 직접 보관하면 요청보다 오래 살아남는 문제가 생깁니다. 요청 범위에서 사용하거나, 독립 작업 단위가 필요하면 <code>IDbContextFactory&lt;TContext&gt;</code>로 생성하고 사용 후 해제합니다.</p>
+<p>Spring JPA의 일반적인 트랜잭션 범위 구성에서는 공유 EntityManager 프록시가 현재 트랜잭션과 연결된 실제 EntityManager에 작업을 위임합니다. 실제 영속성 객체 한 개를 여러 요청이 동시에 사용해도 된다는 뜻은 아닙니다.</p>
+<h2>12. Scope 실습 — 요청을 두 번 보내기</h2>
+<p>다음 세 클래스를 각각 별도 파일로 만듭니다. 매번 같은 서버 프로세스에서 호출해야 결과를 비교할 수 있습니다.</p>
+<h3>component/SingletonBean.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.component;
+
+<span class="tok-keyword">import</span> java.util.<span class="tok-type">UUID</span>;
+<span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;
+
+<span class="tok-annotation">@Component</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">SingletonBean</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">String</span> id = <span class="tok-type">UUID</span>.<span class="tok-method">randomUUID</span>().<span class="tok-method">toString</span>();
+
+    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">getId</span>() {
+        <span class="tok-keyword">return</span> id;
+    }
+}
+</code></pre>
+<h3>component/PrototypeBean.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.component;
+
+<span class="tok-keyword">import</span> java.util.<span class="tok-type">UUID</span>;
+<span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Scope</span>;
+<span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;
+
+<span class="tok-annotation">@Component</span>
+<span class="tok-annotation">@Scope</span>(<span class="tok-string">&quot;prototype&quot;</span>)
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">PrototypeBean</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">String</span> id = <span class="tok-type">UUID</span>.<span class="tok-method">randomUUID</span>().<span class="tok-method">toString</span>();
+
+    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">getId</span>() {
+        <span class="tok-keyword">return</span> id;
+    }
+}
+</code></pre>
+<h3>controller/BeanController.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.controller;
+
+<span class="tok-keyword">import</span> com.example.freeboard.component.<span class="tok-type">PrototypeBean</span>;
+<span class="tok-keyword">import</span> com.example.freeboard.component.<span class="tok-type">SingletonBean</span>;
+<span class="tok-keyword">import</span> lombok.<span class="tok-type">RequiredArgsConstructor</span>;
+<span class="tok-keyword">import</span> org.springframework.beans.factory.<span class="tok-type">ObjectProvider</span>;
+<span class="tok-keyword">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="tok-annotation">@RestController</span>
+<span class="tok-annotation">@RequiredArgsConstructor</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">BeanController</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">SingletonBean</span> singletonBean;
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">ObjectProvider</span>&lt;<span class="tok-type">PrototypeBean</span>&gt; prototypeProvider;
+
+    <span class="tok-annotation">@GetMapping</span>(<span class="tok-string">&quot;/bean/singleton&quot;</span>)
+    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">singleton</span>() {
+        <span class="tok-keyword">return</span> <span class="tok-string">&quot;Singleton ID: %s&quot;</span>.<span class="tok-method">formatted</span>(singletonBean.<span class="tok-method">getId</span>());
+    }
+
+    <span class="tok-annotation">@GetMapping</span>(<span class="tok-string">&quot;/bean/prototype&quot;</span>)
+    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">prototype</span>() {
+        <span class="tok-keyword">return</span> <span class="tok-string">&quot;Prototype ID: %s&quot;</span>.<span class="tok-method">formatted</span>(prototypeProvider.<span class="tok-method">getObject</span>().<span class="tok-method">getId</span>());
+    }
+}
+</code></pre>
+<pre><code class="language-cmd"><span class="tok-keyword">curl</span> <span class="tok-string">http://localhost:8080/bean/singleton</span>
+<span class="tok-keyword">curl</span> <span class="tok-string">http://localhost:8080/bean/singleton</span>
+<span class="tok-keyword">curl</span> <span class="tok-string">http://localhost:8080/bean/prototype</span>
+<span class="tok-keyword">curl</span> <span class="tok-string">http://localhost:8080/bean/prototype</span>
+</code></pre>
+<p><strong>예상 결과</strong> · 앞의 두 ID는 같고 뒤의 두 ID는 다릅니다. singleton Controller에 prototype 객체 자체를 생성자로 받으면 Controller 생성 시점에 한 번만 주입됩니다. <code>ObjectProvider.getObject()</code>는 호출할 때마다 컨테이너에서 다시 조회합니다.</p>
+<blockquote>
+<p>추가 실습 · PrototypeBean의 <code>@Scope(&quot;prototype&quot;)</code>을 <code>@RequestScope</code>로 바꾸고 <code>org.springframework.web.context.annotation.RequestScope</code>를 import하세요. 같은 요청 안에서 두 번 getId()를 호출하면 같은 ID가 나오고, 다음 요청에서는 달라집니다. 비교 후 원래 코드로 복원하세요.</p>
+</blockquote>
+<h2>13. 같은 인터페이스를 구현한 Bean이 여러 개인 경우</h2>
+<p><strong>단일 객체에 send()를 한 번 호출하면 그 객체의 구현만 실행됩니다.</strong> Spring이 선택할 후보가 두 개이고 다른 선택 조건이 없다면, 단일 타입 주입을 해결하지 못해 일반적으로 시작 중 <code>NoUniqueBeanDefinitionException</code>이 발생합니다.</p>
+<table>
+<thead>
+<tr>
+<th>목적</th>
+<th>방법</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>기본 발송 수단 설정</td>
+<td>이메일 구현체에 <code>@Primary</code></td>
+<td>기본 후보로 이메일 선택</td>
+</tr>
+<tr>
+<td>SMS 고정</td>
+<td>생성자 인자에 <code>@Qualifier(&quot;sms&quot;)</code></td>
+<td>SMS 객체 하나 선택</td>
+</tr>
+<tr>
+<td>등록된 수단 전체 사용</td>
+<td><code>List&lt;NotificationService&gt;</code></td>
+<td>목록의 각 항목에 send 호출</td>
+</tr>
+<tr>
+<td>실행 시 이름으로 선택</td>
+<td><code>Map&lt;String, NotificationService&gt;</code></td>
+<td>Bean 이름을 키로 조회</td>
+</tr>
+</tbody></table>
+<h3>실습 — 이메일만 발송하거나 모든 채널에 발송하기</h3>
+<p>하나의 파일에 두 알림 Bean을 등록하고 이름으로 한 개를 선택하거나 반복문으로 모두 호출합니다. 콘솔 출력만 수행합니다.</p>
+<h3>service/NotificationManager.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.service;
+<span class="tok-keyword">import</span> java.util.<span class="tok-type">Map</span>;
+<span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Service</span>;
+<span class="tok-keyword">import</span> lombok.<span class="tok-type">RequiredArgsConstructor</span>;
+
+<span class="tok-keyword">interface</span> <span class="tok-type">NotificationService</span> {
+    <span class="tok-keyword">void</span> <span class="tok-method">send</span>(<span class="tok-type">String</span> message);
+}
+
+<span class="tok-annotation">@Service</span>(<span class="tok-string">&quot;email&quot;</span>)
+<span class="tok-keyword">class</span> <span class="tok-type">EmailNotification</span> <span class="tok-keyword">implements</span> <span class="tok-type">NotificationService</span> {
+    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">send</span>(<span class="tok-type">String</span> message) {
+        <span class="tok-type">System</span>.out.<span class="tok-method">println</span>(<span class="tok-string">&quot;이메일: %s&quot;</span>.<span class="tok-method">formatted</span>(message));
+    }
+}
+
+<span class="tok-annotation">@Service</span>(<span class="tok-string">&quot;sms&quot;</span>)
+<span class="tok-keyword">class</span> <span class="tok-type">SmsNotification</span> <span class="tok-keyword">implements</span> <span class="tok-type">NotificationService</span> {
+    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">send</span>(<span class="tok-type">String</span> message) {
+        <span class="tok-type">System</span>.out.<span class="tok-method">println</span>(<span class="tok-string">&quot;SMS: %s&quot;</span>.<span class="tok-method">formatted</span>(message));
+    }
+}
+
+<span class="tok-annotation">@Service</span>
+<span class="tok-annotation">@RequiredArgsConstructor</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">NotificationManager</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">Map</span>&lt;<span class="tok-type">String</span>, <span class="tok-type">NotificationService</span>&gt; services;
+
+    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">notifyUser</span>(<span class="tok-type">String</span> type, <span class="tok-type">String</span> message) {
+        <span class="tok-keyword">if</span> (<span class="tok-string">&quot;all&quot;</span>.<span class="tok-method">equals</span>(type)) {
+            services.<span class="tok-method">values</span>().<span class="tok-method">forEach</span>(s -&gt; s.<span class="tok-method">send</span>(message));
+            <span class="tok-keyword">return</span>;
+        }
+        <span class="tok-keyword">var</span> service = services.<span class="tok-keyword">get</span>(type);
+        <span class="tok-keyword">if</span> (service == <span class="tok-number">null</span>) {
+            <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">IllegalArgumentException</span>(<span class="tok-string">&quot;알 수 없는 유형: %s&quot;</span>.<span class="tok-method">formatted</span>(type));
+        }
+        service.<span class="tok-method">send</span>(message);
+    }
+}
+</code></pre>
+<h3>controller/NotificationController.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.controller;
+<span class="tok-keyword">import</span> com.example.freeboard.service.<span class="tok-type">NotificationManager</span>;
+<span class="tok-keyword">import</span> lombok.<span class="tok-type">RequiredArgsConstructor</span>;
+<span class="tok-keyword">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="tok-annotation">@RestController</span>
+<span class="tok-annotation">@RequiredArgsConstructor</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">NotificationController</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">NotificationManager</span> manager;
+
+    <span class="tok-annotation">@PostMapping</span>(<span class="tok-string">&quot;/demo/notify/{type}&quot;</span>)
+    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">send</span>(<span class="tok-annotation">@PathVariable</span>(<span class="tok-string">&quot;type&quot;</span>) <span class="tok-type">String</span> type) {
+        manager.<span class="tok-method">notifyUser</span>(type, <span class="tok-string">&quot;결재 완료&quot;</span>);
+    }
+}
+</code></pre>
+<h3>CMD에서 요청하기</h3>
+<pre><code class="language-cmd"><span class="tok-keyword">curl</span> <span class="tok-type">-X</span> POST <span class="tok-string">http://localhost:8080/demo/notify/email</span>
+<span class="tok-keyword">curl</span> <span class="tok-type">-X</span> POST <span class="tok-string">http://localhost:8080/demo/notify/sms</span>
+<span class="tok-keyword">curl</span> <span class="tok-type">-X</span> POST <span class="tok-string">http://localhost:8080/demo/notify/all</span>
+</code></pre>
+<p><strong>예상 결과</strong> · 서버 콘솔에서 첫 요청은 이메일 한 줄, 두 번째는 SMS 한 줄, 마지막은 두 줄을 확인합니다. 반복 호출은 순차적으로 진행되며 병렬 실행을 뜻하지 않습니다. 특정 순서가 필요하다면 <code>List</code> 주입과 <code>@Order</code>를 사용하세요.</p>
+<h3>구현체 하나를 명시적으로 선택하는 대안</h3>
+<p>아래 코드는 같은 service 패키지 안에서 단일 구현체를 선택하는 예시입니다. 위 Map 실습과는 별도입니다.</p>
+<pre><code class="language-java"><span class="tok-annotation">@Service</span>
+<span class="tok-keyword">class</span> <span class="tok-type">SmsSender</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">NotificationService</span> service;
+
+    <span class="tok-type">SmsSender</span>(<span class="tok-annotation">@org</span>.springframework.beans.factory.annotation.<span class="tok-type">Qualifier</span>(<span class="tok-string">&quot;sms&quot;</span>)
+              <span class="tok-type">NotificationService</span> service) {
+        <span class="tok-keyword">this</span>.service = service;
+    }
+
+    <span class="tok-keyword">void</span> <span class="tok-method">send</span>(<span class="tok-type">String</span> message) {
+        service.<span class="tok-method">send</span>(message);
+    }
+}
+</code></pre>
+<p>이메일 구현체에는 <code>@Service(&quot;email&quot;)</code>과 함께 <code>@org.springframework.context.annotation.Primary</code>를 붙일 수 있습니다. 이 경우 기본 단일 후보는 이메일이며, 명시적으로 SMS를 요청한 위 생성자에는 SMS가 들어갑니다. <code>@Primary</code>를 붙여도 List와 Map의 나머지 후보가 사라지지 않습니다.</p>
+<h3>인터페이스와 Bean 이름을 언제 분리할까?</h3>
+<ul>
+<li>구현체가 하나이고 교체할 계획이 없다면 구체 클래스의 생성자 주입으로 충분합니다. Singleton 여부는 별도의 결정입니다.</li>
+<li>이메일과 SMS처럼 동일한 계약에 서로 다른 동작이 필요하면 인터페이스가 유용합니다.</li>
+<li><code>@Service(&quot;email&quot;)</code>처럼 이름을 정하면 클래스명을 변경해도 조회 키를 유지할 수 있습니다. 이름이 여러 곳에서 쓰이면 상수로 관리하세요.</li>
+<li>업무 유형 자체가 정해져 있다면 enum으로 타입을 제한할 수 있습니다. 이때는 List로 주입받아 직접 Map을 구성합니다.</li>
+</ul>
+<pre><code class="language-java"><span class="tok-comment">// 기존 인터페이스를 확장하는 설계 예시</span>
+enum <span class="tok-type">NotificationType</span> { <span class="tok-type">EMAIL</span>, <span class="tok-type">SMS</span> }
+
+<span class="tok-keyword">interface</span> <span class="tok-type">NotificationService</span> {
+    <span class="tok-type">NotificationType</span> <span class="tok-method">getType</span>();
+    <span class="tok-keyword">void</span> <span class="tok-method">send</span>(<span class="tok-type">String</span> message);
+}
+</code></pre>
+<pre><code class="language-java"><span class="tok-comment">// 각 구현체에서 getType()을 구현한 뒤 Manager에 적용하는 코드</span>
+<span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">Map</span>&lt;<span class="tok-type">NotificationType</span>, <span class="tok-type">NotificationService</span>&gt; services;
+
+<span class="tok-keyword">public</span> <span class="tok-type">NotificationManager</span>(<span class="tok-type">List</span>&lt;<span class="tok-type">NotificationService</span>&gt; candidates) {
+    <span class="tok-keyword">this</span>.services = candidates.<span class="tok-method">stream</span>().<span class="tok-method">collect</span>(
+        java.util.stream.<span class="tok-type">Collectors</span>.<span class="tok-method">toUnmodifiableMap</span>(
+            <span class="tok-type">NotificationService</span>::getType,
+            java.util.function.<span class="tok-type">Function</span>.<span class="tok-method">identity</span>()
+        )
+    );
+}
+</code></pre>
+<p>이 대안에서는 <code>java.util.List</code>를 import하고 직접 작성한 생성자를 사용합니다. 기존 <code>@RequiredArgsConstructor</code>를 제거하고 호출부도 enum 키로 바꾸세요. 같은 유형을 두 구현체가 선언하면 Map 구성 시 중복 키 오류가 발생합니다. C#에서 <code>ToDictionary</code>로 구현체를 분류하는 방식과 비슷합니다.</p>
+<h2>14. Bean 생명주기</h2>
+<p>일반적인 singleton은 생성자 호출과 의존성 주입을 거쳐 초기화되고, 컨테이너가 정상 종료될 때 정리됩니다. 생성자 주입은 객체를 만드는 과정에서 이루어지며 필드와 Setter 주입은 생성자 호출 후에 이루어집니다.</p>
+<h3>component/LifecycleBean.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.component;
+
+<span class="tok-keyword">import</span> jakarta.annotation.<span class="tok-type">PostConstruct</span>;
+<span class="tok-keyword">import</span> jakarta.annotation.<span class="tok-type">PreDestroy</span>;
+<span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;
+
+<span class="tok-annotation">@Component</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">LifecycleBean</span> {
+    <span class="tok-keyword">public</span> <span class="tok-type">LifecycleBean</span>() {
+        <span class="tok-type">System</span>.out.<span class="tok-method">println</span>(<span class="tok-string">&quot;1. Bean 생성&quot;</span>);
+    }
+
+    <span class="tok-annotation">@PostConstruct</span>
+    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">initialize</span>() {
+        <span class="tok-type">System</span>.out.<span class="tok-method">println</span>(<span class="tok-string">&quot;2. Bean 초기화&quot;</span>);
+    }
+
+    <span class="tok-annotation">@PreDestroy</span>
+    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">destroy</span>() {
+        <span class="tok-type">System</span>.out.<span class="tok-method">println</span>(<span class="tok-string">&quot;3. Bean 종료&quot;</span>);
+    }
+}
+</code></pre>
+<p>개발 서버 시작 시 1과 2, CMD에서 <code>Ctrl + C</code>로 정상 종료 시 3을 확인합니다. DevTools가 재시작해도 이 과정이 반복될 수 있습니다. prototype Bean의 소멸 콜백은 컨테이너가 일반적으로 호출하지 않으므로 정리가 필요한 자원은 사용하는 쪽에서 관리합니다.</p>
+<h2>15. ApplicationContext로 Bean 조회하기</h2>
+<h3>controller/ContextController.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.controller;
+
+<span class="tok-keyword">import</span> com.example.freeboard.service.<span class="tok-type">BoardService</span>;
+<span class="tok-keyword">import</span> lombok.<span class="tok-type">RequiredArgsConstructor</span>;
+<span class="tok-keyword">import</span> org.springframework.context.<span class="tok-type">ApplicationContext</span>;
+<span class="tok-keyword">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="tok-annotation">@RestController</span>
+<span class="tok-annotation">@RequiredArgsConstructor</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">ContextController</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">ApplicationContext</span> context;
+
+    <span class="tok-annotation">@GetMapping</span>(<span class="tok-string">&quot;/context/count&quot;</span>)
+    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">count</span>() {
+        <span class="tok-keyword">return</span> <span class="tok-string">&quot;Bean 정의 수: %d&quot;</span>.<span class="tok-method">formatted</span>(context.<span class="tok-method">getBeanDefinitionCount</span>());
+    }
+
+    <span class="tok-annotation">@GetMapping</span>(<span class="tok-string">&quot;/context/service&quot;</span>)
+    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">service</span>() {
+        <span class="tok-type">BoardService</span> board = context.<span class="tok-method">getBean</span>(<span class="tok-type">BoardService</span>.<span class="tok-keyword">class</span>);
+        <span class="tok-keyword">return</span> <span class="tok-string">&quot;게시물 수: %d&quot;</span>.<span class="tok-method">formatted</span>(board.<span class="tok-method">getTotalCount</span>());
+    }
+}
+</code></pre>
+<pre><code class="language-cmd"><span class="tok-keyword">curl</span> <span class="tok-string">http://localhost:8080/context/count</span>
+<span class="tok-keyword">curl</span> <span class="tok-string">http://localhost:8080/context/service</span>
+</code></pre>
+<p>첫 번째 값은 등록된 Bean 정의 수입니다. 현재 생성된 객체 수와 다를 수 있습니다. 두 번째 값은 6절 데이터 기준 3입니다. 일반적인 서비스에서는 필요한 객체를 생성자에 명시하세요. 실습용 조회 경로는 운영 환경에서 제거합니다.</p>
+<h2>16. FreeBoard에 적용할 계층 구조</h2>
+<pre><code class="language-text">BoardViewController
+    └── BoardService (인터페이스)
+            └── BoardServiceImpl
+                    └── BoardRepository (다음 과정)
+                            └── MSSQL
+</code></pre>
+<p>현재 Service는 읽기 전용 목록을 보유합니다. 다음 단계에서는 저장과 조회를 Repository로 옮기고 Service는 제목 검증과 같은 업무 규칙을 담당하게 합니다. 구현체가 하나라면 인터페이스와 구현 클래스를 단일 BoardService 클래스로 합쳐도 됩니다. 변경 후에도 Controller가 호출하는 메서드 계약이 같다면 화면은 그대로 유지할 수 있습니다.</p>
+<h2>17. 실습 점검과 핵심 정리</h2>
+<table>
+<thead>
+<tr>
+<th>확인 대상</th>
+<th>기대하는 동작</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /mvc/board/list</code></td>
+<td>9강 템플릿에 세 건 출력</td>
+</tr>
+<tr>
+<td><code>GET /date</code></td>
+<td>서울 기준 현재 시각 출력</td>
+</tr>
+<tr>
+<td><code>GET /bean/singleton</code></td>
+<td>같은 컨테이너에서 동일 ID</td>
+</tr>
+<tr>
+<td><code>GET /bean/prototype</code></td>
+<td>호출마다 다른 ID</td>
+</tr>
+<tr>
+<td><code>POST /demo/notify/all</code></td>
+<td>콘솔에 채널별 한 줄씩 출력</td>
+</tr>
+<tr>
+<td><code>GET /context/service</code></td>
+<td>게시물 수 3</td>
+</tr>
+</tbody></table>
+<details>
+<summary>생성자 주입을 사용하면 항상 singleton일까요?</summary>
+
+<p>생성자는 의존성을 전달하는 방법입니다. 인스턴스의 공유 범위는 Bean의 스코프가 결정합니다.</p>
+</details>
+
+<details>
+<summary>싱글톤 서비스에서 요청별 사용자 ID를 final 필드에 보관해도 될까요?</summary>
+
+<p>공유 필드에 한 사용자의 값을 보관하면 다른 요청에도 같은 값이 보일 수 있습니다. 요청별로 전달받거나 요청 범위의 객체를 사용하세요.</p>
+</details>
+
+<details>
+<summary>List로 주입한 두 알림 구현체 중 하나에만 @Primary가 있으면 어떻게 될까요?</summary>
+
+<p>두 구현체가 모두 목록에 들어갑니다. 실제 호출할 대상은 목록을 사용하는 코드가 결정합니다.</p>
+</details>
+
+<h2>18. 다음 과정 준비</h2>
+<p>다음 강의는 Service와 Repository의 책임 분리입니다. 7절의 Controller와 9강 템플릿을 유지한 채 저장 방식을 교체하는 것이 목표입니다. 이번 강의의 메모리 목록은 서버를 다시 시작하면 초기 샘플 데이터로 돌아갑니다.</p>
+</section>
+      <footer><a href="09.thymeleaf.html">이전 · DAY 3. Thymeleaf 화면 개발</a><a href="11.service-repository.html">다음 · DAY 5. Service와 Repository</a></footer>
+    </article>
+  </main>
+  <dialog>
+    <input type="search" aria-label="강의 검색" placeholder="제목, 본문, 예제 검색">
+    <div id="results"></div>
+  </dialog>
+  <script src="art.js"></script>
+  <script src="search.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

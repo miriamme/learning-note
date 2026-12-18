@@ -1,0 +1,235 @@
+<!-- generated: spring-notes -->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DAY 1. VS Code 환경 설정 · Spring Boot 학습 노트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <a id="brand" href="index.html">Spring Boot 노트</a>
+    <nav aria-label="커리큘럼">
+      <h4>커리큘럼 · 17강</h4>
+      <a href="01.spring-boot.html"><b>01</b>DAY 1. Spring Boot 기본 개념</a>
+<a href="02.java-environment.html"><b>02</b>DAY 1. Java 개발 환경 설정</a>
+<a href="03.vscode.html" class="active" aria-current="page"><b>03</b>DAY 1. VS Code 환경 설정</a>
+<a href="04.project.html"><b>04</b>DAY 1. 프로젝트 생성</a>
+<a href="05.maven.html"><b>05</b>DAY 1. Maven과 pom.xml</a>
+<a href="06.run-and-build.html"><b>06</b>DAY 1. 애플리케이션 실행과 빌드</a>
+<a href="07.controller.html"><b>07</b>DAY 2. Controller와 라우팅</a>
+<a href="08.http-parameters.html"><b>08</b>DAY 2. HTTP 요청 파라미터</a>
+<a href="09.thymeleaf.html"><b>09</b>DAY 3. Thymeleaf 화면 개발</a>
+<a href="10.ioc-di-bean.html"><b>10</b>DAY 4. IoC / DI / Bean</a>
+<a href="11.service-repository.html"><b>11</b>DAY 5. Service와 Repository</a>
+<a href="12.mssql.html"><b>12</b>DAY 6. MSSQL 연동</a>
+<a href="13.jpa-hibernate.html"><b>13</b>DAY 7. JPA와 Hibernate</a>
+<a href="14.mybatis.html"><b>14</b>DAY 8. MyBatis와 프로시저</a>
+<a href="15.board-crud.html"><b>15</b>DAY 9. 게시판 CRUD</a>
+<a href="16.spring-security.html"><b>16</b>DAY 10. Spring Security</a>
+<a href="17.test-deploy.html"><b>17</b>DAY 11. 테스트와 배포</a>
+    </nav>
+  </aside>
+  <div id="veil"></div>
+  <main>
+    <header>
+      <button id="menu" aria-label="목차">목차</button>
+      <span id="crumb">Spring Boot　/　<b>03강</b></span>
+      <button id="search">강의 검색</button>
+      <button id="theme" aria-label="테마 변경">테마</button>
+    </header>
+    <article>
+      <div class="hero">
+        <canvas aria-hidden="true"></canvas>
+        <div class="over"><em>LESSON 03</em></div>
+        <h1>DAY 1. VS Code 환경 설정</h1>
+        <div class="summary">Java 프로젝트 인식, CMD 터미널과 디버거를 설정합니다.</div>
+      </div>
+      <section id="lesson"><p><strong>실습 환경</strong> · Windows CMD, Java 21, Spring Boot 4.x, Maven Wrapper, VS Code</p>
+<p><strong>준비 사항</strong> · 2강의 CheckJava.java를 준비합니다. 프로젝트가 아직 없을 때는 이 파일로 먼저 편집기와 디버거를 확인합니다.</p>
+<h2>1. 작업 폴더와 확장 프로그램</h2>
+<p>VS Code에서 Ctrl + Shift + X로 확장을 검색합니다. Extension Pack for Java와 Spring Boot Extension Pack을 설치하고 Maven 프로젝트를 불러오는 동안 Java 언어 서버의 초기화가 끝나기를 기다립니다.</p>
+<table>
+<thead>
+<tr>
+<th>도구</th>
+<th>기능</th>
+<th>사용 시점</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Java Projects</td>
+<td>소스와 라이브러리 확인</td>
+<td>프로젝트 가져오기</td>
+</tr>
+<tr>
+<td>Spring Initializr</td>
+<td>새 프로젝트 생성</td>
+<td>의존성 선택</td>
+</tr>
+<tr>
+<td>Boot Dashboard</td>
+<td>실행 상태 관리</td>
+<td>서버 시작과 정지</td>
+</tr>
+</tbody></table>
+<h2>2. CMD를 기본 터미널로 설정하기</h2>
+<p>Ctrl + Shift + P에서 Terminal: Select Default Profile을 실행하고 Command Prompt를 고릅니다. 새 터미널에서 echo %COMSPEC%를 입력해 cmd.exe 경로를 확인하세요.</p>
+<p>프로젝트를 생성한 뒤 Java: Configure Java Runtime에서 프로젝트 JDK를 확인하세요. 실행 중인 서버를 중복으로 시작하면 포트 충돌이 발생합니다.</p>
+<blockquote>
+<p><strong>ASP.NET Core와 비교</strong><br>솔루션 탐색기처럼 Java Projects에서 패키지와 의존성을 확인하고 F5로 중단점에 진입할 수 있습니다.</p>
+</blockquote>
+<h2>3. FreeBoard 실습</h2>
+<p>확장 설치 목록을 확인하고 4강에서 생성한 폴더를 열어 main 메서드에 중단점을 설정합니다.</p>
+<h3>CMD</h3>
+<pre><code class="language-cmd"><span class="tok-keyword">code</span> <span class="tok-type">--list-extensions</span>
+<span class="tok-keyword">echo</span> <span class="tok-type">%COMSPEC%</span>
+</code></pre>
+<h3>CMD · 프로젝트 생성 후</h3>
+<pre><code class="language-cmd"><span class="tok-keyword">cd</span> <span class="tok-type">/d</span> D:\Projects\Java\freeboard
+<span class="tok-keyword">code</span> .
+</code></pre>
+<p><strong>확인할 결과</strong><br>pom.xml과 src가 같은 수준에 보여야 합니다. F5로 시작해 main에서 멈추면 다시 F5로 이어갑니다.</p>
+<h2>4. 확장 프로그램 설치와 확인</h2>
+<p>확장 패키지는 관련 도구를 함께 설치합니다. 같은 확장이 이미 포함되어 있다면 중복 설치할 필요가 없습니다. 아래 명령은 VS Code의 명령줄 도구가 PATH에 등록된 상태에서 사용합니다.</p>
+<pre><code class="language-cmd"><span class="tok-keyword">where</span> code
+<span class="tok-keyword">code</span> <span class="tok-type">--version</span>
+<span class="tok-keyword">code</span> <span class="tok-type">--install-extension</span> vscjava.vscode-java-pack
+<span class="tok-keyword">code</span> <span class="tok-type">--install-extension</span> vmware.vscode-boot-dev-pack
+<span class="tok-keyword">code</span> <span class="tok-type">--list-extensions</span> | findstr /i <span class="tok-string">&quot;java spring maven&quot;</span>
+</code></pre>
+<p>명령줄에서 code를 찾을 수 없다면 VS Code의 확장 메뉴를 열어 패키지 이름으로 설치합니다. 설치 후 파일 열기에서 CheckJava.java가 들어 있는 폴더를 선택하세요.</p>
+<table>
+<thead>
+<tr>
+<th>작업</th>
+<th>단축키 또는 명령</th>
+<th>확인 기준</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>명령 팔레트</td>
+<td>Ctrl + Shift + P</td>
+<td>설정 명령 검색 가능</td>
+</tr>
+<tr>
+<td>파일 찾기</td>
+<td>Ctrl + P</td>
+<td>클래스 파일명으로 이동</td>
+</tr>
+<tr>
+<td>정의로 이동</td>
+<td>F12</td>
+<td>메서드 선언 위치 표시</td>
+</tr>
+<tr>
+<td>이름 바꾸기</td>
+<td>F2</td>
+<td>참조 위치까지 변경 전 확인</td>
+</tr>
+<tr>
+<td>빠른 수정</td>
+<td>Ctrl + .</td>
+<td>import 후보 확인</td>
+</tr>
+<tr>
+<td>문서 서식</td>
+<td>Shift + Alt + F</td>
+<td>Java 코드 들여쓰기 정리</td>
+</tr>
+<tr>
+<td>import 정리</td>
+<td>Shift + Alt + O</td>
+<td>불필요한 import 정리</td>
+</tr>
+</tbody></table>
+<h2>5. CMD를 작업 폴더에서 고정하기</h2>
+<p>기본 프로필을 메뉴에서 선택하는 대신 프로젝트의 <code>.vscode/settings.json</code>에 다음 키를 병합해도 됩니다. 기존 설정이 있다면 파일 전체를 교체하지 마세요.</p>
+<pre><code class="language-json">{
+    <span class="tok-type">&quot;terminal.integrated.defaultProfile.windows&quot;</span>: <span class="tok-string">&quot;Command Prompt&quot;</span>,
+    <span class="tok-type">&quot;files.encoding&quot;</span>: <span class="tok-string">&quot;utf8&quot;</span>,
+    <span class="tok-type">&quot;[java]&quot;</span>: {
+        <span class="tok-type">&quot;editor.tabSize&quot;</span>: <span class="tok-number">4</span>,
+        <span class="tok-type">&quot;editor.insertSpaces&quot;</span>: <span class="tok-number">true</span>
+    }
+}
+</code></pre>
+<p>새 터미널을 열고 다음을 실행합니다.</p>
+<pre><code class="language-cmd"><span class="tok-keyword">echo</span> <span class="tok-type">%COMSPEC%</span>
+<span class="tok-keyword">echo</span> <span class="tok-type">%JAVA_HOME%</span>
+<span class="tok-keyword">where</span> javac
+<span class="tok-keyword">javac</span> <span class="tok-type">-version</span>
+</code></pre>
+<p>첫 줄에 <code>cmd.exe</code>가 보이는지 확인합니다. VS Code가 켜진 상태에서 Windows 환경 변수를 바꿨다면 프로그램을 완전히 종료한 뒤 다시 여세요.</p>
+<h2>6. 중단점으로 런타임 확인하기</h2>
+<ol>
+<li>CheckJava.java에서 출력문 왼쪽 여백을 클릭하거나 F9를 누릅니다.</li>
+<li>F5로 Java 디버깅을 시작합니다. 실행 구성을 물으면 Java를 선택합니다.</li>
+<li>멈춘 상태에서 Variables의 version과 home을 확인합니다. Watch에는 <code>System.getProperty(&quot;java.home&quot;)</code>을 추가할 수 있습니다.</li>
+<li>F10으로 한 줄 실행한 다음 F5로 계속합니다. Shift + F5로 종료합니다.</li>
+</ol>
+<p>4강 이후에는 같은 방법으로 FreeboardApplication의 main 메서드에서 확인합니다. CMD로 먼저 시작한 서버가 있다면 종료한 다음 F5를 누르세요. 같은 서버를 두 번 시작하면 포트 충돌이 생깁니다.</p>
+<h2>7. 에디터만 빨간 밑줄을 보여 줄 때</h2>
+<p>프로젝트 루트에서 <code>mvnw.cmd clean compile</code>을 실행해 빌드가 실제로 실패하는지 분리합니다.</p>
+<table>
+<thead>
+<tr>
+<th>증상</th>
+<th>확인할 항목</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Maven도 실패</td>
+<td>터미널의 첫 컴파일 오류와 2강 JDK 설정</td>
+</tr>
+<tr>
+<td>Maven은 성공하고 import만 오류</td>
+<td>pom.xml이 있는 폴더를 열었는지, 프로젝트 가져오기가 끝났는지 확인</td>
+</tr>
+<tr>
+<td>Lombok 생성자만 인식하지 못함</td>
+<td>pom.xml의 Lombok과 편집기 Java 지원 확인</td>
+</tr>
+<tr>
+<td>의존성이 계속 이전 상태</td>
+<td>명령 팔레트에서 Java 프로젝트 재로드, 필요할 때만 언어 서버 작업 공간 정리</td>
+</tr>
+</tbody></table>
+<p>Java 언어 서버를 실행하는 JDK와 프로젝트 대상 JDK는 다를 수 있습니다. 최종 빌드 결과는 프로젝트의 Maven Wrapper를 기준으로 확인합니다.</p>
+<h2>8. 이해도 체크</h2>
+<p>어떤 폴더를 작업 루트로 열어야 할까요?</p>
+<ol>
+<li>src/main</li>
+<li>pom.xml이 있는 폴더</li>
+<li>target</li>
+</ol>
+<details>
+<summary>정답과 해설</summary>
+
+<p><strong>2번.</strong> Maven 프로젝트 설정과 소스를 함께 읽을 수 있는 루트를 엽니다.</p>
+</details>
+
+<details>
+<summary>CMD 실행은 되는데 F5가 포트 충돌로 실패한다면?</summary>
+
+<p>터미널에 이미 실행 중인 서버가 있는지 확인하고 하나만 실행합니다.</p>
+</details>
+
+<details>
+<summary>파일 하나를 여는 것과 프로젝트 폴더를 여는 것의 차이는?</summary>
+
+<p>루트 폴더를 열면 Maven 설정과 소스 경로를 함께 가져올 수 있어 Spring import와 디버깅 구성을 찾기 쉽습니다.</p>
+</details></section>
+      <footer><a href="02.java-environment.html">이전 · DAY 1. Java 개발 환경 설정</a><a href="04.project.html">다음 · DAY 1. 프로젝트 생성</a></footer>
+    </article>
+  </main>
+  <dialog>
+    <input type="search" aria-label="강의 검색" placeholder="제목, 본문, 예제 검색">
+    <div id="results"></div>
+  </dialog>
+  <script src="art.js"></script>
+  <script src="search.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

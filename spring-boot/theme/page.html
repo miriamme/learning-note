@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{title}} · Spring Boot 학습 노트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <a id="brand" href="index.html">Spring Boot 노트</a>
+    <nav aria-label="커리큘럼">
+      <h4>커리큘럼 · {{total}}강</h4>
+      {{menu}}
+    </nav>
+  </aside>
+  <div id="veil"></div>
+  <main>
+    <header>
+      <button id="menu" aria-label="목차">목차</button>
+      <span id="crumb">Spring Boot　/　<b>{{number}}강</b></span>
+      <button id="search">강의 검색</button>
+      <button id="theme" aria-label="테마 변경">테마</button>
+    </header>
+    <article>
+      <div class="hero">
+        <canvas aria-hidden="true"></canvas>
+        <div class="over"><em>LESSON {{number}}</em></div>
+        <h1>{{title}}</h1>
+        <div class="summary">{{intro}}</div>
+      </div>
+      <section id="lesson">{{html}}</section>
+      <footer>{{prev}}{{next}}</footer>
+    </article>
+  </main>
+  <dialog>
+    <input type="search" aria-label="강의 검색" placeholder="제목, 본문, 예제 검색">
+    <div id="results"></div>
+  </dialog>
+  <script src="art.js"></script>
+  <script src="search.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

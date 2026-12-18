@@ -1,0 +1,284 @@
+<!-- generated: spring-notes -->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DAY 8. MyBatis와 프로시저 · Spring Boot 학습 노트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <a id="brand" href="index.html">Spring Boot 노트</a>
+    <nav aria-label="커리큘럼">
+      <h4>커리큘럼 · 17강</h4>
+      <a href="01.spring-boot.html"><b>01</b>DAY 1. Spring Boot 기본 개념</a>
+<a href="02.java-environment.html"><b>02</b>DAY 1. Java 개발 환경 설정</a>
+<a href="03.vscode.html"><b>03</b>DAY 1. VS Code 환경 설정</a>
+<a href="04.project.html"><b>04</b>DAY 1. 프로젝트 생성</a>
+<a href="05.maven.html"><b>05</b>DAY 1. Maven과 pom.xml</a>
+<a href="06.run-and-build.html"><b>06</b>DAY 1. 애플리케이션 실행과 빌드</a>
+<a href="07.controller.html"><b>07</b>DAY 2. Controller와 라우팅</a>
+<a href="08.http-parameters.html"><b>08</b>DAY 2. HTTP 요청 파라미터</a>
+<a href="09.thymeleaf.html"><b>09</b>DAY 3. Thymeleaf 화면 개발</a>
+<a href="10.ioc-di-bean.html"><b>10</b>DAY 4. IoC / DI / Bean</a>
+<a href="11.service-repository.html"><b>11</b>DAY 5. Service와 Repository</a>
+<a href="12.mssql.html"><b>12</b>DAY 6. MSSQL 연동</a>
+<a href="13.jpa-hibernate.html"><b>13</b>DAY 7. JPA와 Hibernate</a>
+<a href="14.mybatis.html" class="active" aria-current="page"><b>14</b>DAY 8. MyBatis와 프로시저</a>
+<a href="15.board-crud.html"><b>15</b>DAY 9. 게시판 CRUD</a>
+<a href="16.spring-security.html"><b>16</b>DAY 10. Spring Security</a>
+<a href="17.test-deploy.html"><b>17</b>DAY 11. 테스트와 배포</a>
+    </nav>
+  </aside>
+  <div id="veil"></div>
+  <main>
+    <header>
+      <button id="menu" aria-label="목차">목차</button>
+      <span id="crumb">Spring Boot　/　<b>14강</b></span>
+      <button id="search">강의 검색</button>
+      <button id="theme" aria-label="테마 변경">테마</button>
+    </header>
+    <article>
+      <div class="hero">
+        <canvas aria-hidden="true"></canvas>
+        <div class="over"><em>LESSON 14</em></div>
+        <h1>DAY 8. MyBatis와 프로시저</h1>
+        <div class="summary">직접 작성한 SQL과 MSSQL 저장 프로시저로 게시물을 조회합니다.</div>
+      </div>
+      <section id="lesson"><p><strong>실습 환경</strong> · Java 21, Spring Boot 4.x, Maven Wrapper, Windows CMD. Java 소스 기준 경로는 <code>src/main/java/com/example/freeboard/</code>입니다.</p>
+<p><strong>준비 사항</strong> · 12강 테이블과 13강 JPA 저장소를 유지합니다. 프로시저 이름이 기존 업무 시스템과 겹치지 않는 별도의 실습 DB에서만 진행하세요.</p>
+<h2>1. Mapper와 SQL 연결</h2>
+<p>MyBatis는 SQL 결과를 Java 데이터로 매핑합니다. @Mapper 인터페이스를 검색해 프록시를 등록하고, 메서드를 호출할 때 지정한 SQL을 실행합니다. 이번에는 JPA 쓰기 로직을 유지하고 별도 조회 경로를 만듭니다.</p>
+<table>
+<thead>
+<tr>
+<th>표현</th>
+<th>의미</th>
+<th>사용 예</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>@Mapper</td>
+<td>매퍼 등록</td>
+<td>BoardMapper</td>
+</tr>
+<tr>
+<td>@Param</td>
+<td>파라미터 이름</td>
+<td>id</td>
+</tr>
+<tr>
+<td>#{id}</td>
+<td>값 바인딩</td>
+<td>WHERE id = ?</td>
+</tr>
+<tr>
+<td>CALLABLE</td>
+<td>프로시저 호출</td>
+<td>dbo.Board_Get</td>
+</tr>
+</tbody></table>
+<h2>2. 값 바인딩과 문자열 치환</h2>
+<p>검색어와 번호에는 #{}를 사용합니다. 달러 기호를 쓰는 문자열 치환은 SQL에 직접 삽입되므로 사용자 입력을 전달하지 마세요. 정렬 컬럼은 코드에서 허용된 컬럼으로 매핑합니다.</p>
+<p>record 생성자와 SELECT 목록의 순서 및 자료형을 맞춥니다. 프로시저의 SET NOCOUNT ON은 중간 행 개수 메시지를 줄여 결과 집합 처리를 단순하게 합니다.</p>
+<blockquote>
+<p><strong>ASP.NET Core와 비교</strong><br>Dapper의 QuerySingleOrDefault와 비슷하게 직접 SQL을 설계하고 DTO로 받습니다. Mapper 인터페이스 구현은 MyBatis가 만듭니다.</p>
+</blockquote>
+<h2>3. 조회 경로를 둘로 나누는 이유</h2>
+<table>
+<thead>
+<tr>
+<th>요청</th>
+<th>접근 방식</th>
+<th>관찰할 것</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET /mvc/board/list</td>
+<td>Spring Data JPA</td>
+<td>엔티티를 DTO로 변환한 HTML</td>
+</tr>
+<tr>
+<td>GET /reports/1</td>
+<td>MyBatis 프로시저</td>
+<td>같은 데이터의 JSON</td>
+</tr>
+<tr>
+<td>다음 강의의 GET /api/boards/1</td>
+<td>JPA 단건 조회</td>
+<td>두 JSON의 필드 값 비교</td>
+</tr>
+</tbody></table>
+<p>MyBatis를 추가해도 기존 JPA Repository가 자동으로 대체되지는 않습니다. 둘 다 하나의 DataSource를 사용한다고 가정합니다. 동일한 행을 JPA와 SQL로 섞어 수정하면 영속성 컨텍스트의 값과 DB의 값이 달라질 수 있어 이 강의는 MyBatis를 조회에만 사용합니다.</p>
+<h2>4. 사전 점검</h2>
+<pre><code class="language-sql"><span class="tok-keyword">USE</span> freeboard;
+<span class="tok-keyword">GO</span>
+<span class="tok-keyword">SELECT</span> <span class="tok-method">DB_NAME</span>() <span class="tok-keyword">AS</span> database_name;
+<span class="tok-keyword">SELECT</span> <span class="tok-method">OBJECT_ID</span>(<span class="tok-string">N'dbo.Board_Get'</span>) <span class="tok-keyword">AS</span> existing_object;
+<span class="tok-keyword">SELECT</span> <span class="tok-keyword">TOP</span> (<span class="tok-number">5</span>) id, title, content, writer
+<span class="tok-keyword">FROM</span> dbo.Board
+<span class="tok-keyword">ORDER</span> <span class="tok-keyword">BY</span> id;
+</code></pre>
+<p>기존 프로시저가 있다면 소유권과 내용을 먼저 확인합니다. 아래 CREATE OR ALTER는 같은 이름의 프로시저를 변경합니다. 처음 생성된 번호가 1이 아니면 조회 예시에서 실제 ID로 바꾸세요.</p>
+<p>MyBatis Starter의 버전은 Spring Boot의 parent 버전과 별개입니다. 다음 예시는 Boot 4.x용 4.0 계열의 고정 예시입니다. <a href="https://mybatis.org/spring-boot-starter/mybatis-spring-boot-autoconfigure/">MyBatis 공식 호환표</a>에서 프로젝트에 맞는 계열을 확인할 수 있습니다.</p>
+<h2>5. FreeBoard 실습</h2>
+<p>Spring Boot 4.x용 MyBatis Starter 4.0 계열을 추가하고 SSMS에서 프로시저를 생성합니다. 실습 계정에 해당 프로시저 실행 권한이 필요합니다.</p>
+<h3>pom.xml · dependencies</h3>
+<pre><code class="language-xml"><span class="tok-keyword">&lt;dependency</span><span class="tok-keyword">&gt;</span>
+    <span class="tok-keyword">&lt;groupId</span><span class="tok-keyword">&gt;</span>org.mybatis.spring.boot<span class="tok-keyword">&lt;/groupId</span><span class="tok-keyword">&gt;</span>
+    <span class="tok-keyword">&lt;artifactId</span><span class="tok-keyword">&gt;</span>mybatis-spring-boot-starter<span class="tok-keyword">&lt;/artifactId</span><span class="tok-keyword">&gt;</span>
+    <span class="tok-keyword">&lt;version</span><span class="tok-keyword">&gt;</span>4.0.0<span class="tok-keyword">&lt;/version</span><span class="tok-keyword">&gt;</span>
+<span class="tok-keyword">&lt;/dependency</span><span class="tok-keyword">&gt;</span>
+</code></pre>
+<h3>SSMS · freeboard에서 실행</h3>
+<pre><code class="language-sql"><span class="tok-keyword">CREATE</span> <span class="tok-keyword">OR</span> <span class="tok-keyword">ALTER</span> PROCEDURE dbo.Board_Get @id <span class="tok-type">int</span>
+<span class="tok-keyword">AS</span>
+<span class="tok-keyword">BEGIN</span>
+    <span class="tok-keyword">SET</span> NOCOUNT <span class="tok-keyword">ON</span>;
+    <span class="tok-keyword">SELECT</span> id, title, content, writer <span class="tok-keyword">FROM</span> dbo.Board <span class="tok-keyword">WHERE</span> id = @id;
+<span class="tok-keyword">END</span>;
+<span class="tok-keyword">GO</span>
+EXEC dbo.Board_Get @id = <span class="tok-number">1</span>;
+</code></pre>
+<h3>mapper/BoardMapper.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.mapper;
+<span class="tok-keyword">import</span> com.example.freeboard.dto.<span class="tok-type">BoardDto</span>;
+<span class="tok-keyword">import</span> org.apache.ibatis.annotations.*;
+<span class="tok-keyword">import</span> org.apache.ibatis.mapping.<span class="tok-type">StatementType</span>;
+<span class="tok-keyword">import</span> java.util.<span class="tok-type">Optional</span>;
+
+<span class="tok-annotation">@Mapper</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">interface</span> <span class="tok-type">BoardMapper</span> {
+    <span class="tok-annotation">@Select</span>(<span class="tok-string">&quot;SELECT id,title,content,writer FROM dbo.Board WHERE id=#{id}&quot;</span>)
+    <span class="tok-type">Optional</span>&lt;<span class="tok-type">BoardDto</span>&gt; <span class="tok-method">find</span>(<span class="tok-annotation">@Param</span>(<span class="tok-string">&quot;id&quot;</span>) <span class="tok-keyword">int</span> id);
+
+    <span class="tok-annotation">@Select</span>(<span class="tok-string">&quot;{call dbo.Board_Get(#{id,mode=IN,jdbcType=INTEGER})}&quot;</span>)
+    <span class="tok-annotation">@Options</span>(statementType=<span class="tok-type">StatementType</span>.<span class="tok-type">CALLABLE</span>)
+    <span class="tok-type">Optional</span>&lt;<span class="tok-type">BoardDto</span>&gt; <span class="tok-method">findByProc</span>(<span class="tok-annotation">@Param</span>(<span class="tok-string">&quot;id&quot;</span>) <span class="tok-keyword">int</span> id);
+}
+</code></pre>
+<h3>controller/ReportController.java</h3>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.controller;
+<span class="tok-keyword">import</span> com.example.freeboard.mapper.<span class="tok-type">BoardMapper</span>;
+<span class="tok-keyword">import</span> com.example.freeboard.dto.<span class="tok-type">BoardDto</span>;
+<span class="tok-keyword">import</span> lombok.<span class="tok-type">RequiredArgsConstructor</span>;
+<span class="tok-keyword">import</span> org.springframework.web.bind.annotation.*;
+<span class="tok-keyword">import</span> org.springframework.http.<span class="tok-type">ResponseEntity</span>;
+
+<span class="tok-annotation">@RestController</span>
+<span class="tok-annotation">@RequiredArgsConstructor</span>
+<span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">ReportController</span> {
+    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">BoardMapper</span> mapper;
+    <span class="tok-annotation">@GetMapping</span>(<span class="tok-string">&quot;/reports/{id}&quot;</span>)
+    <span class="tok-keyword">public</span> <span class="tok-type">ResponseEntity</span>&lt;<span class="tok-type">BoardDto</span>&gt; <span class="tok-method">read</span>(<span class="tok-annotation">@PathVariable</span>(<span class="tok-string">&quot;id&quot;</span>) <span class="tok-keyword">int</span> id) {
+        <span class="tok-keyword">return</span> <span class="tok-type">ResponseEntity</span>.<span class="tok-method">of</span>(mapper.<span class="tok-method">findByProc</span>(id));
+    }
+}
+</code></pre>
+<h3>CMD</h3>
+<pre><code class="language-cmd"><span class="tok-keyword">curl</span> <span class="tok-type">-i</span> <span class="tok-string">http://localhost:8080/reports/1</span>
+</code></pre>
+<p><strong>확인할 결과</strong><br>SSMS와 API의 제목이 같은지 비교하세요. findByProc을 find로 바꾸면 직접 작성한 SELECT의 결과도 비교할 수 있습니다.</p>
+<h2>6. 결과 집합과 OUTPUT 파라미터 구분하기</h2>
+<p>앞의 프로시저는 SELECT로 한 행을 반환합니다. 다음 선택 실습은 게시물 수를 SQL Server OUTPUT 파라미터로 받습니다. 조회 결과를 record로 반환하는 대신 MyBatis가 값을 기록할 수 있는 별도의 Map을 사용합니다.</p>
+<h3>SSMS · 추가 실습용 프로시저</h3>
+<pre><code class="language-sql"><span class="tok-keyword">USE</span> freeboard;
+<span class="tok-keyword">GO</span>
+<span class="tok-keyword">CREATE</span> PROCEDURE dbo.FreeBoard_LabCount
+    @writer <span class="tok-type">nvarchar</span>(<span class="tok-number">100</span>),
+    @total <span class="tok-type">int</span> OUTPUT
+<span class="tok-keyword">AS</span>
+<span class="tok-keyword">BEGIN</span>
+    <span class="tok-keyword">SET</span> NOCOUNT <span class="tok-keyword">ON</span>;
+    <span class="tok-keyword">SELECT</span> @total = <span class="tok-method">COUNT</span>(*) <span class="tok-keyword">FROM</span> dbo.Board <span class="tok-keyword">WHERE</span> writer = @writer;
+<span class="tok-keyword">END</span>;
+<span class="tok-keyword">GO</span>
+DECLARE @count <span class="tok-type">int</span>;
+EXEC dbo.FreeBoard_LabCount @writer=<span class="tok-string">N'admin'</span>, @total=@count OUTPUT;
+<span class="tok-keyword">SELECT</span> @count <span class="tok-keyword">AS</span> total;
+</code></pre>
+<p>이미 생성한 경우 CREATE 부분은 다시 실행하지 마세요. 새 프로시저도 실행 계정에 해당 객체의 EXECUTE 권한이 필요합니다.</p>
+<h3>BoardMapper 인터페이스 내부에 추가</h3>
+<pre><code class="language-java"><span class="tok-annotation">@Select</span>(<span class="tok-string">&quot;{call dbo.FreeBoard_LabCount(#{writer,mode=IN,jdbcType=NVARCHAR}, #{total,mode=OUT,jdbcType=INTEGER})}&quot;</span>)
+<span class="tok-annotation">@Options</span>(statementType=<span class="tok-type">StatementType</span>.<span class="tok-type">CALLABLE</span>)
+<span class="tok-keyword">void</span> <span class="tok-method">countByWriter</span>(java.util.<span class="tok-type">Map</span>&lt;<span class="tok-type">String</span>, <span class="tok-type">Object</span>&gt; params);
+</code></pre>
+<h3>ReportController 내부에 추가</h3>
+<pre><code class="language-java"><span class="tok-annotation">@GetMapping</span>(<span class="tok-string">&quot;/reports/count&quot;</span>)
+<span class="tok-keyword">public</span> java.util.<span class="tok-type">Map</span>&lt;<span class="tok-type">String</span>, <span class="tok-type">Object</span>&gt; <span class="tok-method">count</span>(
+        <span class="tok-annotation">@RequestParam</span>(<span class="tok-string">&quot;writer&quot;</span>) <span class="tok-type">String</span> writer) {
+    <span class="tok-keyword">var</span> params = <span class="tok-keyword">new</span> java.util.<span class="tok-type">HashMap</span>&lt;<span class="tok-type">String</span>, <span class="tok-type">Object</span>&gt;();
+    params.<span class="tok-method">put</span>(<span class="tok-string">&quot;writer&quot;</span>, writer);
+    mapper.<span class="tok-method">countByWriter</span>(params);
+    <span class="tok-keyword">return</span> java.util.<span class="tok-type">Map</span>.<span class="tok-method">of</span>(<span class="tok-string">&quot;writer&quot;</span>, writer, <span class="tok-string">&quot;total&quot;</span>, params.<span class="tok-keyword">get</span>(<span class="tok-string">&quot;total&quot;</span>));
+}
+</code></pre>
+<pre><code class="language-cmd"><span class="tok-keyword">curl</span> <span class="tok-type">-i</span> <span class="tok-string">&quot;http://localhost:8080/reports/count?writer=admin&quot;</span>
+</code></pre>
+<p>위 예제에서 SQL Server의 RETURN 상태값, OUT 파라미터, SELECT 결과 행은 각각 다른 전달 방식입니다. Map은 매 요청마다 새로 만들어야 합니다. Singleton Controller 필드에 보관하면 다른 사용자의 값과 섞일 수 있습니다.</p>
+<h2>7. 자주 발생하는 오류</h2>
+<table>
+<thead>
+<tr>
+<th>현상</th>
+<th>우선 확인</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BoardMapper Bean을 찾지 못함</td>
+<td>@Mapper와 메인 패키지 하위 위치, Starter 버전</td>
+</tr>
+<tr>
+<td>프로시저를 찾지 못함</td>
+<td>JDBC의 databaseName, dbo 스키마, 이름</td>
+</tr>
+<tr>
+<td>실행 권한 거부</td>
+<td>실제 앱 계정에 해당 프로시저 실행 권한이 있는지 확인</td>
+</tr>
+<tr>
+<td>반환 객체의 필드가 뒤바뀜</td>
+<td>record의 생성자 순서와 SELECT 열 순서, JDBC 타입</td>
+</tr>
+<tr>
+<td>한 건 조회에 여러 행 반환</td>
+<td>WHERE 조건과 키의 유일성, 목록 반환 타입 필요 여부</td>
+</tr>
+</tbody></table>
+<p>실행 시 SQL 식별자와 값을 구분하세요. 사용자 입력으로 정렬 기준을 바꿀 때에는 문자열을 SQL에 그대로 붙이지 말고 미리 정한 ORDER BY 구문 중 하나를 선택합니다.</p>
+<h2>8. 이해도 체크</h2>
+<p>검색어를 바인딩하는 표기는?</p>
+<ol>
+<li>#{keyword}</li>
+<li>달러 기호를 이용한 직접 치환</li>
+</ol>
+<details>
+<summary>정답과 해설</summary>
+
+<p><strong>1번.</strong> 값을 SQL 구문과 분리해 바인딩합니다.</p>
+</details>
+
+<details>
+<summary>GET /reports/999999에 해당하는 글이 없다면?</summary>
+
+<p>Optional.empty()가 ResponseEntity.of를 통해 404로 변환됩니다. 해당 번호가 실제로 비어 있어야 합니다.</p>
+</details>
+
+<details>
+<summary>OUTPUT 파라미터를 immutable record에 직접 넣지 않은 이유는?</summary>
+
+<p>드라이버에서 받은 값을 MyBatis가 호출 인자에 기록해야 하므로 변경 가능한 Map을 사용했습니다.</p>
+</details></section>
+      <footer><a href="13.jpa-hibernate.html">이전 · DAY 7. JPA와 Hibernate</a><a href="15.board-crud.html">다음 · DAY 9. 게시판 CRUD</a></footer>
+    </article>
+  </main>
+  <dialog>
+    <input type="search" aria-label="강의 검색" placeholder="제목, 본문, 예제 검색">
+    <div id="results"></div>
+  </dialog>
+  <script src="art.js"></script>
+  <script src="search.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

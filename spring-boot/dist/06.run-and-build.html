@@ -1,0 +1,201 @@
+<!-- generated: spring-notes -->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DAY 1. 애플리케이션 실행과 빌드 · Spring Boot 학습 노트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <a id="brand" href="index.html">Spring Boot 노트</a>
+    <nav aria-label="커리큘럼">
+      <h4>커리큘럼 · 17강</h4>
+      <a href="01.spring-boot.html"><b>01</b>DAY 1. Spring Boot 기본 개념</a>
+<a href="02.java-environment.html"><b>02</b>DAY 1. Java 개발 환경 설정</a>
+<a href="03.vscode.html"><b>03</b>DAY 1. VS Code 환경 설정</a>
+<a href="04.project.html"><b>04</b>DAY 1. 프로젝트 생성</a>
+<a href="05.maven.html"><b>05</b>DAY 1. Maven과 pom.xml</a>
+<a href="06.run-and-build.html" class="active" aria-current="page"><b>06</b>DAY 1. 애플리케이션 실행과 빌드</a>
+<a href="07.controller.html"><b>07</b>DAY 2. Controller와 라우팅</a>
+<a href="08.http-parameters.html"><b>08</b>DAY 2. HTTP 요청 파라미터</a>
+<a href="09.thymeleaf.html"><b>09</b>DAY 3. Thymeleaf 화면 개발</a>
+<a href="10.ioc-di-bean.html"><b>10</b>DAY 4. IoC / DI / Bean</a>
+<a href="11.service-repository.html"><b>11</b>DAY 5. Service와 Repository</a>
+<a href="12.mssql.html"><b>12</b>DAY 6. MSSQL 연동</a>
+<a href="13.jpa-hibernate.html"><b>13</b>DAY 7. JPA와 Hibernate</a>
+<a href="14.mybatis.html"><b>14</b>DAY 8. MyBatis와 프로시저</a>
+<a href="15.board-crud.html"><b>15</b>DAY 9. 게시판 CRUD</a>
+<a href="16.spring-security.html"><b>16</b>DAY 10. Spring Security</a>
+<a href="17.test-deploy.html"><b>17</b>DAY 11. 테스트와 배포</a>
+    </nav>
+  </aside>
+  <div id="veil"></div>
+  <main>
+    <header>
+      <button id="menu" aria-label="목차">목차</button>
+      <span id="crumb">Spring Boot　/　<b>06강</b></span>
+      <button id="search">강의 검색</button>
+      <button id="theme" aria-label="테마 변경">테마</button>
+    </header>
+    <article>
+      <div class="hero">
+        <canvas aria-hidden="true"></canvas>
+        <div class="over"><em>LESSON 06</em></div>
+        <h1>DAY 1. 애플리케이션 실행과 빌드</h1>
+        <div class="summary">개발 서버와 실행 가능한 JAR을 각각 구동해 봅니다.</div>
+      </div>
+      <section id="lesson"><p><strong>실습 환경</strong> · Windows CMD, Java 21, Spring Boot 4.x, Maven Wrapper, VS Code</p>
+<p><strong>준비 사항</strong> · 5강에서 컴파일을 통과한 프로젝트를 사용합니다. CMD 두 개를 열고 첫 번째는 서버 로그, 두 번째는 curl 요청에 사용하세요.</p>
+<h2>1. 개발 실행과 패키징</h2>
+<p>spring-boot:run은 개발 중 프로젝트를 바로 실행합니다. clean package는 테스트 후 target 폴더에 배포할 수 있는 JAR을 만듭니다.</p>
+<table>
+<thead>
+<tr>
+<th>명령</th>
+<th>목적</th>
+<th>확인 지점</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>spring-boot:run</td>
+<td>개발 실행</td>
+<td>Started 로그</td>
+</tr>
+<tr>
+<td>clean package</td>
+<td>패키징</td>
+<td>target의 JAR</td>
+</tr>
+<tr>
+<td>java -jar</td>
+<td>독립 실행</td>
+<td>서버 포트</td>
+</tr>
+</tbody></table>
+<h2>2. 오류 메시지로 원인 좁히기</h2>
+<p>서버가 시작된 뒤 루트에서 404가 나오면 아직 GET / 매핑이 없을 수 있습니다. 포트 사용 중 오류라면 기존 서버를 Ctrl + C로 종료하거나 다른 포트를 선택하세요.</p>
+<p>컴파일 오류라면 서버가 시작되기 전입니다. 2강에서 확인한 Maven JDK 버전과 pom.xml의 release를 먼저 비교합니다.</p>
+<blockquote>
+<p><strong>ASP.NET Core와 비교</strong><br>dotnet run과 spring-boot:run은 개발 실행에 쓰입니다. 패키징된 JAR은 내장 서버를 포함하며 호환되는 Java 런타임이 필요합니다.</p>
+</blockquote>
+<h2>3. FreeBoard 실습</h2>
+<p>첫 명령을 실행하고 새 CMD에서 응답을 확인합니다. 개발 서버 종료 후 실제 JAR 파일명으로 패키징 버전을 실행하세요.</p>
+<h3>CMD · 개발 실행</h3>
+<pre><code class="language-cmd"><span class="tok-keyword">mvnw.cmd</span> spring-boot:run
+</code></pre>
+<h3>CMD · 별도 창</h3>
+<pre><code class="language-cmd"><span class="tok-keyword">curl</span> <span class="tok-type">-i</span> <span class="tok-string">http://localhost:8080/</span>
+</code></pre>
+<h3>CMD · 패키징 후 실행</h3>
+<pre><code class="language-cmd"><span class="tok-keyword">mvnw.cmd</span> clean package
+<span class="tok-keyword">dir</span> target\*.jar
+<span class="tok-keyword">java</span> <span class="tok-type">-jar</span> target\freeboard-0.0.1-SNAPSHOT.jar <span class="tok-type">--server.port</span>=8081
+</code></pre>
+<p><strong>확인할 결과</strong><br>두 번째 실행 로그에 8081이 표시됩니다. 이후 강의는 8080을 사용하므로 8081 서버를 종료하고 개발 모드로 돌아옵니다.</p>
+<h2>4. 시작 로그를 읽는 순서</h2>
+<pre><code class="language-text">Tomcat initialized with port 8080 (http)
+Tomcat started on port 8080 (http)
+Started FreeboardApplication
+</code></pre>
+<p>메시지의 세부 문구와 시간은 버전과 환경에 따라 달라집니다. 초기화 문구만 보고 성공으로 판단하지 말고 시작 완료 뒤 서버가 계속 실행되는지 확인합니다. 개발 서버가 실행되는 동안 첫 CMD 창의 프롬프트가 돌아오지 않는 것이 정상입니다.</p>
+<h3>HTTP 응답으로 실행 단계 구분하기</h3>
+<pre><code class="language-cmd"><span class="tok-keyword">curl</span> <span class="tok-type">-i</span> <span class="tok-string">http://localhost:8080/</span>
+<span class="tok-keyword">curl</span> <span class="tok-type">-i</span> <span class="tok-string">http://localhost:8080/hello/ping</span>
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>결과</th>
+<th>의미</th>
+<th>먼저 확인할 곳</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>연결 실패</td>
+<td>해당 주소에서 응답을 받지 못함</td>
+<td>서버 프로세스와 실제 포트</td>
+</tr>
+<tr>
+<td>404</td>
+<td>서버가 요청을 받았으나 대상 없음</td>
+<td>경로, Controller, 정적 리소스</td>
+</tr>
+<tr>
+<td>405</td>
+<td>대상 경로에 허용되지 않는 HTTP 메서드</td>
+<td>GET과 POST 매핑</td>
+</tr>
+<tr>
+<td>500</td>
+<td>요청 처리 중 서버 오류</td>
+<td>첫 원인 예외와 내 코드의 행 번호</td>
+</tr>
+<tr>
+<td>200과 pong</td>
+<td>7강의 요청 매핑 성공</td>
+<td>응답 본문 확인</td>
+</tr>
+</tbody></table>
+<p>6강에서는 두 번째 경로도 404일 수 있습니다. 7강에서 코드를 추가한 뒤 같은 명령으로 다시 확인하면 웹 서버 시작과 엔드포인트 등록의 차이를 볼 수 있습니다.</p>
+<h2>5. 설정 파일과 일회성 실행 옵션</h2>
+<p><code>src/main/resources/application.properties</code>에 다음 설정을 넣고 서버를 재시작하면 5000 포트를 사용합니다.</p>
+<pre><code class="language-properties"><span class="tok-type">spring.application.name</span><span class="tok-string">=freeboard</span>
+<span class="tok-type">server.port</span><span class="tok-string">=5000</span>
+</code></pre>
+<p>기본 설정을 유지하면서 한 번만 8081 포트를 사용하려면 다음 방식 중 하나를 선택합니다. 서로 다른 프로세스를 동시에 시작할 필요는 없습니다.</p>
+<pre><code class="language-cmd"><span class="tok-keyword">mvnw.cmd</span> spring-boot:run <span class="tok-type">-Dspring-boot.run.arguments</span>=--server.port=8081
+</code></pre>
+<pre><code class="language-cmd"><span class="tok-keyword">java</span> <span class="tok-type">-jar</span> target\freeboard-0.0.1-SNAPSHOT.jar <span class="tok-type">--server.port</span>=8081
+</code></pre>
+<p>일반적인 Spring Boot 설정에서 명령줄 인자가 파일 값보다 우선합니다. JAR은 빌드 당시 리소스를 담으므로 파일 수정 뒤 패키징하지 않았다면 변경이 반영되지 않습니다. 이후 예제와 맞추려면 server.port를 8080으로 되돌리거나 항목을 제거하세요.</p>
+<h2>6. 포트 충돌을 안전하게 확인하기</h2>
+<pre><code class="language-cmd"><span class="tok-keyword">netstat</span> <span class="tok-type">-ano</span> | findstr <span class="tok-string">&quot;:8080&quot;</span>
+</code></pre>
+<p>로컬 주소의 포트와 LISTENING 상태를 확인하고 마지막 PID를 읽습니다. 예를 들어 PID가 1234라면 다음처럼 조회합니다.</p>
+<pre><code class="language-cmd"><span class="tok-keyword">tasklist</span> /FI <span class="tok-string">&quot;PID eq 1234&quot;</span>
+</code></pre>
+<p>내가 실행한 서버라면 그 CMD 창에서 Ctrl + C로 종료합니다. 다른 프로세스가 사용 중이라면 해당 프로그램을 종료하기 전에 다른 테스트 포트를 선택하세요.</p>
+<h2>7. 패키징과 실행 결과 점검</h2>
+<pre><code class="language-cmd"><span class="tok-keyword">mvnw.cmd</span> clean package
+<span class="tok-keyword">dir</span> /b target\*.jar
+<span class="tok-keyword">jar</span> tf target\freeboard-0.0.1-SNAPSHOT.jar | findstr /i <span class="tok-string">&quot;BOOT-INF/classes/ BOOT-INF/lib/&quot;</span>
+</code></pre>
+<p>Spring Boot 실행 JAR에서는 보통 BOOT-INF/classes에 애플리케이션 코드와 리소스, BOOT-INF/lib에 의존성 JAR이 있습니다. 재패키징 전의 .original 파일이 함께 보이면 실행용 .jar 파일을 선택하세요.</p>
+<p><code>mvnw.cmd clean package -DskipTests</code>로 테스트 실행을 건너뛸 수 있지만 정상 검증 결과로 간주할 수 없습니다. 오류를 분리하는 용도로만 쓰고 최종 결과는 테스트를 포함해 확인합니다.</p>
+<h2>8. 이해도 체크</h2>
+<p>서버 로그에 Started가 나오고 루트만 404라면?</p>
+<ol>
+<li>먼저 URL 매핑을 확인한다</li>
+<li>JDK를 무조건 재설치한다</li>
+</ol>
+<details>
+<summary>정답과 해설</summary>
+
+<p><strong>1번.</strong> HTTP 응답을 수신했으므로 먼저 해당 경로를 처리하는 메서드를 살펴봅니다.</p>
+</details>
+
+<details>
+<summary>명령줄로 지정한 8081과 파일에 저장한 5000 중 어떤 포트를 먼저 확인하나요?</summary>
+
+<p>일반적인 구성에서는 8081입니다. 실제 시작 로그의 포트와 curl 주소를 일치시키세요.</p>
+</details>
+
+<details>
+<summary>IDE에서는 수정된 내용이 보이는데 JAR에서는 이전 내용이 보인다면?</summary>
+
+<p>최근 소스를 패키징했는지, 올바른 JAR과 포트로 접속했는지 확인합니다.</p>
+</details></section>
+      <footer><a href="05.maven.html">이전 · DAY 1. Maven과 pom.xml</a><a href="07.controller.html">다음 · DAY 2. Controller와 라우팅</a></footer>
+    </article>
+  </main>
+  <dialog>
+    <input type="search" aria-label="강의 검색" placeholder="제목, 본문, 예제 검색">
+    <div id="results"></div>
+  </dialog>
+  <script src="art.js"></script>
+  <script src="search.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

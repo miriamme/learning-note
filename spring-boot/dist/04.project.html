@@ -1,0 +1,249 @@
+<!-- generated: spring-notes -->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DAY 1. 프로젝트 생성 · Spring Boot 학습 노트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <a id="brand" href="index.html">Spring Boot 노트</a>
+    <nav aria-label="커리큘럼">
+      <h4>커리큘럼 · 17강</h4>
+      <a href="01.spring-boot.html"><b>01</b>DAY 1. Spring Boot 기본 개념</a>
+<a href="02.java-environment.html"><b>02</b>DAY 1. Java 개발 환경 설정</a>
+<a href="03.vscode.html"><b>03</b>DAY 1. VS Code 환경 설정</a>
+<a href="04.project.html" class="active" aria-current="page"><b>04</b>DAY 1. 프로젝트 생성</a>
+<a href="05.maven.html"><b>05</b>DAY 1. Maven과 pom.xml</a>
+<a href="06.run-and-build.html"><b>06</b>DAY 1. 애플리케이션 실행과 빌드</a>
+<a href="07.controller.html"><b>07</b>DAY 2. Controller와 라우팅</a>
+<a href="08.http-parameters.html"><b>08</b>DAY 2. HTTP 요청 파라미터</a>
+<a href="09.thymeleaf.html"><b>09</b>DAY 3. Thymeleaf 화면 개발</a>
+<a href="10.ioc-di-bean.html"><b>10</b>DAY 4. IoC / DI / Bean</a>
+<a href="11.service-repository.html"><b>11</b>DAY 5. Service와 Repository</a>
+<a href="12.mssql.html"><b>12</b>DAY 6. MSSQL 연동</a>
+<a href="13.jpa-hibernate.html"><b>13</b>DAY 7. JPA와 Hibernate</a>
+<a href="14.mybatis.html"><b>14</b>DAY 8. MyBatis와 프로시저</a>
+<a href="15.board-crud.html"><b>15</b>DAY 9. 게시판 CRUD</a>
+<a href="16.spring-security.html"><b>16</b>DAY 10. Spring Security</a>
+<a href="17.test-deploy.html"><b>17</b>DAY 11. 테스트와 배포</a>
+    </nav>
+  </aside>
+  <div id="veil"></div>
+  <main>
+    <header>
+      <button id="menu" aria-label="목차">목차</button>
+      <span id="crumb">Spring Boot　/　<b>04강</b></span>
+      <button id="search">강의 검색</button>
+      <button id="theme" aria-label="테마 변경">테마</button>
+    </header>
+    <article>
+      <div class="hero">
+        <canvas aria-hidden="true"></canvas>
+        <div class="over"><em>LESSON 04</em></div>
+        <h1>DAY 1. 프로젝트 생성</h1>
+        <div class="summary">Spring Initializr에서 FreeBoard의 패키지와 의존성을 정합니다.</div>
+      </div>
+      <section id="lesson"><p><strong>실습 환경</strong> · Windows CMD, Java 21, Spring Boot 4.x, Maven Wrapper, VS Code</p>
+<p><strong>준비 사항</strong> · 실습 루트는 <code>D:\Projects\Java\freeboard</code>로 가정합니다. 기존 FreeBoard가 있다면 새로 생성할 필요 없이 설정과 디렉터리만 대조하세요.</p>
+<h2>1. 프로젝트 설정</h2>
+<p><a href="https://start.spring.io">https://start.spring.io</a> 에서 Maven, Java, Jar, Java 21과 Properties를 고릅니다. 이 과정은 Spring Boot 4.x 정식 버전 기준입니다. 기존 프로젝트는 pom.xml의 버전을 유지하세요.</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>설정값</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Group</td>
+<td>com.example</td>
+<td>그룹 식별자</td>
+</tr>
+<tr>
+<td>Artifact</td>
+<td>freeboard</td>
+<td>빌드 결과물 이름</td>
+</tr>
+<tr>
+<td>Package</td>
+<td>com.example.freeboard</td>
+<td>기본 패키지</td>
+</tr>
+</tbody></table>
+<h2>2. Dependencies 선택</h2>
+<p>Spring Web, Thymeleaf, Spring Boot DevTools, Lombok을 선택합니다. Generate로 압축 파일을 내려받고 D 드라이브의 실습 폴더에 풉니다. DB 의존성은 연결 설정을 준비하는 12강부터 추가합니다.</p>
+<p>src/main/java에는 Java 소스를, resources/templates에는 HTML을, resources/static에는 JS와 CSS를 둡니다. 테스트 코드는 src/test/java에서 관리합니다.</p>
+<blockquote>
+<p><strong>ASP.NET Core와 비교</strong><br>dotnet new mvc로 프로젝트를 만들 때와 달리 Initializr에서 의존성을 먼저 선택할 수 있습니다. static은 wwwroot와 유사합니다.</p>
+</blockquote>
+<h2>3. FreeBoard 실습</h2>
+<p>압축을 푼 폴더에서 숨은 .mvn 폴더와 Maven Wrapper 파일까지 확인합니다.</p>
+<h3>CMD</h3>
+<pre><code class="language-cmd"><span class="tok-keyword">cd</span> <span class="tok-type">/d</span> D:\Projects\Java\freeboard
+<span class="tok-keyword">dir</span> <span class="tok-type">/a</span>
+<span class="tok-keyword">tree</span> src /f
+<span class="tok-keyword">mvnw.cmd</span> <span class="tok-type">-version</span>
+</code></pre>
+<p><strong>확인할 결과</strong><br>Maven 출력에서 Java version과 runtime 경로를 확인합니다. mvnw.cmd가 없다면 압축이 한 단계 더 중첩됐는지 확인하세요.</p>
+<h2>4. Initializr 입력값 점검</h2>
+<p><a href="https://start.spring.io/">Spring Initializr 열기</a></p>
+<table>
+<thead>
+<tr>
+<th>입력 항목</th>
+<th>실습 값</th>
+<th>선택 이유</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Project</td>
+<td>Maven</td>
+<td>Windows Wrapper와 pom.xml 사용</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>Java</td>
+<td>Java 21 문법과 record 실습</td>
+</tr>
+<tr>
+<td>Spring Boot</td>
+<td>4.x 정식 릴리스</td>
+<td>실습 예제의 의존성 구조와 맞춤</td>
+</tr>
+<tr>
+<td>Name / Artifact</td>
+<td>freeboard</td>
+<td>결과 JAR 이름의 기준</td>
+</tr>
+<tr>
+<td>Description</td>
+<td>FreeBoard Project</td>
+<td>프로젝트 설명</td>
+</tr>
+<tr>
+<td>Packaging</td>
+<td>Jar</td>
+<td>내장 서버를 포함해 실행</td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td>Properties</td>
+<td>한 줄에 하나씩 설정</td>
+</tr>
+<tr>
+<td>Java</td>
+<td>21</td>
+<td>로컬 JDK와 프로젝트 대상 일치</td>
+</tr>
+</tbody></table>
+<p>선택 가능한 세부 버전은 달라질 수 있습니다. SNAPSHOT이나 시험 버전 대신 정식 릴리스를 선택하고 생성된 pom.xml의 parent 버전을 기록하세요. 예전 강의의 숫자를 그대로 입력할 필요는 없습니다.</p>
+<h3>의존성의 역할</h3>
+<table>
+<thead>
+<tr>
+<th>의존성</th>
+<th>이 과정에서 사용하는 기능</th>
+<th>적용 단계</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Spring Web</td>
+<td>MVC, HTTP 요청과 응답</td>
+<td>7강</td>
+</tr>
+<tr>
+<td>Thymeleaf</td>
+<td>Model을 HTML로 변환</td>
+<td>9강</td>
+</tr>
+<tr>
+<td>Spring Boot DevTools</td>
+<td>클래스 경로가 바뀌었을 때 개발 재시작 지원</td>
+<td>6강</td>
+</tr>
+<tr>
+<td>Lombok</td>
+<td>필수 필드 생성자 자동 생성</td>
+<td>10강</td>
+</tr>
+</tbody></table>
+<p>DevTools는 변경된 소스가 컴파일되어 클래스 경로에 반영되어야 재시작할 수 있습니다. 소스 저장만으로 모든 환경에서 곧바로 바뀐다고 가정하지 마세요.</p>
+<h2>5. 압축 해제 후 프로젝트 구조</h2>
+<pre><code class="language-text">freeboard/
+├─ .mvn/
+│  └─ wrapper/
+│     └─ maven-wrapper.properties
+├─ src/
+│  ├─ main/
+│  │  ├─ java/com/example/freeboard/
+│  │  │  └─ FreeboardApplication.java
+│  │  └─ resources/
+│  │     ├─ static/
+│  │     ├─ templates/
+│  │     └─ application.properties
+│  └─ test/java/com/example/freeboard/
+│     └─ FreeboardApplicationTests.java
+├─ mvnw
+├─ mvnw.cmd
+└─ pom.xml
+</code></pre>
+<p>빈 폴더는 압축 해제 도구에 따라 보이지 않을 수 있습니다. 필요할 때 생성하면 됩니다. 메인 클래스 이름이 다르다면 생성된 이름을 그대로 사용하세요.</p>
+<h3>패키지와 경로</h3>
+<p>기본 패키지는 <code>com.example.freeboard</code>입니다. controller 디렉터리에 파일을 만들었다면 첫 줄도 그 위치와 맞춥니다.</p>
+<pre><code class="language-java"><span class="tok-keyword">package</span> com.example.freeboard.controller;
+</code></pre>
+<p>VS Code에 <code>com.example.freeboard</code>가 한 줄로 보이더라도 디스크에서는 일반적으로 com, example, freeboard 세 폴더입니다. Controller를 메인 클래스 하위에 두는 이유는 1강에서 본 기본 컴포넌트 스캔 범위 때문입니다.</p>
+<h2>6. 처음 열 때 확인할 파일</h2>
+<pre><code class="language-cmd"><span class="tok-keyword">cd</span> <span class="tok-type">/d</span> D:\Projects\Java\freeboard
+<span class="tok-keyword">type</span> .mvn\wrapper\maven-wrapper.properties
+<span class="tok-keyword">type</span> src\main\java\com\example\freeboard\FreeboardApplication.java
+<span class="tok-keyword">type</span> src\main\resources\application.properties
+<span class="tok-keyword">code</span> .
+</code></pre>
+<ul>
+<li>Wrapper 설정의 distributionUrl은 Maven 배포판을 가리킵니다.</li>
+<li>메인 클래스의 <code>@SpringBootApplication</code>과 <code>main</code> 메서드를 확인합니다.</li>
+<li>설정 파일의 애플리케이션 이름은 <code>spring.application.name=freeboard</code>로 지정할 수 있습니다. 이름을 바꿔도 요청 경로가 자동으로 바뀌지는 않습니다.</li>
+</ul>
+<h3>Git에 보관할 항목</h3>
+<p>소스, pom.xml, Wrapper 스크립트와 .mvn 설정은 공유합니다. 빌드로 다시 생기는 target 폴더와 실제 DB 비밀번호는 커밋하지 않습니다. 팀이 사용하는 Java 버전과 Wrapper를 같이 관리하면 다른 PC에서도 같은 빌드 과정을 재현하기 쉽습니다.</p>
+<h2>7. 이해도 체크</h2>
+<p>Thymeleaf 화면의 기본 위치는?</p>
+<ol>
+<li>resources/static</li>
+<li>resources/templates</li>
+<li>target/classes</li>
+</ol>
+<details>
+<summary>정답과 해설</summary>
+
+<p><strong>2번.</strong> templates에 저장한 HTML은 View 이름으로 찾습니다.</p>
+</details>
+
+<details>
+<summary>Artifact를 바꾸면 패키지 경로도 자동으로 바뀌나요?</summary>
+
+<p>생성 화면이 기본값을 제안할 수 있지만 생성 이후에는 별개입니다. pom.xml의 artifactId와 Java의 package 선언을 따로 확인하세요.</p>
+</details>
+
+<details>
+<summary>목록 화면을 static에 넣어도 Model 값이 표시될까요?</summary>
+
+<p>일반적인 정적 파일 제공 경로에서는 템플릿 처리를 거치지 않습니다. 동적 화면은 templates 아래에 두세요.</p>
+</details></section>
+      <footer><a href="03.vscode.html">이전 · DAY 1. VS Code 환경 설정</a><a href="05.maven.html">다음 · DAY 1. Maven과 pom.xml</a></footer>
+    </article>
+  </main>
+  <dialog>
+    <input type="search" aria-label="강의 검색" placeholder="제목, 본문, 예제 검색">
+    <div id="results"></div>
+  </dialog>
+  <script src="art.js"></script>
+  <script src="search.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
