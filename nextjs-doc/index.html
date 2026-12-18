@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Next.js 학습 노트</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer data-manual src="vendor/prism.min.js"></script>
+  <script defer src="docs.js"></script>
+  <script defer src="examples.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <button id="menu" aria-label="목차 열기" aria-expanded="false">☰</button>
+    <a class="brand" href="#/docs"><b>N</b> Next.js <span>학습 노트</span></a>
+    <button id="search">문서 검색 <kbd>Ctrl K</kbd></button>
+    <a class="home" href="../index.html">전체 노트 ↗</a>
+  </div></header>
+  <div class="layout">
+    <nav aria-label="학습 목차">
+      <select id="router" aria-label="라우터 선택"><option value="app">App Router</option><option value="pages">Pages Router</option></select>
+      <div id="tree"></div>
+    </nav>
+    <main>
+      <div class="tools"><span id="section"></span><button id="lang">영어로 보기</button><a id="source" target="_blank" rel="noopener">공식 문서 ↗</a></div>
+      <h1 id="title"></h1>
+      <div id="lead"></div>
+      <article></article>
+      <div id="pager"></div>
+      <footer>Next.js 16.5.3 · 비공식 한국어 학습 노트<br>로컬 기계 번역과 일부 수동 교정을 거쳤습니다. 정확한 표현은 영어 원문을 확인하세요.<br>© 2025 Vercel, Inc. · <a href="LICENSE.md">MIT 라이선스</a></footer>
+    </main>
+    <aside><strong>이 페이지에서</strong><div id="toc"></div></aside>
+  </div>
+  <dialog aria-label="문서 검색"><div class="find"><input type="search" placeholder="제목, API 또는 본문 검색" aria-label="검색어"><button id="close">닫기</button></div><div id="results"></div></dialog>
+</body></html>
