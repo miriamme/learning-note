@@ -2,7 +2,7 @@
 registerDocument("/quartz-3.x/packages/hosted-services-integration", {
   ko: `<p><a href="https://www.nuget.org/packages/Quartz.Extensions.Hosting">Quartz.Extensions.Hosting</a>는 호스팅 서비스 Quartz을 통합합니다. <a href="https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/hosted-services">↗ hosted services</a></p>
 <blockquote>
-<p><strong>TIP</strong> Quartz.Extensions.Hosting은 Quartz 3.2 이상을 요구합니다. 3.1에서는 Quartz.<code>AspNetCore</code> 패키지를 사용합니다.</p>
+<p><strong>TIP</strong> Quartz.Extensions.Hosting은 Quartz 3.2 이상을 요구합니다. 3.1에서는 <code>Quartz.AspNetCore</code> 패키지를 사용합니다.</p>
 </blockquote>
 <h2 id="installation">설치</h2>
 <p><strong>Quartz 3.1</strong></p>
@@ -12,7 +12,7 @@ registerDocument("/quartz-3.x/packages/hosted-services-integration", {
 <h2 id="using">사용</h2>
 <p><code>AddQuartzHostedService</code> 확장 방법은 <code>IServiceCollection</code>에서 호스팅 된 Quartz 서버를 프로세스에 추가하고 애플리케이션의 수명을 시작 및 중지합니다.</p>
 <blockquote>
-<p><strong>TIP</strong> Quartz.Extensions.<code>DependencyInjection</code> 문서는 스케줄러, 작업 및 트리거를 구성합니다. <a href="#/quartz-3.x/packages/microsoft-di-integration">↗ Microsoft DI 통합</a></p>
+<p><strong>TIP</strong> <code>Quartz.Extensions.DependencyInjection</code> 문서는 스케줄러, 작업 및 트리거를 구성합니다. <a href="#/quartz-3.x/packages/microsoft-di-integration">↗ Microsoft DI 통합</a></p>
 <p>하나의 애플리케이션에 여러 독립적 인 스케줄러를 들어, 여러 스케줄러를 참조하십시오. <a href="#/quartz-3.x/packages/multiple-schedulers">↗ Microsoft DI로 여러 스케줄러 구성</a></p>
 </blockquote>
 <p><strong>호스팅 서비스 구성을 활용한 예 프로그램</strong></p>

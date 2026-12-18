@@ -82,7 +82,7 @@ registerDocument("/quartz-4.x/cron-expressions", {
 <p><strong>참고</strong> — 일 필드에 <code>L</code>과 <code>W</code>를 합쳐 <code>LW</code>라고 쓰면 그달의 마지막 평일입니다. <code>1,15,LW</code>처럼 목록에도 쓸 수 있습니다. <code>LW-2</code>는 마지막 평일을 찾은 뒤 이틀을 뺍니다.</p>
 </blockquote>
 <blockquote>
-<p><strong>참고</strong> — 특수 문자와 월, 요일 이름은 대소문자를 구분하지 않습니다.</p>
+<p>참고 — 특수 문자와 월 및 요일 이름은 대소문자를 구분하지 않습니다. <code>MON</code>과 <code>mon</code>은 같습니다.</p>
 </blockquote>
 <h2 id="forms-the-parser-refuses">파서가 거부하는 형식</h2>
 <p>이 모양은 3.x에 곱하고 마지막 2는 4.10까지, 그러나 그들이 말하는 것과 다른 것을 의미하지 않는다: 특별한 특성 또는 이름의 나머지는 떨어졌다, 또는 단계는 퇴행했다. 4.x는 <code>FormatException</code>을 던져 자신의 메시지는 저자가 의미하는 표현을줍니다.</p>

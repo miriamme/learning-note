@@ -113,7 +113,7 @@ public void DailyCronKeepsItsLocalTimeAcrossSpringForward()
 <li>두 번 발생 한 시간, 시간의 가을 뒤 반복. 창에서 실행의 수에 대한 지원: 하나 또는 두.</li>
 <li><strong>경계선의 간격 일정.</strong> Interval 트리거는 기본값에 의해 재발된 시간을 조사합니다, 그래서 02:30에 불이 켜지는 24 시간 <code>SimpleTrigger</code>는 03:30 국부적으로 후에. <code>PreserveHourOfDayAcrossDaylightSavings()</code>를 호출하지 않는 한 1 일 <code>CalendarIntervalTrigger</code>는 02:30을 유지. 시험은 두 가지 일정이 표시됩니다.</li>
 </ul>
-<p><code>TimeZoneInfo.FindSystemTimeZoneById("Europe/Helsinki")</code>은 .NET 6. 사용 <a href="#/quartz-4.x/packages/timezoneconverter-integration">Quartz.Plugins.TimeZoneConverter</a>는 여전히 할 수 없습니다.</p>
+<p>.NET 6부터 <code>TimeZoneInfo.FindSystemTimeZoneById("Europe/Helsinki")</code>는 Windows에서도 <code>IANA</code> ID를 인식합니다. 인식하지 못하는 환경에서는 <a href="#/quartz-4.x/packages/timezoneconverter-integration"><code>Quartz.Plugins.TimeZoneConverter</code></a>를 사용하세요.</p>
 <h2 id="level-1-one-job-one-context">1 단계 일, 한 개의 컨텍스트</h2>
 <p><code>Execute</code>은 <code>IJobExecutionContext</code>가 걸립니다. <code>JobExecutionContextBuilder</code>에서 <code>Quartz.Extensibility</code>로 하나씩 빌드하고, 작업을 호출합니다.</p>
 <pre data-lang="csharp"><code>IJobDetail detail = JobBuilder.Create&lt;ImportJob&gt;()
@@ -300,7 +300,7 @@ finally
     await factory.ReturnJob(scope);
 }</code></pre>
 <p><code>TriggerFiredBundle</code>은 필수 입력 기록입니다: 3개의 무효 회원을 위한 <code>null</code>를 명시적으로 쓰십시오.</p>
-<p>이 운동 전체적인 순간 경로: 범위, 재산 주입 및 어떤 <code>ConfigureJobScope</code> 걸이. <code>AsyncLocal</code>을 테스트하십시오. Hook은 실행으로 흐름을 설정하는 값이 비동기이므로이 테스트는 수행을 증명합니다.</p>
+<p>이 테스트는 범위 생성, 속성 주입, <code>ConfigureJobScope</code> 훅 등 인스턴스 생성 전 과정을 다룹니다. 실행마다 사용하는 <code>AsyncLocal</code>도 여기서 검사하세요. 훅이 동기식이므로 설정한 값이 <code>Execute</code>까지 전달되며 이 테스트로 확인할 수 있습니다.</p>
 <blockquote class="warn">
 <p>4.x에서 변경되는 경고 스케줄러 컨텍스트는 더 이상 속성에 병합되지 않고, <code>context.MergedJobDataMap</code>로 더 이상 병합되지 않습니다. 이제 <code>context.Scheduler.Context</code>에서 스케줄러 전체 값을 읽는 작업.</p>
 </blockquote>
@@ -345,7 +345,7 @@ failure.Should().BeNull();</code></pre>
 <li>관대 한 마감일, 타이밍 assertion 절대. Thirty 초는 "그러나 여전히 대기, 뭔가 깨어있는 경우"작업은 30 초 걸립니다.</li>
 <li>모든 일을 듣지 않는 리스너.</li>
 <li><code>IJobListener.Name</code> 기본값은 type의 이름입니다. 1개의 스케줄러로 등록된 동일한 유형의 두 번째 인스턴스는 첫번째를 대체합니다. x2를 두번 등록하려면 override <code>Name</code>를 초과합니다.</li>
-<li><code>ITriggerListener</code> (VertoJobExecution defaults)와 <code>ISchedulerListener</code>를 vetoing에 대한 동일한 모양은 작동합니다.</li>
+<li>같은 방식으로 <code>ITriggerListener</code>와 <code>ISchedulerListener</code>도 구현할 수 있습니다. <code>ITriggerListener</code>의 <code>VetoJobExecution</code>은 기본적으로 아무 실행도 거부하지 않습니다.</li>
 </ul>
 <blockquote class="warn">
 <p>4.x <code>JobListenerSupport</code>, <code>TriggerListenerSupport</code> 및 <code>SchedulerListenerSupport</code>에 변경된 경고는 사라집니다. 인터페이스는 기본적으로 구현이 있으므로 인터페이스를 직접 구현합니다. 배송된 리스너명은 <code>Quartz.Listeners</code>, 복수입니다.</p>

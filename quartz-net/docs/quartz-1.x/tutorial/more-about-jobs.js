@@ -84,16 +84,16 @@ registerDocument("/quartz-1.x/tutorial/more-about-jobs", {
     } </code></pre>
 <h2 id="statefuljob">StatefulJob</h2>
 <p>이제 작업의 상태 데이터에 대한 몇 가지 추가 노트 (aka <code>JobDataMap</code>) : 작업 인스턴스는 "stateful"또는 "non-stateful"으로 정의 할 수 있습니다. 비정상적인 작업은 <code>JobDataMap</code>이 일정에 추가되어 저장됩니다. 이 경우, 작업의 실행 중에 작업 데이터 맵의 내용에 변경된 변경 사항이 손실되고, 다음 작업을 수행 할 때에는 수행되지 않습니다. 당신은 아마 추측, 국가 작업은 단지 반대이다 - 그것의 <code>JobDataMap</code>은 작업의 모든 실행 후 재 저장된다. 작업의 한쪽 효과는 동시 실행할 수 없다는 것입니다. 또는 다른 단어: 작업이 stateful 인 경우, 그리고 트리거는 이미 실행중인 동안 '불'에 시도, 트리거는 (wait) 이전 실행 완료 때까지 차단됩니다.</p>
-<p>IStatefulJob 인터페이스를 구현하여 stateful으로 작업할 수 있습니다.</p>
+<p>작업에 상태를 유지하려면 <code>IJob</code> 대신 <code>IStatefulJob</code> 인터페이스를 구현합니다.</p>
 <h2 id="job-instances">작업의 'Instances'</h2>
 <p>한 최종 지점은 현재에 의해 명백하지 않을 수 있습니다 : 단일 작업 클래스를 만들 수 있으며, <code>JobDetails</code>의 여러 인스턴스를 생성하여 일정 내에서 'instance 정의'를 여러 가지 인스턴스를 저장할 수 있습니다 - 속성과 <code>JobDataMap</code>의 자체 세트와 각각 - 그리고 스케줄러에 모두 추가합니다.</p>
-<p>트리거 불이 켜지면, 작업은 Scheduler에 형성된 <code>JobFactory</code>을 통해 즉시 처리됩니다. 기본 <code>JobFactory</code>은 단순히 작업 클래스의 장면 뒤에 Activator.<code>CreateInstance</code>를 호출합니다. <code>JobFactory</code>의 자체 구현을 만들고 애플리케이션의 IoC 또는 DI 컨테이너 생성 / 작업 인스턴스를 수행하는 것과 같은 일을 수행 할 수 있습니다.</p>
+<p>트리거 불이 켜지면, 작업은 Scheduler에 형성된 <code>JobFactory</code>을 통해 즉시 처리됩니다. 기본 <code>JobFactory</code>은 단순히 작업 클래스의 장면 뒤에 <code>Activator.CreateInstance</code>를 호출합니다. <code>JobFactory</code>의 자체 구현을 만들고 애플리케이션의 IoC 또는 DI 컨테이너 생성 / 작업 인스턴스를 수행하는 것과 같은 일을 수행 할 수 있습니다.</p>
 <h2 id="other-attributes-of-jobs">기타 작업의 특성</h2>
 <p><code>JobDetail</code> 객체를 통해 작업 인스턴스에 정의 할 수 있는 다른 속성의 빠른 요약입니다.</p>
 <ul>
 <li>내구성 - 작업이 비 내구성이 있다면, 스케줄러에서 자동으로 삭제됩니다.</li>
 <li>휘발성 - 작업이 휘발성 인 경우 Quartz 스케줄러의 재시작 사이에 지속되지 않습니다.</li>
-<li><code>RequestsRecovery</code> - 작업 "복구 복구"가면, 그것은 스케줄러 (즉, 프로세스가 충돌 내에서 실행되는 경우, 또는 기계가 차단됩니다)의 '하드 폐쇄'의 시간 동안 실행됩니다, 그 다음 스케줄러가 다시 시작될 때 재 컴파일됩니다. 이 경우 <code>JobExecutionContext</code>.<code>IsRecovering</code> 속성은 true로 반환됩니다.</li>
+<li><code>RequestsRecovery</code> - 작업 "복구 복구"가면, 그것은 스케줄러 (즉, 프로세스가 충돌 내에서 실행되는 경우, 또는 기계가 차단됩니다)의 '하드 폐쇄'의 시간 동안 실행됩니다, 그 다음 스케줄러가 다시 시작될 때 재 컴파일됩니다. 이 경우 <code>JobExecutionContext.IsRecovering</code> 속성은 true로 반환됩니다.</li>
 <li><code>JobListeners</code> - 작업은 0 개 이상의 <code>JobListeners</code>을 설정할 수 있습니다. 작업이 실행되면, 리스너는 통보됩니다. <code>JobListeners</code>에 대한 자세한 토론은 <code>TriggerListeners</code> 및 <code>JobListeners</code>의 주제에 전념하는이 문서의 섹션에서 찾을 수 있습니다.</li>
 </ul>
 <h2 id="the-job-execute-method">Job.Execute(..) 메서드</h2>

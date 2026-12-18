@@ -41,7 +41,7 @@ registerDocument("/quartz-3.x/configuration/reference", {
 <td>quartz.scheduler.threadName</td>
 <td>아무 것도</td>
 <td>string</td>
-<td>인스턴스 이름 + '_QuartzSchedulerThread'</td>
+<td><code>instanceName + '_QuartzSchedulerThread'</code></td>
 </tr>
 <tr>
 <td>quartz.scheduler.makeSchedulerThreadDaemon</td>
@@ -435,8 +435,8 @@ quartz.plugin.jobAutoInterrupt.defaultMaxRunTime = 3000000</code></pre>
 <h3 id="quartz-jobstore-driverdelegatetype"><code>quartz.jobStore.driverDelegateType</code></h3>
 <p>데이터베이스의 방언을 이해하는 데일게이트. 내장된 선택:</p>
 <ul>
-<li>Quartz.Impl.<code>AdoJobStore</code>.<code>StdAdoDelegate</code>, Quartz - 특정 구현이 불가할 때 기본값</li>
-<li>Quartz.Impl.<code>AdoJobStore</code>.<code>SqlServerDelegate</code>, Quartz - Microsoft SQL Server에 대한</li>
+<li><code>Quartz.Impl.AdoJobStore.StdAdoDelegate</code>, Quartz - 특정 구현이 불가할 때 기본값</li>
+<li><code>Quartz.Impl.AdoJobStore.SqlServerDelegate</code>, Quartz - Microsoft SQL Server에 대한</li>
 <li>Quartz.Impl.AdoJobStore.PostgreSQLDelegate, Quartz</li>
 <li>Quartz.Impl.AdoJobStore.OracleDelegate, Quartz</li>
 <li>Quartz.Impl.AdoJobStore.SQLiteDelegate, Quartz</li>

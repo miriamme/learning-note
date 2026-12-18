@@ -724,7 +724,7 @@ foreach (ExecutionHistoryEntry row in page.Items)
 </tr>
 </tbody></table>
 <ul>
-<li><code>MisfireHistoryQuery.Job</code>과, 4.6에서, <code>MisfireHistoryQuery.Trigger</code>는 불분명은 동일한 방법을 먹이고, <code>MisfireHistoryQuery.Reasons</code>는 <code>MisfireReasons</code>에. 빈 세트는 아무것도 일치합니다. 행은 4.2 노드가 이유가 없으며 <code>Missed</code>와 일치하지 않습니다.</li>
+<li><code>MisfireHistoryQuery.Job</code>과 4.6부터 지원하는 <code>MisfireHistoryQuery.Trigger</code>로 실행 누락 목록의 범위를 좁힐 수 있습니다. <code>MisfireHistoryQuery.Reasons</code>로 특정 <code>MisfireReason</code>만 선택할 수도 있습니다. 빈 집합은 아무 항목과도 일치하지 않습니다. 4.2 노드가 기록한 행은 사유가 없어 <code>Missed</code>에 해당합니다.</li>
 <li>취소된 실행 일치 <code>FailedFinally = true</code>.</li>
 </ul>
 <h3 id="read-one-firing-s-outcome">1 개의 실행기의 결과</h3>

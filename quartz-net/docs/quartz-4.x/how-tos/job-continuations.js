@@ -18,7 +18,7 @@ registerDocument("/quartz-4.x/how-tos/job-continuations", {
 <p><strong>카드 캐스케이드.</strong> 불멸된 오염에 대한 지속적인 대기는 그것으로 불멸하고 그들과 그들의, 각 완성됩니다. <code>import → reconcile (OnSuccess) → cleanup (OnAnyOutcome)</code>에서 실패한 수입은 둘 다 표를 덮습니다. 삭제 된 부모는 다릅니다. 그것은 연산자를 위해 왼쪽입니다. <a href="#/quartz-4.x/how-tos/job-continuations#when-the-parent-is-deleted">↗ 부모가 삭제 될 때</a></p>
 <p><strong>정착은 원샷입니다.</strong> 모든 settling 문명 <code>Awaiting</code>, 그래서 continuation는 한 번 정확하게 풀어 놓거나 버려집니다. 일정의 모든 제출을 따르려면 재커링 체인을 사용하십시오. <a href="#/quartz-4.x/how-tos/job-continuations#a-recurring-chain-is-a-listener">↗ 재순환 체인이 리스너입니다</a></p>
 <p>발표 된 오염은 일반 트리거입니다. <code>Continuation</code>은 <code>Continuation.None</code>이며, 더 이상 부모 이름을 나열하지 않으며 <code>GetTriggerBuilder()</code>는 대기를 다시 팔지 않으며 나중에 오류가 재설정되어 일정을 유지합니다.</p>
-<p>부모는 <code>TriggerKey</code>, 작업키가 아닙니다.: 윤곽은 1개의 발포를 기다리고, 작업에는 몇몇 트리거가 있을지도 모릅니다.</p>
+<p>상위 항목은 <code>TriggerKey</code>로 식별합니다. 작업 하나에 여러 트리거가 있을 수 있고 후속 작업은 특정 실행 한 건을 기다리므로 <code>JobKey</code>만으로는 식별할 수 없습니다.</p>
 <h2 id="declaring-one">한 번 선언</h2>
 <p><code>StartAfter</code>은 <code>StartAt</code> 및 <code>StartNow</code> 옆에 앉아 일정으로 구성합니다.</p>
 <pre data-lang="csharp"><code>builder.Services.AddQuartz(q =&gt;

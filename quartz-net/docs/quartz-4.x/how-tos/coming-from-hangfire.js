@@ -218,7 +218,7 @@ services.AddQuartz(q =&gt;
 </tr>
 <tr>
 <td><code>JobStorage.Current.JobExpirationTimeout</code></td>
-<td>ExecutionHistoryOptions.<a href="#/quartz-4.x/how-tos/coming-from-hangfire#job-expiration-is-not-history-retention">Retention</a>을 설명합니다. 다른 것; Retention을 참조하십시오.</td>
+<td><a href="#/quartz-4.x/how-tos/coming-from-hangfire#job-expiration-is-not-history-retention"><code>ExecutionHistoryOptions.Retention</code></a>을 설명합니다. 다른 것; Retention을 참조하십시오.</td>
 </tr>
 <tr>
 <td><code>app.UseHangfireDashboard(path, options)</code></td>
@@ -358,7 +358,7 @@ services.AddQuartz(q =&gt;
 <ul>
 <li>트리거의 자신의 정책은 작업 유형의 비트를, 그래서 하나의 작업의 두 트리거는 다르게 재시동할 수 있습니다.</li>
 <li>예정된 재량은 트리거에 저장되므로 재시작과 노드가 실행됩니다.</li>
-<li>노출이 멈춰진 경우, 그 중 하나는 멈춤으로써 멈춰야 한다.</li>
+<li><code>Exponential</code>의 다섯 번째 인수로 지터를 지정할 때만 Hangfire처럼 대기 시간을 분산합니다. 그 외에는 정확히 지정된 시간만큼 기다립니다.</li>
 <li>재try는 트리거의 다음 발생을 방해하지 않으며 실행은 오류가 없으며 재부는 반복적인 수를 사용하지 않습니다. 시도가 실행되면 <code>ITriggerListener.TriggerRetriesExhausted</code>, 로그 이벤트, 카운터 및 최종 역사 행 보고서; 행에는 대쉬보드의 다시 버튼, 리큐어의 해당성을 가지고 있습니다. 4.4에서 기록 입력이 기록될 때 런의 입력을 다시 전달합니다. 정책이 올 때 알아라. <a href="#/quartz-4.x/how-tos/job-outcomes#record-a-run-s-input">↗ 실행의 입력을 기록합니다</a> <a href="#/quartz-4.x/how-tos/retrying-failed-jobs#when-the-policy-gives-up">↗ 정책이 포기할 때</a></li>
 <li>4.3에서 <a href="#/quartz-4.x/how-tos/pausing-with-a-reason#pausing-when-retries-run-out">PauseTriggerWhenRetriesExhausted()</a>은 트리거를 포기하고 오류가 발생하므로 재발급 작업이 <code>Failed</code>를 다시 수용 할 때까지 중단됩니다.</li>
 </ul>

@@ -162,7 +162,7 @@ registerDocument("/quartz-4.x/packages/entity-framework-core", {
 <li>첫 번째 4에서 데이터베이스는 생성 된 스크립트의 제약 이름을 유지, SQL Server 및 <code>qrtz_triggers_pkey</code> <code>PostgreSQL</code>에 <code>FK_QRTZ_TRIGGERS_QRTZ_JOB_DETAILS</code>, 스냅 샷과 다른. Quartz의 마이그레이션만 추가하는 동안 Harmless.</li>
 <li>SQL Server는 <code>CAST(0 AS bit)</code>과 같은 값을 <code>0</code>로 작성합니다.</li>
 <li>SQLite에서, 석 영 테이블의 열을 변경 하는 당신의 마이그레이션은 테이블을 다시 구축, 그 트리거를 떨어. <code>CompleteQuartzSchema()</code>로 종료합니다. Quartz의 자체 마이그레이션은 테이블을 재건축하지 않습니다.</li>
-<li>Oracle의 <code>MySQL</code> 공급자는 EF Core 10의 유일한 것입니다. 그것은 <code>bool</code>을 <code>(1)</code> 그 유형 후, 이는 왜 모델은 작문<code>(1)</code>, 그리고 인덱스 열 방향을 나타, 이는 <code>CompleteQuartzSchema()</code> 다시 넣어.</li>
+<li>EF Core 10에서 사용하는 <code>MySQL</code> 공급자는 Oracle의 공급자뿐입니다. <code>bool</code> 타입 뒤에 <code>(1)</code>을 붙이므로 모델에는 <code>tinyint(1)</code>로 표시됩니다. 생략된 인덱스 열의 정렬 방향은 <code>CompleteQuartzSchema()</code>가 복원합니다.</li>
 <li>EF Core 11 대상 <code>net11.0</code>만. 패키지는 EF Core 10에 내장되어 있으며 11에서 실행됩니다.</li>
 </ul>
 <table>
@@ -309,7 +309,7 @@ modelBuilder.AddQuartzTables(Database.ProviderName, tables =&gt;
 <ul>
 <li>SQL Server에서 <code>AppAny</code>의 <code>NOT NULL</code> 문자열 속성은 모든 캘린더 간격과 재발성 트리거가 실패하여 <code>STR_PROP_2</code> 및 <code>STR_PROP_3</code> 빈을 남깁니다. "값을 열 '<code>STR_PROP_2</code>'로 삽입 할 수 없습니다.</li>
 <li><code>AppAny</code>로 데이터베이스에 머물러있는 것은 어떤 차이를 위해 저장소이 볼 수 없습니다. 열을 좁힐 것 이다; <code>QRTZ_TRIGGERS</code>의 각 줄을 다시 작성하고 SQL Server에 인수 지수 (<code>MISFIRE_INSTR</code>를 다시 작성); <code>MySQL</code>가 테이블을 재건하여 열을 NULLABLE을 만들기 때문에 <code>QRTZ_FIRED_TRIGGERS</code>를 다시 구축; <code>MySQL</code>에 외국 키를 변경하는 테이블을 복사; 또는 SQLite에 모든 테이블을 다시 구축.</li>
-<li>이동은 4.9에 schema를 가져오고 더 이상, 그래서 당신의 마이그레이션을 재생 신선한 데이터베이스가 나중에 동일한 결과를 가져옵니다. 나중에 릴리스가 이전 <code>dotnet ef</code>에 머물렀다 : Quartz 4.10에, <code>REQUESTED_BY</code>, <code>ITEMS</code>, <code>ITEM_COUNT</code> 및 <code>FAILED_ITEM_COUNT</code>의 <code>AddColumns</code>를 유지하십시오. 이동 후 <code>QRTZ_EXECUTION_HISTORY</code>에서 또는 자체 마이그레이션에 열을 추가하십시오. 그 외에, useExecutionHistory()의 저장소는 시작을 거부합니다.</li>
+<li>나중에 새 데이터베이스에서 마이그레이션을 재실행해도 결과가 같도록 스키마를 4.9까지만 이전합니다. 이후 버전에서 추가한 항목은 <code>dotnet ef</code>가 작성한 마이그레이션에 유지하세요. Quartz 4.10에서는 이전 작업 뒤에 <code>QRTZ_EXECUTION_HISTORY</code>의 <code>REQUESTED_BY</code>, <code>ITEMS</code>, <code>ITEM_COUNT</code>, <code>FAILED_ITEM_COUNT</code>를 추가하는 <code>AddColumn</code> 호출을 유지하거나 별도 마이그레이션으로 열을 추가하세요. 열이 없으면 <code>UseExecutionHistory()</code>를 쓰는 저장소는 시작을 거부합니다.</li>
 </ul>
 <h2 id="see-also">관련 문서</h2>
 <ul>

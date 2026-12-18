@@ -32,15 +32,15 @@ registerDocument("/quartz-2.x/quick-start", {
 </ul>
 <p><code>Quartz.NET</code> zip 파일에 이러한 모든 대안의 샘플을 찾을 수 있습니다.</p>
 <p>사용 가능한 모든 속성의 전체 문서는 <a href="#/quartz-2.x/configuration/">Quartz Configuration Reference</a>에서 확인할 수 있습니다.</p>
-<p>빠르게 실행하고 실행하려면 기본 Quartz.config는 다음과 같은 것을 보입니다.</p>
+<p>빠르게 시작할 수 있는 기본 <code>quartz.config</code> 예제입니다.</p>
 <p> quartz.scheduler.instanceName = MyScheduler
  quartz.threadPool.threadCount = 3
  quartz.jobStore.type = Quartz.Simpl.RAMJobStore, Quartz</p>
 <p>Visual Studio의 파일 속성 페이지에 출력 디렉터리에 복사를 설정하려면 항상 복사가 필요합니다. 그렇지 않으면 config는 빌드 디렉터리에 있지 않다면 볼 수 없습니다.</p>
 <p>이 구성에 의해 생성 된 스케줄러에는 다음과 같은 특성이 있습니다.</p>
 <ul>
-<li>Quartz.scheduler.instanceName - 이 스케줄러의 이름은 "<code>MyScheduler</code>"일 것입니다.</li>
-<li>Quartz.threadPool.threadCount - 스레드 풀에 3 개의 스레드가 있으며 최대 3 개의 작업가 동시에 실행 될 수 있음을 의미합니다.</li>
+<li><code>quartz.scheduler.instanceName</code>은 이 스케줄러의 이름을 "<code>MyScheduler</code>"로 지정합니다.</li>
+<li><code>quartz.threadPool.threadCount</code>로 스레드 풀에 스레드 3개를 지정하므로 동시에 최대 3개 작업을 실행할 수 있습니다.</li>
 <li>quartz.jobStore.type - 작업 및 트리거의 세부 사항과 같은 Quartz의 모든 데이터는 메모리에 보관됩니다 (데이터베이스보다 더 나은). 데이터베이스가 있고 Quartz과 함께 사용하기를 원하더라도 데이터베이스와 함께 작업하여 <code>RamJobStore</code> 작업이 완료되기 전에 Quartz 작업을 얻게됩니다.</li>
 </ul>
 <p>실제로 당신은 당신이 싶지 않은 경우이 특성을 정의 할 필요가 없습니다, <code>Quartz.NET</code>은 sane 기본으로 온다</p>
@@ -80,12 +80,12 @@ namespace QuartzSampleApplication
         }
     }
 }</code></pre>
-<p><code>StdSchedulerFactory</code>.<code>GetDefaultScheduler</code>()를 사용하는 스케줄러를 얻으면, 스케줄러.Shutdown()를 호출할 때까지 어플리케이션이 기본으로 종료되지 않습니다.</p>
+<p><code>StdSchedulerFactory.GetDefaultScheduler()</code>로 스케줄러를 얻으면 기본적으로 활성 비데몬 스레드가 남아 있으므로 <code>scheduler.Shutdown()</code>을 호출할 때까지 애플리케이션이 종료되지 않습니다.</p>
 <p>이제 프로그램을 실행하지 않습니다 아무것도 표시하지 않습니다. 10 초가 프로그램을 통과하면 종료됩니다. 콘솔에 일부 로깅을 추가합시다.</p>
 <h2 id="adding-logging">로깅 추가하기</h2>
 <p><a href="http://netcommon.sourceforge.net/">Common.Logging</a>는 두건의 다른 로깅 프레임워크를 사용할 수 있습니다. 즉 Enterprise Library, Log4Net 및 NLog.</p>
 <p>그러나, 우리가 간단한 경로가 가지고 있고, 코드를 사용하여 로깅을 구성하여 Common.Logging 기본 로깅 메커니즘을 사용하여 콘솔에 로그인합니다.</p>
-<p>프로그램 시작 부분에 다음 줄을 추가하십시오.cs</p>
+<p><code>Program.cs</code> 맨 앞에 다음 줄을 추가하세요.</p>
 <pre data-lang="csharp"><code>Common.Logging.LogManager.Adapter = new Common.Logging.Simple.ConsoleOutLoggerFactoryAdapter { Level = Common.Logging.LogLevel.Info};</code></pre>
 <h2 id="trying-out-the-application-and-adding-jobs">애플리케이션 실행과 작업 추가</h2>
 <p>이제 우리는 애플리케이션을 시작할 때 많은 정보를 얻을 수 있어야합니다.</p>
@@ -114,7 +114,7 @@ namespace QuartzSampleApplication
   Console.WriteLine("Greetings from HelloJob!");
  }
 }</code></pre>
-<p>흥미로운 작업을하려면 시작 () 방법, 스레드 전에 코드를해야 합니다.슬립.</p>
+<p>작업을 실행하려면 <code>Start()</code> 메서드를 호출한 직후, <code>Thread.Sleep</code> 앞에 코드를 추가하세요.</p>
 <pre data-lang="csharp"><code>// define the job and tie it to our HelloJob class
 IJobDetail job = JobBuilder.Create&lt;HelloJob&gt;()
  .WithIdentity("job1", "group1")

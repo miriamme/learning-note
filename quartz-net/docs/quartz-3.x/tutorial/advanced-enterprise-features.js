@@ -6,7 +6,7 @@ registerDocument("/quartz-3.x/tutorial/advanced-enterprise-features", {
 <ol>
 <li><code>quartz.jobStore.clustered</code>을 "true"로 설정합니다.</li>
 <li>모든 인스턴스에 동일한 Quartz 속성을 사용합니다. 허용된 차이점은 스레드 풀 크기와 <code>quartz.scheduler.instanceId</code>입니다.</li>
-<li>각 노드를 고유한 인스턴스를 부여합니다. <code>AUTO</code>은 별도의 속성 파일 없이 이것을 합니다.</li>
+<li>노드마다 고유한 <code>instanceId</code>를 부여하세요. <code>AUTO</code>를 사용하면 노드별 속성 파일 없이도 자동으로 지정됩니다.</li>
 </ol>
 <p>로드 밸런싱 및 실패 오버 작업에 대한 구성 참조에서 <a href="#/quartz-3.x/configuration/reference#clustering">클러스터링</a>을 참조하십시오.</p>
 <blockquote class="danger">

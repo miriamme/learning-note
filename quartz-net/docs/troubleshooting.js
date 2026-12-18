@@ -315,7 +315,7 @@ SELECT * FROM performance_schema.data_lock_waits;</code></pre>
 <td>을 훔친, 다음 예정된 시간에 기다립니다</td>
 </tr>
 <tr>
-<td><strong>반복 규칙 트리거</strong></td>
+<td><strong><code>RecurrenceTrigger</code> (반복 규칙 트리거)</strong></td>
 <td><code>FireAndProceed</code> (기본값)</td>
 <td>—</td>
 <td>즉시 불, 다음 일정을 다시</td>
@@ -367,7 +367,7 @@ WHERE JOB_CLASS_NAME = 'OldNamespace.OldClassName, OldAssembly';</code></pre>
 }</code></pre>
 <p>지도가 어떻게 행동하는지:</p>
 <ul>
-<li>어디에 적용: 어디 Quartz은 실행 시간에 유형으로 문자열을 회전: 저장 된 <code>JOB_CLASS_NAME</code>, XML 또는 JSON 스케줄링 데이터에 이름을 입력 한 작업, Quartz.plugin.&lt;name&gt;.type 키.</li>
+<li>적용 대상은 Quartz가 런타임에 문자열을 타입으로 변환하는 모든 곳입니다. 예를 들어 저장된 <code>JOB_CLASS_NAME</code>, XML 또는 JSON 일정 데이터에 지정한 작업 이름, <code>quartz.plugin.&lt;name&gt;.type</code> 키가 해당합니다.</li>
 <li>어디에도: 평면 키는 스케줄러의 자신의 구성 요소 (작업 저장, 스레드 풀, serializer, 잠금 핸들러, 작업 공장, 인스턴스 ID 생성기, 시간 공급자, 연결 공급자)를 칭하는 동안 해결됩니다 서비스 수집이 여전히 내장되고, 어떤 옵션 앞에, 그리고 별칭되지 않습니다. 각 이름은 편집 할 수 있는 파일에 유형입니다.</li>
 <li>일치: 열쇠는 전체적인 저장된 이름, 또는 집합을 시작하는 comma의 앞에 부분 일치합니다. <code>Acme.Jobs.NightlyReport</code>는 그것 후에 어떤 집합 철망든지 덮습니다; <code>Acme.Jobs.NightlyReport, Acme.Jobs</code>는 그 것만 포함합니다.</li>
 <li>유효성: alias의 대상 이름이 로드할 수 없는 유형이 시작될 때 실패하지 않는 반면, 두 개의 반쪽을 naming, 오히려 나중에 <code>TypeLoadException</code>에 대한 죽은 이름.</li>

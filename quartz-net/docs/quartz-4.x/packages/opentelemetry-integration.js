@@ -1,6 +1,6 @@
 // Quartz.NET documentation · Apache-2.0 · 한국어 번역 및 HTML 변환본
 registerDocument("/quartz-4.x/packages/opentelemetry-integration", {
-  ko: `<p>Quartz은 시스템.Diagnostics를 통해 추적 및 메트릭스를 출판합니다. <code>ActivitySource</code>와 <code>Meter</code>는 Quartz이라는 두 가지 이름을 모두 포함합니다. Quartz 패키지가 필요하지 않습니다. 수집가 만 설치하십시오. 공공 상수와 함께 구독 :</p>
+  ko: `<p><code>Quartz</code>는 <code>System.Diagnostics</code>를 통해 추적 데이터와 메트릭을 제공합니다. <code>ActivitySource</code>와 <code>Meter</code>의 이름은 모두 <code>Quartz</code>입니다. 별도의 <code>Quartz</code> 계측 패키지 없이 수집기만 설치하면 됩니다. 다음 공개 상수로 구독하세요.</p>
 <pre data-lang="csharp"><code>builder.Services.AddOpenTelemetry()
     .WithTracing(tracing =&gt; tracing
         .AddSource(QuartzInstrumentation.ActivitySourceName)
@@ -244,21 +244,21 @@ registerDocument("/quartz-4.x/packages/opentelemetry-integration", {
 <td><code>quartz.job.execution.duration</code></td>
 <td><code>Histogram&lt;double&gt;</code></td>
 <td><code>s</code></td>
-<td>Quartz.trigger.group, Quartz.trigger .name, Quartz.job.group, Quartz .job.name, Quartz .execution.group1, Quartz .work.result3, 오류 .type2</td>
+<td><code>quartz.trigger.group</code>, <code>quartz.trigger.name</code>, <code>quartz.job.group</code>, <code>quartz.job.name</code>, <code>quartz.execution.group</code>¹, <code>quartz.job.result</code>³, <code>error.type</code>²</td>
 <td>작업 지속을 설명합니다. <strong>count</strong> = 실행.</td>
 </tr>
 <tr>
 <td><code>quartz.job.execution.start_delay</code></td>
 <td><code>Histogram&lt;double&gt;</code></td>
 <td><code>s</code></td>
-<td>동일한 정체성 특성, Quartz.execution.group1, Quartz.firing.origin6</td>
+<td>동일한 식별 속성과 <code>quartz.execution.group</code>¹, <code>quartz.firing.origin</code>⁶</td>
 <td>그 시도가 발생했을 때 어떻게 시작된 작업이 4.8에서; 결코 부정적인</td>
 </tr>
 <tr>
 <td><code>quartz.job.execution.active</code></td>
 <td><code>UpDownCounter&lt;long&gt;</code></td>
 <td><code>{job}</code></td>
-<td>동일한 정체성 특성, Quartz.execution.group1</td>
+<td>동일한 식별 속성과 <code>quartz.execution.group</code>¹</td>
 <td>현재 실행중인 작업</td>
 </tr>
 <tr>
@@ -493,7 +493,7 @@ histogram_quantile(0.95,
 </ul>
 <h2 id="older-packages">이전 패키지</h2>
 <p><code>Quartz.OpenTelemetry.Instrumentation</code>은 4.x의 일부가 아니며,이 페이지의 상단과 마찬가지로 활동 소스에 직접 구독하십시오.</p>
-<h3 id="coming-from-quartz-opentracing">Quartz.<code>OpenTracing</code>에서 잉어</h3>
+<h3 id="coming-from-quartz-opentracing"><code>Quartz.OpenTracing</code>에서 잉어</h3>
 <p><code>Quartz.OpenTracing</code>은 4.x의 일부가 아니며 4.x 릴리스가 없습니다. OpenTracing 프로젝트는 아카이브입니다. <code>DiagnosticSource</code> 이벤트를 <code>System.Diagnostics.Activity</code>로 대체했습니다. <code>AddQuartzOpenTracing</code> 통화를 <code>OpenTelemetry</code> 설정으로 이 페이지의 상단에 대체합니다.</p>
 <h2 id="logging">로깅</h2>
 <p>석 영은 <code>Microsoft.Extensions.Logging</code>을 통해 로그, 애플리케이션의 구성을 사용하여; 와이어에 아무것도. 컨테이너 빌드 (리스너 또는 트리거가 건설되었거나, 정적 헬퍼, <code>Quartz.Jobs</code>)의 작업은 <code>Quartz.Diagnostics.LogProvider.SetLogProvider(loggerFactory)</code>로 설정된 공장을 사용합니다.</p>

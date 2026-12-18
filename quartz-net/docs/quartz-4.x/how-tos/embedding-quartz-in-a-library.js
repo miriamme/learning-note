@@ -134,7 +134,7 @@ private sealed class AcmeOutboxMarker;</code></pre>
 </ul>
 <h2 id="deriving-keys">Deriving 키</h2>
 <ul>
-<li><strong>작업 키는 무슨 실행 말한다.</strong> 작업 세부 사항은 정의이므로, 한 가지 내구성이 강한 작업은 충분합니다. typed <code>ScheduleJob</code> 과부하는 <code>SchedulerConstants.ScheduledJobKey&lt;TJob&gt;()</code>에 저장합니다. (typeof(TJob).Name, SchedulerConstors.ScheduldJobGroup). 이 키에 대해 더 이상 재해하는 것이 아닌, 그룹은 예약됩니다.</li>
+<li>작업 키는 무엇을 실행할지 지정합니다. 작업 상세 정보는 정의이므로 타입마다 영속 작업 하나면 충분합니다. 타입 지정 <code>ScheduleJob</code> 오버로드가 사용하는 키는 <code>SchedulerConstants.ScheduledJobKey&lt;TJob&gt;()</code>이며 값은 <code>(typeof(TJob).Name, SchedulerConstants.ScheduledJobGroup)</code>입니다. 그룹은 예약되어 있으므로 키를 직접 재구성하지 말고 이 메서드로 얻으세요.</li>
 <li><strong>트리거 키는 발생한다고 말합니다.</strong> 그 <strong>이름</strong>은 피링입니다. 그 그룹은 상관 관계 ID (사가, 대화, 열등)이므로 세트는 목록, 일시 중지 또는 취소 할 수 있습니다.</li>
 </ul>
 <pre data-lang="csharp"><code>public sealed record SendReminder(string ConversationId, string MessageId, string Text);
@@ -273,7 +273,7 @@ builder.Services.AddQuartzHostedService("acme.outbox", options =&gt; options.Aut
 <p><code>IJobExecutionMiddleware</code>을 사용하여 로그 범위, 10ant context, 작업 단위, 맥락, 예외 번역에 대한 서류를 포장합니다. 3.x 라이브러리 (ABP, Elsa, Brighter)는 어댑터 작업을 대신 배송했습니다. <code>IJobListener</code>는 이전과 후만 통보하지 않기 때문입니다. 접합기 일:</p>
 <ul>
 <li><code>JOB_CLASS_NAME</code>의 래퍼를 기록하므로 목록 이름은 어댑터; ABP의 일반적인 <code>QuartzPeriodicBackgroundWorkerAdapter&lt;T&gt;</code>는 열의 250 문자 (abp #4609)를 과잉했습니다. <a href="https://github.com/abpframework/abp/issues/4609">↗ abp#4609</a></li>
-<li>내부 작업의 <code>[DisallowConcurrentExecution]</code>과 [PersistJobDataAfterExecution】를 잃어버린 유형에서 Quartz이 주어졌고, 기본 유형과 인터페이스;</li>
+<li>내부 작업의 <code>[DisallowConcurrentExecution]</code>과 <code>[PersistJobDataAfterExecution]</code> 설정을 잃습니다. Quartz는 전달된 타입과 그 기본 타입 및 인터페이스에서 이 특성을 읽습니다.</li>
 <li>작업 공장 및 DI 범위를 우회하고, 토큰을 전달하지 않는 한 중단;</li>
 <li>작곡하지 마십시오 : 두 개의 라이브러리는 하나의 필링을 감싸는 것은 할 수 없습니다.</li>
 </ul>
@@ -417,7 +417,7 @@ builder.Services.AddQuartzHostedService("acme.outbox", options =&gt; options.Aut
 </tr>
 <tr>
 <td>시작하다</td>
-<td>작업의 단위 밖에서 스케줄러를 시작하십시오. 각 통화로 끝나기 때문에, 엔리스트먼트 내에서 시작의 거부는 소스의 목록이 보이지 않습니다. 따라서 소스가 당신의 트랜잭션을 잠금에 대기하고있는 작업의 단위 내부 시작</td>
+<td>작업 단위 밖에서 스케줄러를 시작하세요. 트랜잭션 참여 중 <code>Start</code>를 거부하는 검사는 호출마다 끝나는 원본의 참여를 감지하지 못합니다. 원본을 통해 쓰기를 수행한 작업 단위 안에서 <code>Start</code>를 호출하면 자신의 트랜잭션이 보유한 잠금을 기다리게 됩니다.</td>
 </tr>
 <tr>
 <td>Disposal</td>
@@ -502,7 +502,7 @@ builder.Services.AddQuartzHostedService("acme.outbox", options =&gt; options.Aut
 <tr>
 <td><code>MisfireInstruction.SimpleTrigger.FireNow</code>과 다른 배열 된 <code>const int</code>s</td>
 <td><code>SimpleTriggerMisfireInstruction</code>, <code>CronTriggerMisfireInstruction</code>, <code>CalendarIntervalTriggerMisfireInstruction</code>, <code>DailyTimeIntervalTriggerMisfireInstruction</code>, <code>RecurrenceTriggerMisfireInstruction</code></td>
-<td>불변의 값; <code>IgnoreMisfirePolicy</code>는 IgnoreMiSfires, cron의, 달력의 및 일일 <code>FireOnceNow</code>는 <code>FireAndProceed</code>입니다</td>
+<td>값은 그대로입니다. <code>IgnoreMisfirePolicy</code>는 <code>IgnoreMisfires</code>로, Cron·캘린더·일별 일정의 <code>FireOnceNow</code>는 <code>FireAndProceed</code>로 바뀌었습니다.</td>
 </tr>
 <tr>
 <td><code>ITrigger.MisfireInstruction</code> (<code>int</code>)</td>
@@ -603,7 +603,7 @@ builder.Services.AddQuartzHostedService("acme.outbox", options =&gt; options.Aut
 <ul>
 <li>자신의 <strong>TryGetValue&lt;T&gt; 확장을 유지하십시오.</strong> <code>JobDataMap</code>는 여전히 <code>IDictionary&lt;string, object?&gt;</code>을 구현하므로 여전히 바인딩됩니다. 4.x의 <code>TryGet&lt;T&gt;</code>는 변환없이 순수 <code>is T</code> 테스트이며 문자열로 저장 된 값에 <code>false</code>을 반환합니다. <code>TryGetInt</code> 및 그 siblings 변환.</li>
 <li><strong>3.x 서명을 가진 리스너는 컴파일한다.</strong> 모든 4.0 리스너는 기본 구현을 가지고 있으므로 <code>Task</code>-returning <code>JobToBeExecuted</code>는 아무것도 무시합니다. Quartz는 등록 및 회원 이름을 소지자 거부합니다. 컴파일러는하지 않습니다.</li>
-<li><strong>Quartz 네임스페이스는 약 9가지 유형의 Quartz 네임스페이스입니다.</strong> Quartz 슬러브 <code>MassTransit</code>의 Quartz을 사용하여 그 이름의 유형;. 또한 <code>RetryPolicy</code>, <code>TimeRange</code>, <code>PagedResult&lt;T&gt;</code>, <code>Key&lt;T&gt;</code>, <code>Matchers</code>, <code>ThreadPoolOptions</code>, <code>DataSourceOptions</code>, <code>JobType</code>, <code>SchedulerStatus</code>, <code>TimeZones</code> 및 <code>JsonSerializationException</code> (뉴턴소프트.Json)을 확인합니다. 네임스페이스 가져오기를 통해 이기는 use-alias로 수정: <code>QuartzSchedulerOptions</code> = Acme.Bus.QuartzScheduleroptions;. 전체 목록: 유형 4.0 Quartz 네임스페이스에 추가. <a href="#/quartz-4.x/migration-guide#types-4-0-added-to-the-quartz-namespace">↗ Quartz 네임스페이스에 추가된 Types 4.0</a></li>
+<li><code>Quartz</code> 네임스페이스에 타입이 약 90개 추가되었습니다. <code>using Quartz;</code>를 사용하면 <code>QuartzSchedulerOptions</code>가 <code>MassTransit</code>의 같은 이름 타입을 가립니다. <code>RetryPolicy</code>, <code>TimeRange</code>, <code>PagedResult&lt;T&gt;</code>, <code>Key&lt;T&gt;</code>, <code>Matchers</code>, <code>ThreadPoolOptions</code>, <code>DataSourceOptions</code>, <code>JobType</code>, <code>SchedulerStatus</code>, <code>TimeZones</code> 및 <code>Newtonsoft.Json</code>에도 있는 <code>JsonSerializationException</code>도 확인하세요. 네임스페이스 가져오기보다 우선하는 별칭 <code>using QuartzSchedulerOptions = Acme.Bus.QuartzSchedulerOptions;</code>를 쓰면 해결됩니다. <a href="#/quartz-4.x/migration-guide#types-4-0-added-to-the-quartz-namespace">↗ Quartz 네임스페이스에 추가된 Types 4.0</a></li>
 </ul>
 <h2 id="see-also">관련 문서</h2>
 <ul>

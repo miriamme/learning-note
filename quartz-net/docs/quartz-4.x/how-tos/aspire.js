@@ -17,13 +17,13 @@ builder.AddQuartzHostedService(options =&gt; options.WaitForJobsToComplete = tru
     .WithTracing(tracing =&gt; tracing.AddSource(QuartzInstrumentation.ActivitySourceName))
     .WithMetrics(metrics =&gt; metrics.AddMeter(QuartzInstrumentation.MeterName));</code></pre>
 <blockquote class="warn">
-<p><strong>WARNING</strong>은 <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>가 설정된 경우, 이때는, 이때는 exporter가 <code>ServiceDefaults</code> 호출 <code>UseOtlpExporter()</code>를 추가하지 않습니다. 두 번 호출하거나 신호 별 <code>AddOtlpExporter()</code>와 결합하여 <code>NotSupportedException</code>을 던졌습니다. <code>ServiceDefaults</code> 없이 신청하기 위해서는 <a href="#/quartz-4.x/packages/opentelemetry-integration">Observability</a>를 참조하세요.</p>
+<p>주의 — 여기에 내보내기 도구를 추가하지 마세요. <code>AppHost</code>가 <code>OTEL_EXPORTER_OTLP_ENDPOINT</code>를 설정하면 <code>ServiceDefaults</code>가 <code>UseOtlpExporter()</code>를 호출합니다. 두 번 호출하거나 신호별 <code>AddOtlpExporter()</code>와 함께 사용하면 <code>NotSupportedException</code>이 발생합니다. <code>ServiceDefaults</code>가 없는 앱은 관측 가능성 문서를 참고하세요. <a href="#/quartz-4.x/packages/opentelemetry-integration">↗ Observability</a></p>
 </blockquote>
 <h2 id="the-apphost">The AppHost</h2>
 <pre data-lang="shell"><code>dotnet new install Aspire.ProjectTemplates
 dotnet new aspire-apphost -n AppHost
 dotnet sln add AppHost/AppHost.csproj</code></pre>
-<p><code>aspire-servicedefaults</code>는 <code>ServiceDefaults</code> 프로젝트를 만듭니다. 컨테이너 실행 시간 (Docker Desktop, Podman)이 필요하며, Aspire 17, <a href="https://get.aspire.dev">get.aspire.dev</a>에서 <strong>Aspire CLI</strong> : 대시보드와 개발자 제어 플래너를 보유하고 있으며, <code>AppHost</code>에서 <code>AppHost</code>를 통해 영감을 얻게됩니다. <code>PATH</code>에 영감을 얻지 않고, Dnx를 사용하여 CLI를 뚫습니다. <a href="https://aspire.dev/get-started/first-app/">시작하기</a></p>
+<p><code>aspire-servicedefaults</code>는 <code>ServiceDefaults</code> 프로젝트를 생성합니다. 컨테이너 런타임(Docker Desktop, Podman)이 필요하며 Aspire 17부터는 <a href="https://get.aspire.dev"><code>get.aspire.dev</code></a>에서 제공하는 Aspire CLI도 필요합니다. CLI에 대시보드와 Developer Control Plane이 포함됩니다. <code>AppHost</code>에서 <code>dotnet run</code>을 실행하면 <code>aspire run</code>에 <code>AppHost</code>가 전달됩니다. <code>PATH</code>에 <code>aspire</code>가 없다면 빌드할 때 <code>dnx</code>로 CLI를 가져옵니다. <a href="https://aspire.dev/get-started/first-app/">↗ 시작하기</a></p>
 <p>AppHost는 두 개의 패키지, <code>Aspire.Hosting.AppHost</code> 및 <code>Aspire.Hosting.Dotnet</code>가있는 <code>Microsoft.NET.Sdk</code> 프로젝트입니다. Aspire 13 AppHost 이름 <code>Aspire.AppHost.Sdk</code> 대신 Aspire 17는 쓸모없는 (<code>ASPIRE012</code>); 업그레이드를 참조하십시오. <a href="https://aspire.dev/whats-new/upgrade-aspire/">↗ upgrading</a></p>
 <p>Postgres 서버, 데이터베이스 및 노동자:</p>
 <pre data-lang="csharp"><code>var builder = DistributedApplication.CreateBuilder(args);
@@ -158,7 +158,7 @@ builder.AddDotnetProject("orders", "../Orders.Worker/Orders.Worker.csproj")
     .WithHttpHealthCheck("/health")
     .WithReference(quartzDb)
     .WaitFor(quartzDb);</code></pre>
-<p><code>WithHttpHealthCheck</code>는 <code>AppHost</code>가 리소스가 <code>http</code> 또는 <code>https</code> 엔드포인트가 없다면 빌드되는 동안 던지기를 던졌습니다 (오름 프로파일 없음, withHttpEndpoint()).</p>
+<p>리소스에 <code>http</code> 또는 <code>https</code> 엔드포인트가 없는 경우(시작 프로필과 <code>WithHttpEndpoint()</code>가 모두 없는 경우) <code>AppHost</code>를 빌드하는 동안 <code>WithHttpHealthCheck</code>에서 예외가 발생합니다.</p>
 <table>
 <thead>
 <tr>
@@ -207,7 +207,7 @@ builder.AddDotnetProject("orders", "../Orders.Worker/Orders.Worker.csproj")
 <h3 id="the-check-carries-no-tags">체크가 태그를 운반하지 않습니다</h3>
 <p><code>/health</code>에 있지만 <code>/alive</code>는 <code>live</code> 태그만 유지하지만, 대기는 실명이 실패하지 않아야 합니다. 태그를 추가하려면, 체크를 다시 등록하는 것보다 옵션을 구성하십시오.</p>
 <pre data-lang="csharp"><code>builder.Services.Configure&lt;QuartzHealthCheckOptions&gt;(options =&gt; options.Tags.Add("live"));</code></pre>
-<p>등록은 <code>IOptionsMonitor&lt;QuartzHealthCheckOptions&gt;</code>가 상태 검사 서비스가 내장될 때, 그래서 <code>AddQuartzPersistentStore</code>의 등록을 포함하여 통화를 구성하는 것은, 도달합니다. 지정된 스케줄러의 경우, 그 이름의 옵션이 구성됩니다.</p>
+<p>상태 검사 서비스를 만들 때 <code>IOptionsMonitor&lt;QuartzHealthCheckOptions&gt;</code>를 읽으므로 <code>AddQuartzPersistentStore</code>의 등록을 포함한 모든 <code>Configure</code> 호출이 반영됩니다. 이름을 지정한 스케줄러는 같은 이름으로 옵션을 설정하세요.</p>
 <h3 id="a-worker-project-has-no-health-endpoint-at-all">노동자 프로젝트는 전혀 건강 endpoint가 없습니다</h3>
 <p><code>MapDefaultEndpoints</code>은 <code>WebApplication</code>가 필요합니다. <code>Microsoft.NET.Sdk.Worker</code> 프로젝트에는 HTTP 서버가 없습니다. 그래서 <code>WithHttpHealthCheck</code>는 poll가 없습니다. Aspire의 자체 작업자 샘플이 이유와 문서에 대한 <code>MapDefaultEndpoints()</code> 건너뛰기. Quartz의 수정: SDK를 <code>Microsoft.NET.Sdk.Web</code>로 전환하고, <code>WebApplication.CreateBuilder</code>을 사용하며, 엔드포인트를 맵니다. 여전히 스케줄러만 호스트합니다.</p>
 <pre data-lang="csharp"><code>WebApplicationBuilder builder = WebApplication.CreateBuilder(args);

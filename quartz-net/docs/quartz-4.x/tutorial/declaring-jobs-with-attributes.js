@@ -257,7 +257,7 @@ public sealed class PollInboxJob : IJob
 </tbody></table>
 <ul>
 <li>일정가 시작된대로 실행가 발생했습니다. <code>StartAt</code>가 없는 <code>AddTrigger&lt;T&gt;</code>처럼 트리거가 스케줄러가 내장될 때 시작됩니다. <code>RepeatCount = 0</code>는 1개의 실행가 됩니다.</li>
-<li>간격은 빌드 시간에 파고 있으며 등록을 진드기로 작성하므로 실행 시간에 아무런 파를하지 않습니다. 1 그 긍정적 인 <code>TimeSpan</code>이 아니라 <code>-1</code> 아래 반복 자리는 <a href="#/quartz-4.x/tutorial/compile-time-checks#qz0005-invalidsimpletriggerschedule">QZ0005</a>입니다. <code>MisfireThreshold</code>는 전체 밀리 초에 긍정적 인 <code>TimeSpan</code>이 <a href="#/quartz-4.x/tutorial/compile-time-checks#qz0008-invalidmisfirethreshold">QZ0008</a>입니다.</li>
+<li>간격은 빌드할 때 해석하여 틱 단위로 등록하므로 런타임에 다시 해석하지 않습니다. 양수인 <code>TimeSpan</code>이 아니거나 <code>RepeatCount</code>가 <code>-1</code>보다 작으면 <a href="#/quartz-4.x/tutorial/compile-time-checks#qz0005-invalidsimpletriggerschedule"><code>QZ0005</code></a>가 발생합니다. <code>MisfireThreshold</code>가 밀리초 단위의 양수인 <code>TimeSpan</code>이 아니면 <a href="#/quartz-4.x/tutorial/compile-time-checks#qz0008-invalidmisfirethreshold"><code>QZ0008</code></a>이 발생합니다.</li>
 </ul>
 <h2 id="a-schedule-from-configuration">구성에서 일정</h2>
 <p><code>ConfigurationKey</code> (4.3)는 표현을 읽거나 <code>[SimpleTrigger]</code>의 간격은 스케줄러가 내장 된 컨테이너 <code>IConfiguration</code>에서 간격을 나타냅니다. 생성자의 값은 미끄러운 것입니다.</p>
@@ -365,7 +365,7 @@ public sealed class CleanupJob : IJob { /* … */ }</code></pre>
 <p><code>AddJob&lt;T&gt;</code> 타입 <code>[QuartzJob]</code>을 보고하면 <code>IJob</code>을 구현하지 못하는 것은 추상적이지 않거나, 일반적이거나, 집합에서 다른 <code>file</code>로 이름을 지정할 수 없습니다. (<code>private</code> 배열 클래스 또는 <code>file</code>-local one). <code>IJob&lt;TInput&gt;</code> 구현자는 벌금; <code>IJob</code>입니다.</p>
 <p>type을 <strong>수정</strong>하여 할당하거나 속성을 제거하십시오.</p>
 <h3 id="qz1002-duplicatedeclaredidentity">QZ1002 DuplicateDeclaredIdentity</h3>
-<p>한 가지 작업 키 또는 한 트리거 키로 해결하는 두 가지 선언을보고합니다. 키는 정체성입니다. 두 번째 등록은 첫 번째를 대체합니다. 키는 스케줄러에 비해 두 가지 작업에 동일한 키는 다른 스케줄러가 두 가지 작업이 충돌하지 않습니다.</p>
+<p>작업 키나 트리거 키가 같은 두 선언을 보고합니다. 키는 식별자이므로 두 번째 등록이 첫 번째 등록을 대체합니다. 키는 스케줄러 안에서 비교합니다. 따라서 <code>Scheduler</code> 이름이 다른 두 작업은 키가 같아도 충돌하지 않습니다.</p>
 <p><code>Name</code> 또는 <code>Group</code>를 소유하는 것을 돕는 것에 의해 <strong>수정</strong>.</p>
 <h3 id="qz1003-crontriggerwithoutquartzjob">QZ1003 CronTriggerWithoutQuartzJob</h3>
 <p><code>[CronTrigger]</code> 또는 <code>[SimpleTrigger]</code> 클래스에 <code>[QuartzJob]</code>, 클래스 당 한 번. 일정은 <code>[QuartzJob]</code> 선언의 일부로 읽습니다, 그래서 자신의에 침묵적으로 아무것도 등록 할 것입니다.</p>

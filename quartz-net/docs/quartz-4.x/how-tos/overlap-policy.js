@@ -132,7 +132,7 @@ await scheduler.UpdateTriggerDetails(
     new TriggerKey("every-five-minutes"),
     new TriggerDetailsUpdate().WithOverlapPolicy(OverlapPolicy.BufferOne));</code></pre>
 <ul>
-<li>새로운 정책은 다음의 회계에서 결정합니다. 이미 실행을 실행하는 것은 그것이 시작된 것을 유지하고, 버퍼One의 밑에 한 걸음은 아직도 그것을 끝낼 때 시작합니다.</li>
+<li>새 정책은 다음 실행 시점부터 적용됩니다. 이미 실행 중인 작업은 시작할 때의 정책을 유지하며 <code>BufferOne</code>에 따라 대기하던 실행도 기존 실행이 끝나면 시작합니다.</li>
 <li>다른 정책에서 시작된 <code>CancelPrevious</code>의 실행가 다른 노드 실행에 실행되는 동안 트리거는 그것을 기다리지 않고, 실행할 때까지 다른 노드 실행에서 실행되는 것을 피합니다.</li>
 </ul>
 <h2 id="where-it-is-set">설정된 곳</h2>

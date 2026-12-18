@@ -2,7 +2,7 @@
 registerDocument("/quartz-4.x/packages/timezoneconverter-integration", {
   ko: `<p><a href="https://www.nuget.org/packages/Quartz.Plugins.TimeZoneConverter">Quartz.Plugins.TimeZoneConverter</a>는 <a href="https://github.com/mj1856/TimeZoneConverter">TimeZoneConverter</a>를 Quartz의 시간대 조회에 연결합니다. Windows ids (<code>Central America Standard Time</code>)와 IANA ids (<code>America/Guatemala</code>)는 그 후에 운영 체계에 해결합니다.</p>
 <h2 id="why-you-would-want-it">왜 당신이 그것을 원할지</h2>
-<p><code>TimeZoneInfo.FindSystemTimeZoneById</code>은 Windows 및 Linux 및 macOS에서 Windows ids를 알고 있습니다. 최근 .NET은 운영 체제가 데이터가 있는 곳에만 변환합니다. 한 번에 작성된 일정은 트리거가 내장되거나 다시 읽을 때 <code>TimeZoneNotFoundException</code>를 던집니다. 데이터베이스에 저장된 일정은 호스트간에 이동하는 것.</p>
+<p><code>TimeZoneInfo.FindSystemTimeZoneById</code>는 Windows에서 Windows ID를, Linux와 <code>macOS</code>에서 <code>IANA</code> ID를 인식합니다. 최근 .NET 버전에서도 운영체제에 관련 데이터가 있어야 두 체계를 변환합니다. 한 환경에서 작성한 일정을 다른 환경에서 실행하면 트리거를 만들거나 다시 읽을 때 <code>TimeZoneNotFoundException</code>이 발생할 수 있습니다. 특히 데이터베이스에 저장한 일정은 호스트 간에 이동합니다.</p>
 <p><code>UseTimeZoneConverter</code>는 <code>Quartz.TimeZones</code>와 결의자를 등록, Quartz의 자신의 룩업이 통해 이동. 두 개의 철자 모두는 모든 것을 해결하고 저장 된 트리거는 스케줄러가 호스트를 이동 한 후 실행합니다.</p>
 <h2 id="installation">설치</h2>
 <pre data-lang="shell"><code>dotnet add package Quartz.Plugins.TimeZoneConverter</code></pre>

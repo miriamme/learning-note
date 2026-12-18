@@ -269,7 +269,7 @@ Console.WriteLine($"{result.SlotsFound} slots: {result.Scheduled} scheduled, {re
 <td>트리거의 보행 기록; 실행 역사와 실행을 참조하십시오 <a href="#/quartz-4.x/packages/dashboard#execution-history-and-misfires">↗ 실행 이력과 실행 누락</a></td>
 </tr>
 </tbody></table>
-<p>슬롯은 마지막 <code>@</code> : <code>a@b</code><code>@</code>2026-09-01T02 : 00Z는 <code>a@b</code>의 슬롯이며 결코 없습니다.</p>
+<p>마지막 <code>@</code> 뒤가 슬롯입니다. <code>a@b@2026-09-01T02:00:00Z</code>는 <code>a@b</code>의 슬롯이며 <code>a</code>의 슬롯이 아닙니다.</p>
 <h2 id="a-mixed-4-2-and-4-3-cluster">4.2 및 4.3 클러스터를 혼합합니다</h2>
 <p>슬롯은 일반 한 샷 간단한 트리거이므로 4.2 노드가 불립니다. 슬롯 키만 새로운 기능: 4.2 노드의 작업은 문자열로 <code>context.Trigger.JobDataMap</code>에서 읽습니다. A 4.2 HTTP 호스트는 <code>backfill</code> 경로가 없으며 <code>404</code>를 답합니다. <code>HttpScheduler</code>는 슬롯 당 4.2의 요청을 통해 다시 채울 수 있습니다.</p>
 `,

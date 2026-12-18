@@ -12,7 +12,7 @@ registerDocument("/quartz-3.x/quick-start", {
 </ol>
 <p>또는 <code>NuGet</code> 명령 행에서:</p>
 <pre data-lang="shell"><code>Install-Package Quartz</code></pre>
-<p>JSON serialization를 위해, <a href="#/quartz-3.x/packages/system-text-json">Quartz.Serialization.SystemTextJson</a> 또는 Quartz.Sairization.Json 포장을 동일한 방법을 추가하십시오. <a href="#/quartz-3.x/packages/json-serialization">↗ 직렬화(Newtonsoft Json.NET)</a></p>
+<p>JSON 직렬화를 사용하려면 <a href="#/quartz-3.x/packages/system-text-json"><code>Quartz.Serialization.SystemTextJson</code></a> 또는 <code>Quartz.Serialization.Json</code> 패키지를 같은 방식으로 추가하세요. <a href="#/quartz-3.x/packages/json-serialization">↗ 직렬화(Newtonsoft Json.NET)</a></p>
 <h3 id="zip-archive">Zip Archive</h3>
 <p>다운로드를 압축하지 않고, bin 디렉터리에서 <code>Quartz.dll</code>을 가져와 Visual Studio 프로젝트에서 참조하십시오. 그것은 <strong>bin\\your-target-framework-version\\release\\Quartz</strong>의 밑에 추출한 아카이브에 있습니다.</p>
 <p>Quartz 코어 라이브러리에는 단단한 바이너리 의존성가 없습니다. JSON 직렬화 패키지는 일부 추가됩니다. <code>Quartz.dll</code> 앱의 바이너리 옆에 <code>Quartz.NET</code>를 실행하는 최소입니다.</p>
@@ -62,7 +62,7 @@ await scheduler.Start();</code></pre>
 <li>애플리케이션의 루트 디렉터리에 <code>quartz.config</code> 파일 (.NET 코어와 전체 .NET Framework와 함께 모두 실행)</li>
 </ul>
 <p>모든 속성은 Quartz 구성 참조입니다. <a href="#/quartz-3.x/configuration/reference">↗ 설정 레퍼런스</a></p>
-<p>기본적인 Quartz.config:</p>
+<p>기본 <code>quartz.config</code> 예제입니다.</p>
 <pre data-lang="text"><code> quartz.scheduler.instanceName = MyScheduler
  quartz.jobStore.type = Quartz.Simpl.RAMJobStore, Quartz
  quartz.threadPool.maxConcurrency = 3</code></pre>

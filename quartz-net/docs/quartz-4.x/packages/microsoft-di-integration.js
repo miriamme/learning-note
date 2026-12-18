@@ -9,7 +9,7 @@ registerDocument("/quartz-4.x/packages/microsoft-di-integration", {
 <h2 id="registering-a-scheduler">스케줄러 등록</h2>
 <p>Quartz 설치:</p>
 <pre data-lang="shell"><code>dotnet add package Quartz</code></pre>
-<p>호스트 구성에는 <code>Host.CreateApplicationBuilder</code>와 <code>WebApplication.CreateBuilder</code>를 사용합니다. 워커와 웹 템플릿은 호스팅 패키지를 참조합니다. 일반 콘솔 프로젝트에는 <code>Microsoft.Extensions.Hosting</code>을 추가하세요.</p>
+<p><code>Host.CreateApplicationBuilder</code>와 <code>WebApplication.CreateBuilder</code>를 사용하는 호스트 구성에는 <code>Microsoft.Extensions.Hosting</code>이 필요합니다. <code>worker</code> 및 <code>web</code> 템플릿은 이를 참조하지만 일반 <code>console</code> 프로젝트에는 직접 추가해야 합니다.</p>
 <pre data-lang="shell"><code>dotnet add package Microsoft.Extensions.Hosting</code></pre>
 <p>이 페이지에 걸쳐 사용 된 <code>ExampleJob</code>은 정규 수업입니다.</p>
 <pre data-lang="csharp"><code>public sealed class ExampleJob : IJob

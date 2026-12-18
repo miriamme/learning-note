@@ -41,8 +41,8 @@ registerDocument("/quartz-3.x/tutorial/job-stores", {
 <p>지원된 데이터베이스 공급자:</p>
 <ul>
 <li><code>SqlServer</code> - SQL Server 드라이버<ul>
-<li>전체 프레임워크를 위해 기본적으로 System.Data.<code>SqlClient</code> (Quartz 3.1 제외)</li>
-<li>Quartz 3.2에서 .NET 코어를 위해 기본적으로 Microsoft.Data.<code>SqlClient</code>에 의해</li>
+<li>전체 프레임워크를 위해 기본적으로 <code>System.Data.SqlClient</code> (Quartz 3.1 제외)</li>
+<li>Quartz 3.2에서 .NET 코어를 위해 기본적으로 <code>Microsoft.Data.SqlClient</code>에 의해</li>
 </ul>
 </li>
 <li><code>SystemDataSqlClient</code> - .NET Core (기본 프레임워크)에 별도로 사용 가능</li>

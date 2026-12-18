@@ -63,7 +63,7 @@ registerDocument("/quartz-4.x/tutorial/compile-time-checks", {
 <tr>
 <td><a href="#/quartz-4.x/tutorial/compile-time-checks#qz0005-invalidsimpletriggerschedule"><code>QZ0005</code></a></td>
 <td>오류</td>
-<td>A <code>[SimpleTrigger]</code> 긍정적 인 <code>TimeSpan</code>이 아니라 <code>-1</code> 아래 반복Count</td>
+<td><code>[SimpleTrigger]</code> 간격이 양수인 <code>TimeSpan</code>이 아니거나 <code>RepeatCount</code>가 <code>-1</code>보다 작은 경우</td>
 </tr>
 <tr>
 <td><a href="#/quartz-4.x/tutorial/compile-time-checks#qz0006-invalidretrypolicydelay"><code>QZ0006</code></a></td>

@@ -92,7 +92,7 @@ registerDocument("/quartz-4.x/how-tos/wolverine", {
         Part1RecurringPublishing.RequireDeduplication(opts);
     }
 });</code></pre>
-<p>Wolverine 6은 <code>WolverineFx.RuntimeCompilation</code>을 요구합니다: 핵심 더 긴 배 Roslyn 및 기본 <code>TypeLoadMode.Dynamic</code>에 있는 주인은 “<code>IAssemblyGenerator</code> (Roslyn)가 부호 gen 쓰기로 전 생성된 지 않는 한 시작에 등록됩니다.</p>
+<p>Wolverine 6은 핵심 패키지에 Roslyn이 포함되지 않아 <code>WolverineFx.RuntimeCompilation</code>이 필요합니다. 이 패키지를 참조하거나 <code>codegen write</code>로 핸들러를 미리 생성하지 않으면 기본 모드인 <code>TypeLoadMode.Dynamic</code>에서 호스트 시작 시 "no <code>IAssemblyGenerator</code> (Roslyn) is registered" 예외가 발생합니다.</p>
 <p>Quartz을 평소처럼 등록하십시오. 지속적 인 지점은 마지막 두 개의 섹션에 있습니다.</p>
 <pre data-lang="csharp"><code>builder.Services.AddQuartz(q =&gt;
 {

@@ -86,7 +86,7 @@ catch (HttpRequestException ex) when (context.RefireCount &lt; 3)
 <p>취소 토큰이 실패하지 않기 때문에 종료되는 작업 : 스케줄러는 정보 수준에서 로그를 기록하고 발포를 완료합니다.</p>
 <h3 id="give-the-trigger-a-retry-policy">트리거를 재량 정책에</h3>
 <p>Quartz 4.x는 트리거에 재량 정책을 넣는다. 3.x는 아무도 없다.</p>
-<p>4.x에 트리거는 고정, 노출 또는 폭발물에 의해 만 만들어진 <code>RetryPolicy</code>를 운반합니다. 던지는 작업은 명시된 대기에서 재 실행되며, 다른 것을 선택해야 할 것은 없습니다.</p>
+<p>4.x에서는 트리거에 <code>RetryPolicy</code>를 지정할 수 있습니다. <code>Fixed</code>, <code>Exponential</code>, <code>Explicit</code> 중 하나로 정책을 만들면 작업이 예외를 던졌을 때 지정한 간격으로 재실행됩니다. 추가 설정은 필요 없습니다.</p>
 <pre data-lang="csharp"><code>services.AddQuartz(q =&gt;
 {
     q.AddJob&lt;PublishReportJob&gt;(j =&gt; j.WithIdentity("report", "nightly"));
@@ -445,7 +445,7 @@ q.UseExecutionLimits(limits =&gt;
 </tr>
 </tbody></table>
 <ul>
-<li>I/O가 허용한 일을 기다리는 것은 아니지만 스레드를 해제합니다. HTTP 통화에 기다리는 20 개의 스레드를 보유하지 않습니다.</li>
+<li>작업이 <code>await</code>로 I/O 완료를 기다리는 동안 실행 허가는 유지하지만 스레드는 반환합니다. 따라서 HTTP 응답을 기다리는 작업이 20개라도 스레드 20개를 점유하지 않습니다.</li>
 <li>블록 작업 (<code>.Result</code>, <code>.Wait()</code>, <code>Thread.Sleep</code>) 모두 보유. .NET 스레드 풀은 초당 약 1 또는 2에 블록 스레드를 교체하므로 블록 작업의 파열은 거의 CPU에서 분 동안 전체 애플리케이션을 느립니다. 차단하지 마십시오.</li>
 <li><code>await Task.Delay</code>과 함께 허가를 개최하는 일. 기록에 대한 시간을 기다리는 일은 시간 동안 슬롯을 차지합니다. 출구를 나와 나중에 실행 작업을 수행하십시오.</li>
 </ul>

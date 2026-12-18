@@ -120,7 +120,7 @@ await scheduler.ScheduleJob(job, trigger);</code></pre>
 <td>일정과 같은 일정: "언론에서 금요일", "매달 10 일 10:15"</td>
 </tr>
 <tr>
-<td><a href="#/quartz-4.x/tutorial/recurrencetrigger">반복 규칙 트리거</a></td>
+<td><a href="#/quartz-4.x/tutorial/recurrencetrigger"><code>RecurrenceTrigger</code> (반복 규칙 트리거)</a></td>
 <td><code>IRecurrenceTrigger</code></td>
 <td>RFC 5545 RRULE 패턴 Cron은 표현할 수 없습니다 : "달의 2 월요일", "특정 일에 다른 주", "매년 3 월 마지막 주일"</td>
 </tr>

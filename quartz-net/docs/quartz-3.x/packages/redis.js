@@ -7,7 +7,7 @@ registerDocument("/quartz-3.x/packages/redis", {
 <h2 id="installation">설치</h2>
 <pre data-lang="shell"><code>Install-Package Quartz.Extensions.Redis</code></pre>
 <h2 id="why-redis-locks">왜 Redis 자물쇠?</h2>
-<p>기본적으로 <code>StdRowLockSemaphore</code>는 SELECT와 클러스터 노드의 트리거 수집을 좌표 ... UPDATE 데이터베이스 행 잠금을 위해. 무거운 스케줄로드 아래는이 원인을 일으킬 수 있습니다 :</p>
+<p>기본 <code>StdRowLockSemaphore</code>는 <code>SELECT ... FOR UPDATE</code>로 데이터베이스 행을 잠가 클러스터 노드 간 트리거 확보를 조정합니다. 스케줄링 부하가 높으면 다음 문제가 발생할 수 있습니다.</p>
 <ul>
 <li>테이블 deadlocks 에 특정 데이터베이스 엔진</li>
 <li>잠금을 얻을 때 연결 시간 초과는 느립니다</li>
@@ -48,7 +48,7 @@ registerDocument("/quartz-3.x/packages/redis", {
 <tbody><tr>
 <td><code>redisConfiguration</code></td>
 <td><code>localhost:6379</code></td>
-<td><code>StackExchange</code>.Redis 연결 문자열</td>
+<td><code>StackExchange.Redis</code> 연결 문자열</td>
 </tr>
 <tr>
 <td><code>keyPrefix</code></td>

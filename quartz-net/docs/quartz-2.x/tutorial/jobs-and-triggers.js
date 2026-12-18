@@ -58,7 +58,7 @@ registerDocument("/quartz-2.x/tutorial/jobs-and-triggers", {
 <ul>
 <li>또는 다른 단어에서, 작업 또는 트리거의 완전한 키 (또는 식별자)는 이름과 그룹의 화합물입니다.</li>
 </ul>
-<p>이제는 작업과 트리거가 무엇인지에 대한 일반적인 아이디어가 있습니다. 제 3과 제 3과 제 4과 제 4과제에 대해 더 많은 정보를 얻을 수 있습니다. 트리거에 대해 더 알아보기 <a href="#/quartz-2.x/tutorial/more-about-jobs">↗ 3강 · 작업과 JobDetail 자세히 보기</a> <a href="#/quartz-2.x/tutorial/more-about-triggers">↗ 4강 · 트리거 자세히 보기</a></p>
+<p>작업과 트리거의 기본 개념을 살펴봤습니다. 3강 작업과 <code>JobDetails</code> 자세히 보기와 4강 트리거 자세히 보기에서 더 알아보세요. <a href="#/quartz-2.x/tutorial/more-about-jobs">↗ 3강 · 작업과 JobDetail 자세히 보기</a> <a href="#/quartz-2.x/tutorial/more-about-triggers">↗ 4강 · 트리거 자세히 보기</a></p>
 `,
   en: `<h2 id="the-quartz-api">The Quartz API</h2>
 <p>The key interfaces and classes of the Quartz API are:</p>

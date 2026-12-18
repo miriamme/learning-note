@@ -437,7 +437,7 @@ builder.Services.AddDataProtection()
 <p>사용자: 왜 밤이 프로드에 실행되지 않았는지?</p>
 <p>→ <code>list_schedulers {}</code>: <code>prod/reporting</code> (창, 3 노드의 라이브), <code>w1/QuartzScheduler</code> (시약, 마지막 본 4 s 전)</p>
 <p>→ <code>list_triggers {scheduler: "prod/reporting", state: "Error"}</code>: <code>reports.nightly</code>, 매일 02:00 (Europe/Helsinki), 국가 <code>Error</code></p>
-<p>→ <code>query_history {scheduler: "prod/reporting", trigger: {group: "reports", name: "nightly"}, take: 3}</code>: 2026-11-24T00:00:03Z, <code>Failed</code>, Npgsql.<code>NpgsqlException</code>: 읽기 시도 중 시간</p>
+<p>→ <code>query_history {scheduler: "prod/reporting", trigger: {group: "reports", name: "nightly"}, take: 3}</code>: 2026-11-24T00:00:03Z, <code>Failed</code>, <code>Npgsql.NpgsqlException</code>: 읽기 시도 중 시간</p>
 <p>에이전트: 그것은 데이터베이스 타임 아웃에 실패하고 트리거는 ERROR에, 그래서 다시 재설정 때까지 실행을 수 없습니다. 그것을 재설정?</p>
 <p>사용자 : 예. → <code>reset_trigger_from_error {…}</code> : <code>applied: true</code> (작동 로그는 alice · MCP · claude-code를 보여줍니다)</p>
 <p>사용자 : 다음으로 이동하십시오. 03:00. → <code>reschedule {…, cronExpression: "0 0 3 * * ?"}</code> : 미리보기, 매일 02:00 → 매일 03:00 (Europe/Helsinki); 다음 : 2026-11-25T01 : 00:00Z, ..., 및 <code>confirmationToken</code></p>

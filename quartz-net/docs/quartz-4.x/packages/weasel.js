@@ -1,6 +1,6 @@
 // Quartz.NET documentation · Apache-2.0 · 한국어 번역 및 HTML 변환본
 registerDocument("/quartz-4.x/packages/weasel", {
-  ko: `<p>Quartz.<a href="https://weasel.jasperfx.net/">Weasel</a> 패키지는 Weasel의 ADO.NET 작업 저장소 테이블을 넣어, Marten과 Wolverine 뒤에 스키마 도구. 이미 그 스택에 적용된 후 Quartz의 테이블을 생성하고 마이그레이션할 수 있는 작업 흐름을 통해 자체를 실행합니다: <code>db-apply</code>, <code>db-assert</code>, <code>db-patch</code>, <code>resources setup</code>, <code>AutoCreate</code> Quartz 4.3 이상 필요; 4.4 <code>MySQL</code>, Oracle 및 Firebird에 대 한.</p>
+  ko: `<p><a href="https://weasel.jasperfx.net/"><code>Quartz.Weasel</code></a> 패키지는 Weasel의 ADO.NET 작업 저장소 테이블을 넣어, Marten과 Wolverine 뒤에 스키마 도구. 이미 그 스택에 적용된 후 Quartz의 테이블을 생성하고 마이그레이션할 수 있는 작업 흐름을 통해 자체를 실행합니다: <code>db-apply</code>, <code>db-assert</code>, <code>db-patch</code>, <code>resources setup</code>, <code>AutoCreate</code> Quartz 4.3 이상 필요; 4.4 <code>MySQL</code>, Oracle 및 Firebird에 대 한.</p>
 <p>Weasel을 사용하지 않는 애플리케이션은 <a href="#/quartz-4.x/tutorial/job-stores#creating-the-schema">ProvisionSchema()</a>과 <code>database/migrations/</code>의 스크립트를 유지합니다.</p>
 <h2 id="packages">패키지</h2>
 <table>
@@ -136,7 +136,7 @@ return await host.RunJasperFxCommands(args);</code></pre>
 <p>방언은 방법 이름에 있습니다, 그래서 몇몇 포장을 가진 신청은 결코 주위 통화를 비치하지 않습니다.</p>
 <p>시작시 확인:</p>
 <ul>
-<li>저장소 드라이버는 패키지에 일치: <code>PostgreSQL</code>, Microsoft.Data.<code>SqlClient</code> SQL Server, <code>MySQL</code> (<code>UseMySqlConnector</code>, <code>UseMySql</code>), Oracle.<code>ManagedDataAccess</code> for Oracle, <code>FirebirdSql</code>.Data.<code>FirebirdClient</code> for Firebird, SQLite용 Microsoft.Data.Sqlite.</li>
+<li>저장소 드라이버는 패키지에 일치: <code>PostgreSQL</code>, <code>Microsoft.Data.SqlClient</code> SQL Server, <code>MySQL</code> (<code>UseMySqlConnector</code>, <code>UseMySql</code>), <code>Oracle.ManagedDataAccess</code> for Oracle, <code>FirebirdSql.Data.FirebirdClient</code> for Firebird, SQLite용 Microsoft.Data.Sqlite.</li>
 <li>가게도 <code>ProvisionSchema()</code>로 전화하지 않습니다. 스키마에는 하나의 소유자가 있습니다.</li>
 </ul>
 <p>각 스케줄러는 하나의 Weasel 데이터베이스입니다. 식별자는 스케줄러 이름이며 그 주제는 URI <code>quartz://scheduler/&lt;name&gt;</code>이므로 <code>db-patch -d &lt;name&gt;</code>가 선택합니다. Weasel은 저장소의 자체 연결 공급자를 통해 연결합니다.</p>

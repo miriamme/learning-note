@@ -200,7 +200,7 @@ foreach (SchedulerRegistration tenant in await registry.QuerySchedulers())
 <p>작업 공장은 스케줄러의 등록을 먼저 살펴 보며 컨테이너의. 기본 스케줄러에는 서비스 키가 없으며 한 번의 조회로 해결되지 않습니다.</p>
 <ul>
 <li>작업 공장은 범위의 수명을 가로 지르고 있습니다. 실행 당 범위, 작업이에서 해결, 작업이 반환 될 때 범위를 분해. <code>ServiceLifetime.Singleton</code>은 그 스케줄러에 해당 작업의 모든 실행를 의미하므로 실 안전이어야하며 범위를 덮어 의존성을 캡처해야 합니다.</li>
-<li>10명의 동료들이 돕는 한 가지 작업 유형을 선호하고, 그 중 10가지 작업 유형을 읽고, 그 필요 (키로, 당신이 좋아한다면) 10개의 작업 유형에 실행하는 것을 해결합니다.</li>
+<li>테넌트가 몇 개 이상이라면 테넌트마다 작업 타입을 만들기보다 하나의 작업 타입으로 실행 정보에서 테넌트를 읽고 <code>Execute</code> 안에서 필요한 서비스를 찾으세요. 원한다면 키로 조회할 수도 있습니다.</li>
 </ul>
 <h3 id="plugins-named-by-properties">속성에 의해 지명 된 플러그인</h3>
 <p><code>quartz.plugin.&lt;name&gt;.*</code> 항목은 자신의 스케줄러의 속성 가방에서 읽습니다. 그래서 두 개의 10ants는 각 스케줄링 데이터 플러그인을 구성하는 두 개의 인스턴스를 자신의 파일로 가져옵니다.</p>
@@ -229,7 +229,7 @@ builder.Services.ConfigureAllQuartzSchedulers(q =&gt;
 });</code></pre>
 <ul>
 <li><strong>주문은 중요하지 않습니다.</strong> 각 스케줄러의 호출 후 실행됩니다. 그 스케줄러가 이전 또는이 호출 후 등록되었는지 여부, 그래서 스케줄러가 등록 될 때에는 패키지를 사용할 수 있습니다.</li>
-<li>우선: 여기에 선택된 부분은 기본적으로, 작업 저장소 또는 스레드 풀을 열렬한 선택; 옵션은 마지막 승리, 그래서 여기에 열렬한의를 무시, 구성으로 모든&lt;TOptions&gt;는 지정된 구성을 무시한다.</li>
+<li>여기서 선택한 구성 요소는 기본값만 대체하고 테넌트가 선택한 작업 저장소나 스레드 풀은 대체하지 않습니다. 옵션은 마지막 설정이 우선하므로 <code>ConfigureAll&lt;TOptions&gt;</code>가 이름을 지정한 <code>Configure</code>를 덮어쓰듯 여기서 설정한 값이 테넌트의 값을 덮어씁니다.</li>
 <li>각 스케줄러는 콜백이 중요한 것의 자체 인스턴스를 가져옵니다. 플러그인은 세 개의 스케줄러에 추가되어 스케줄러의 이름을 초기화 한 세 개의 인스턴스입니다.</li>
 <li><code>AddQuartz()</code>, <code>AddQuartz(name, …)</code> 및 <code>AddQuartzSchedulers(…)</code>에 도달하면 <code>AddQuartzHttpClient</code>의 원격 스케줄러가이 프로세스에서 빌더가 없습니다. 스케줄러가 오류없이 아무것도 적용되지 않습니다.</li>
 </ul>
@@ -614,7 +614,7 @@ the part by key inside that factory.</code></pre>
 <li>setter가 없으므로 완성 된 실행에 왼쪽이 될 수 없습니다. 테스트에서 인터페이스를 구성합니다.</li>
 </ul>
 <p><code>ConfigureJobScope</code>을 대체하지 않습니다. 컨텍스트는 작업이 건설되었지만 건설 시간에 필요한 것은 <code>DbContext</code>가 건설자에 10 개의 연결 문자열을 부여했습니다. 즉, Hook에서 얻을 수 있습니다.</p>
-<p>10개의 컨테이너에서 작업의 재해와 같은 관련한 경우, <code>IJobFactory</code>를 구현하고, <code>UseJobFactory&lt;T&gt;()</code> 또는 <code>MicrosoftDependencyInjectionJobFactory</code>에서 파생된 derive를 사용하여, 그리고 override 보호된 가상 void ConfigureScope(...)로 등록하십시오. <code>base</code>를 호출하지 않는 override는 delegate를 대체합니다.</p>
+<p>테넌트가 소유한 컨테이너에서 작업을 가져오는 등 복잡한 경우 <code>IJobFactory</code>를 구현해 <code>UseJobFactory&lt;T&gt;()</code>로 등록하거나 <code>MicrosoftDependencyInjectionJobFactory</code>를 상속해 <code>protected virtual void ConfigureScope(...)</code>를 재정의하세요. <code>base</code>를 호출하지 않는 재정의는 델리게이트를 대체합니다.</p>
 <p>Per-fire 옵션은 스냅 샷입니다. 10ants가 프로세스가 실행되는 동안 재구성 할 수 있다면, Hook이나 job 내부의 10ant의 구성을 읽습니다.</p>
 <h2 id="adding-a-tenant-while-the-process-is-running">프로세스가 실행되는 동안 10ant를 추가</h2>
 <p><code>AddQuartz(name, …)</code>는 <code>IServiceCollection</code>에 대한 등록을 한 번 닫히는 컨테이너가 내장되어 있습니다. <code>ISchedulerRuntime</code>는 컨테이너가 결코 본 적이 없는 이름을 가지며, 자체 컨테이너에 대한 스케줄러를 구축합니다. (그들은 스레드 풀, 작업 저장소, 연결 공급자, 플러그인 및 리스너), 같은 <code>ISchedulerRepository</code>와 다른 스케줄러에 바인딩하고, 그것을 시작합니다.</p>

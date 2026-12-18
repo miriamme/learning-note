@@ -64,7 +64,7 @@ IJobDetail job = JobBuilder.Create&lt;DumbJob&gt;()
 <p><code>JobStore</code> (작업 저장 참조)를 영구적으로 사용하면 <code>JobDataMap</code>에서 똑똑똑하게됩니다. 그것의 목표는 일관되게, 그래서 그들은 분류하는 문제에 머리 입니다. Standard .NET 타입은 안전합니다. 자신의 클래스의 경우 직렬화 된 인스턴스를 가진 클래스에 어떤 변경은 호환성을 깰 수 없습니다. <a href="#/quartz-3.x/tutorial/job-stores">↗ 작업 저장소</a></p>
 <p><code>AdoJobStore</code> 및 <code>JobDataMap</code>는 나중에 직렬화 문제를 규칙 인지도 저장소 만 primitives 및 문자열이있는 모드에 넣을 수 있습니다.</p>
 <p>작업 클래스가 <code>JobDataMap</code> 키와 같은 공개 <code>set</code> 액세스 권한을 가진 속성이있는 경우 Quartz의 기본 <code>JobFactory</code>는 작업의 즉석이 될 때 그 세터를 호출하므로 <code>Execute</code>는지도를 읽지 않습니다. 사용자 정의 <code>JobFactory</code>은 기본적으로이하지 않습니다.</p>
-<p>Triggers는 <code>JobDataMaps</code>도 가질 수 있습니다. 저장 작업이 여러 트리거에 의해 실행을 붙일 때 사용 하 여 각 트리거 다른 데이터를 통과 해야 합니다.</p>
+<p>트리거도 <code>JobDataMap</code>을 가질 수 있습니다. 여러 트리거가 같은 작업을 실행하면서 각각 다른 데이터를 전달해야 할 때 사용하세요.</p>
 <p><code>JobExecutionContext</code>의 <code>JobDataMap</code>은 <code>JobDetail</code>과 <code>Trigger</code>의 <code>JobDataMap</code>을 병합합니다. 트리거의 값은 작업에서 동일한 이름을 덮습니다.</p>
 <p>실행 중 합병 <code>JobDataMap</code>을 읽으십시오.</p>
 <pre data-lang="csharp"><code>public class DumbJob : IJob
@@ -134,7 +134,7 @@ IJobDetail job = JobBuilder.Create&lt;DumbJob&gt;()
 <h2 id="job-state-and-concurrency">Job State 및 Concurrency</h2>
 <p>작업 클래스의 두 속성은 Quartz이 작업의 상태 (its <code>JobDataMap</code>) 및 통화를 처리하는 방법을 변경합니다.</p>
 <p><code>[DisallowConcurrentExecution]</code>은 Quartz가 동시 한 일 정의의 여러 인스턴스를 실행하지 않습니다. 그것은 <code>JobDetail</code> 당, 일 종류 당 아닙니다 적용합니다: "<code>SalesReportJob</code>"가 그것인 경우에, 단지 1개의 "<code>SalesReportForJoyce</code>"는 한 번에 달립니다, 그러나 그것은 "<code>SalesReportForMike</code>"를 따라 달릴 수 있습니다. 속성은 종종 클래스가 코드 된 방법에 영향을 미치는 때문에 클래스에 있습니다.</p>
-<p><code>[PersistJobDataAfterExecution]</code>는 execte()가 완료된 후, <code>JobDetail</code>의 저장된 <code>JobDataMap</code>을 업데이트하기 위해 Quartz을 말합니다. 같은 <code>JobDetail</code>의 다음 실행은 원래 저장 된 것 대신 업데이트 된 값을받습니다. 그것은 또한 작업 정의 당 적용, 그리고 클래스에 때문에 코드 실행에 염두에 작성해야 합니다.</p>
+<p><code>[PersistJobDataAfterExecution]</code>은 <code>Execute()</code>가 끝날 때 <code>JobExecutionException</code>이 발생했더라도 Quartz가 <code>JobDetail</code>에 저장된 <code>JobDataMap</code>을 갱신하도록 합니다. 다음에 같은 <code>JobDetail</code>을 실행하면 처음 저장한 값 대신 갱신한 값을 받습니다. 이 특성은 작업 정의마다 적용됩니다. <code>Execute</code> 코드가 상태 유지를 고려해야 하므로 특성 자체는 클래스에 붙입니다.</p>
 <p><strong>PersistJobDataAfterExecution</strong>를 사용하는 경우 <code>[DisallowConcurrentExecution]</code>을 사용하는 것도 고려합니다. 그렇지 않으면 동일한 <code>JobDetail</code> 실행의 두 인스턴스가 동시 실행되면 데이터가 남아있는 레이스입니다.</p>
 <h2 id="other-attributes-of-jobs">기타 작업의 특성</h2>
 <p><code>JobDetail</code>에 설정할 수 있는 다른 속성 :</p>

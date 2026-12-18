@@ -61,7 +61,7 @@ registerDocument("/quartz-4.x/tutorial/trigger-and-job-listeners", {
     ValueTask JobProgressChanged(IJobExecutionContext context, FireInstanceProgress progress, CancellationToken cancellationToken = default);
 }</code></pre>
 <ul>
-<li><code>jobException</code>은 실행이 성공하거나 취소되었을 때 null일 때입니다. <code>JobRunReport.Failed</code> 및 반환을보고 한 작업은 내부Exception이 <code>JobReportedFailureException</code> 인 메시지로 요약 된 <code>JobExecutionException</code>을 덧붙였습니다. 보고서를 참조하거나 던지십시오. <a href="#/quartz-4.x/how-tos/job-outcomes#report-or-throw">↗ 보고서 또는 던지기</a></li>
+<li>실행이 성공하거나 취소되면 <code>jobException</code>이 null이므로 기록하기 전에 null 여부를 확인하세요. <code>JobRunReport.Failed</code>를 보고하고 반환한 경우에는 요약이 메시지로 들어 있는 <code>JobExecutionException</code>이 전달되며 <code>InnerException</code>은 <code>JobReportedFailureException</code>입니다. <a href="#/quartz-4.x/how-tos/job-outcomes#report-or-throw">↗ 보고서 또는 던지기</a></li>
 <li><code>JobProgressChanged</code>은 이 과정에서 <code>context.ReportProgress</code>를 듣고, 최대 두 번째를 한 번에 실행하고 변경 만. 여기에 던지는 청중들은 기록되어 아무것도 쫓아냅니다. <a href="#/quartz-4.x/how-tos/progress-and-execution-logs#hear-progress-in-a-listener">리스너에서 Hear 진행 상황</a>을 보십시오.</li>
 </ul>
 <h2 id="using-your-own-listeners">자신의 인스트럭터를 사용하여</h2>

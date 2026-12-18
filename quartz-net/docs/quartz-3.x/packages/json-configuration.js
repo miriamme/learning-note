@@ -37,7 +37,7 @@ registerDocument("/quartz-3.x/packages/json-configuration", {
   }
 }</code></pre>
 <h3 id="mapping-rules">Mapping Rules</h3>
-<p>각 JSON 경로 세그먼트는 낙타로 변환 <code>PascalCase</code>과 함께 플랫 키의 점각 세그먼트가됩니다. 3.22.7에서 선택한 이름은 실행 제한 그룹, <code>Context:Key</code> 키 및 데이터 소스, 작업 리스너 또는 트리거 리스너 이름을 유지합니다. 실행 제한 키는 <code>:</code>를 유지합니다. 플러그인의 이름은 여전히 낙타되어 있기 때문에 XML 플러그인이 저장 된 작업 이름을 그 후.</p>
+<p>JSON 경로의 각 구간은 점으로 구분된 키로 펼쳐지고 <code>PascalCase</code>는 <code>camelCase</code>로 변환됩니다. 3.22.7부터 직접 정한 실행 제한 그룹, <code>Context:Key</code> 키, 데이터 원본, 작업 리스너, 트리거 리스너의 이름은 대소문자를 유지합니다. 실행 제한 키의 :도 유지됩니다. XML 플러그인은 플러그인 이름으로 저장할 작업의 이름을 정하므로 플러그인 이름에는 계속 <code>camelCase</code>를 적용합니다.</p>
 <table>
 <thead>
 <tr>
@@ -138,7 +138,7 @@ factory.Initialize(properties);</code></pre>
 }</code></pre>
 <ul>
 <li><code>RepeatCount</code>: 반복하는 시간의 수. 실행을 위한 <code>-1</code>를, 실행을 위한 <code>0</code> 한 번 사용하십시오.</li>
-<li>간격: <code>TimeSpan</code> 문자열 (예: <code>"00:00:10"</code> 10 초 동안, <code>"01:00:00"</code> 1 시간 동안).</li>
+<li><code>Interval</code>은 <code>TimeSpan</code> 형식의 문자열입니다. 예를 들어 10초는 <code>"00:00:10"</code>, 1시간은 <code>"01:00:00"</code>입니다.</li>
 </ul>
 <h4 id="cron-trigger">Cron Trigger</h4>
 <pre data-lang="json"><code>{

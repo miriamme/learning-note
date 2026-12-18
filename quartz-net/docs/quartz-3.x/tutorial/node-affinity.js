@@ -114,7 +114,7 @@ ITrigger rebuilt = trigger.GetTriggerBuilder().WithDescription("updated").Build(
 <ul>
 <li><strong>클러스터링 및 안정적인 인스턴스 ID.</strong> Affinity는 <code>quartz.jobStore.clustered = true</code>과 안정적인 <code>quartz.scheduler.instanceId</code>에서만 작동합니다. <code>AUTO</code>로, 모든 재시작에 ID 변경 및 저장 핀은 더 이상 존재하지 않는 노드를 이름을 지정합니다. Quartz는 자동 생성 된 ID를 감지 할 때 시작에 경고합니다.</li>
 <li>RAMJobStore는 그것을 무시합니다. 핀은 메타 데이터로 저장되고 반환되지만 필터링을 결코 막지 않습니다. 단일 노드 인 메모리 스케줄러는 항상 트리거를 실행합니다.</li>
-<li><strong>사용자 정의 드라이버 delegates.</strong> delegate가 트리거 취득을 사용자 정의하는 경우 (<code>SelectTriggerToAcquire</code> 또는 GetSelectNextTriggerToACquire*Sql 빌더) 선호 노드 변형을 확장하지 않고, Quartz은 delegate의 자신의 경로에 인수를 유지하고 경고를 기록합니다. 사용자 정의 SQL은 SQL 수준 친화성 필터링없이 작동 유지.</li>
+<li>사용자 정의 드라이버 델리게이트에서 <code>SelectTriggerToAcquire</code> 또는 <code>GetSelectNextTriggerToAcquire*Sql</code> 빌더를 재정의해 트리거 확보 방식을 변경하면서 선호 노드용 변형을 확장하지 않았다면 Quartz는 해당 델리게이트의 기존 경로를 유지하고 경고를 기록합니다. 사용자 정의 SQL은 계속 작동하지만 SQL 단계에서 노드 선호도를 기준으로 필터링하지 않습니다.</li>
 <li>절대 등록하지 않는 노드. 대상 인스턴스 ID가 절대로 체크되지 않은 경우, 트리거는 어디에서나 자격이 됩니다. id의 맞춤법 확인.</li>
 <li><strong>라이브하지만 포화 노드는 핀을 유지합니다.</strong> 핀 노드가 올라갈 경우, 실행 그룹은 한계에 있습니다. 트리거는 그 노드를 기다립니다. 실패는 노드 사망에 반응, 로드하지. <a href="#/quartz-3.x/tutorial/execution-groups">↗ 실행 그룹</a></li>
 <li>실패 중에 간결. 노드 죽고 소유권 고정 사이, 빠른 실행 트리거는 하나의 생존 노드보다 더 많은 것을 실행할 수 있습니다.</li>

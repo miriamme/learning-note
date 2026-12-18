@@ -35,12 +35,12 @@ registerDocument("/quartz-1.x/tutorial/crontriggers", {
 <p><code>0 0/30 8-9 5,20 * ?</code></p>
 <p>일부 스케줄 요건은 단일 트리거로 표현하기 때문에 복잡합니다. " 오전 9시 ~ 오전 10시 사이에 5 분, 오후 1시 ~ 오후 10시 사이에 20 분마다. 이 시나리오의 솔루션은 단순히 두 개의 트리거를 만들 것입니다, 그리고 같은 일을 실행하기 위해 그들 모두 등록.</p>
 <h3 id="crontrigger-misfire-instructions"><code>CronTrigger</code>의 실행 누락 처리 지침</h3>
-<p>다음 지침은 <code>CronTrigger</code>에 대한 불이 발생했을 때 Quartz을 알 수 있습니다. (Misfire 상황은이 튜토리얼의 Triggers 섹션에 소개되었습니다). 이러한 지침은 <code>MisfireInstruction</code>.<code>CronTrigger</code>에서 정의됩니다. (그리고 API 문서는 자신의 행동에 대한 설명이 있습니다). 이 지침은 다음과 같습니다 :</p>
+<p>다음 지침은 <code>CronTrigger</code>에 대한 불이 발생했을 때 Quartz을 알 수 있습니다. (Misfire 상황은이 튜토리얼의 Triggers 섹션에 소개되었습니다). 이러한 지침은 <code>MisfireInstruction.CronTrigger</code>에서 정의됩니다. (그리고 API 문서는 자신의 행동에 대한 설명이 있습니다). 이 지침은 다음과 같습니다 :</p>
 <ul>
 <li>DoNothing</li>
 <li>FireOnceNow</li>
 </ul>
-<p>모든 트리거에는 사용 가능한 <code>MisfireInstrution</code>.<code>SmartPolicy</code> 명령어가 있으며, 이 명령은 모든 트리거 유형의 기본입니다. '스마트 정책'은 <code>CronTrigger</code>에서 <code>MisfireInstruction</code>.<code>CronTrigger</code>.<code>FireOnceNow</code>로 해석됩니다. <code>CronTrigger</code>.<code>UpdateAfterMisfire</code>() 메소드의 API 문서는 이 행동의 정확한 세부 사항을 설명합니다.</p>
+<p>모든 트리거에는 사용 가능한 <code>MisfireInstrution.SmartPolicy</code> 명령어가 있으며, 이 명령은 모든 트리거 유형의 기본입니다. '스마트 정책'은 <code>CronTrigger</code>에서 <code>MisfireInstruction.CronTrigger.FireOnceNow</code>로 해석됩니다. <code>CronTrigger.UpdateAfterMisfire()</code> 메소드의 API 문서는 이 행동의 정확한 세부 사항을 설명합니다.</p>
 `,
   en: `<p>CronTriggers are often more useful than SimpleTrigger, if you need a job-firing schedule that recurs based on calendar-like notions,
 rather than on the exactly specified intervals of SimpleTrigger.</p>

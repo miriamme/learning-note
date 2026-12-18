@@ -78,7 +78,7 @@ trigger = TriggerBuilder.Create()
 <li>MisfireInstruction.CronTrigger.DoNothing</li>
 <li>MisfireInstruction.CronTrigger.FireOnceNow</li>
 </ul>
-<p>모든 트리거에는 사용 가능한 <code>MisfireInstruction</code>.<code>SmartPolicy</code> 명령어가 있으며, 이 명령은 모든 트리거 유형의 기본입니다. '스마트 정책'은 <code>CronTrigger</code>에서 <code>MisfireInstruction</code>.<code>CronTrigger</code>.<code>FireOnceNow</code>로 해석됩니다. <code>CronTrigger</code>.<code>UpdateAfterMisfire</code>() 메소드의 API 문서는 이 행동의 정확한 세부 사항을 설명합니다.</p>
+<p>모든 트리거에는 사용 가능한 <code>MisfireInstruction.SmartPolicy</code> 명령어가 있으며, 이 명령은 모든 트리거 유형의 기본입니다. '스마트 정책'은 <code>CronTrigger</code>에서 <code>MisfireInstruction.CronTrigger.FireOnceNow</code>로 해석됩니다. <code>CronTrigger.UpdateAfterMisfire()</code> 메소드의 API 문서는 이 행동의 정확한 세부 사항을 설명합니다.</p>
 <p><code>CronTriggers</code>을 구축하면, cron 스케줄의 일부로 misfire 명령어를 지정합니다. (<code>WithCronSchedule</code> 확장 방법):</p>
 <pre data-lang="csharp"><code>trigger = TriggerBuilder.Create()
     .WithIdentity("trigger3", "group1")

@@ -41,7 +41,7 @@ registerDocument("/faq", {
 <p>한 번에 실행할 수 있는 방법은 스레드 풀 최대 통화(기본 10)에 의해 제한됩니다. 최대 5개의 작업이 한 번에 실행됩니다.</p>
 <ul>
 <li>기본 풀은 .NET 스레드 풀을 통해 허용 수, 전용 스레드의 세트. 작업 차단 여전히 그것을 별; 참조 최대 concurrency는 허용 수입니다. <a href="#/best-practices#max-concurrency-is-a-permit-count-not-a-thread-count">↗ 최대 통화는 허용 수, 스레드 수 없습니다</a></li>
-<li>인스트럭터는 스케줄러를 느립니다. <code>TriggerListeners</code>, <code>JobListeners</code> 및 <code>SchedulerListeners</code>에 소요되는 시간은 각 실행에 추가됩니다. 글로벌 리더들에게 특정 청취를 전하고, 비싸지 않는 일을 피하고, 많은 플러그인을 기억하십시오 (역사 플러그인과 같은) 리스너입니다.</li>
+<li>리스너의 처리 시간은 각 작업의 실행 시간에 더해집니다. <code>TriggerListener</code>, <code>JobListener</code>, <code>SchedulerListener</code>를 등록할 때는 전역 리스너보다 특정 대상에 한정된 리스너를 사용하고 비용이 큰 작업은 피하세요. 이력 플러그인을 비롯한 많은 플러그인도 리스너입니다.</li>
 <li>긴 실행 또는 CPU 집중 작업 제한 몇 번에 실행하고 주어진 시간에.</li>
 </ul>
 <p>한 인스턴스가 충분하지 않다면, 다른 기계에서 여러 Quartz 인스턴스를로드합니다. 각 작업은 공유 데이터베이스에서 먼저 보존 된 작업을 실행하고, 신속하게 트리거가 필요 발포로.</p>
@@ -277,7 +277,7 @@ scheduler.ListenerManager.AddJobListener(chain);</code></pre>
     // your job logic
 }</code></pre>
 <p><code>Task</code> semantics 다른 곳에 필요한 경우 (예를 들어, 여러 번의 결과를 기다리고 있습니다), <code>.AsTask()</code>를 <code>ValueTask</code>에 한 번 호출하고 <code>Task</code>을 사용. <a href="#/quartz-4.x/migration-guide#tasks-changed-to-valuetask">마이그레이션 가이드</a>를 참조하십시오.</p>
-<h2 id="what-happened-to-quartz-extensions-dependencyinjection-and-quartz-extensions-hosting">Quartz.Extensions.<code>DependencyInjection</code> 및 Quartz.Expressures.Hosting에 무슨 일이 있었습니까?</h2>
+<h2 id="what-happened-to-quartz-extensions-dependencyinjection-and-quartz-extensions-hosting"><code>Quartz.Extensions.DependencyInjection</code>과 <code>Quartz.Extensions.Hosting</code>은 어떻게 바뀌었나요?</h2>
 <p>4.x의 주요 Quartz 패키지로 병합되었습니다. 별도의 패키지 참조를 제거하십시오. <code>AddQuartz()</code> 및 <code>AddQuartzHostedService()</code>는 Quartz 패키지에서 제공됩니다.</p>
 <h2 id="how-do-i-replace-systemtime-in-quartz-4-x">Quartz 4.x에서 <code>SystemTime</code>을 어떻게 교체합니까?</h2>
 <p><code>SystemTime</code>은 4.x에서 제거되었습니다. 대신 .NET의 <code>TimeProvider</code> 요약을 사용하며, 예를 들어 단위 테스트에서 시간을 제어합니다.</p>

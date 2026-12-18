@@ -225,7 +225,7 @@ data.PutAsString("lookbackDays", 30);               // any IFormattable</code></
 <td>invariant, 기본 형식</td>
 </tr>
 </tbody></table>
-<p>매칭된 액세서리를 통해 각 라운드 스트립. <code>PutAsString("runAt", offset)</code> then <code>GetDateTimeOffset("runAt")</code>는 동일한 즉시 및 오프셋을 반환합니다. <code>Get&lt;DateTime&gt;</code> 둥근 지구 하수인과 함께 퍼져서, <code>"O"</code>로 작성된 <code>DateTime</code>은 원래의 킨을 지정하지 않는 현지 시간으로 유지한다. <code>Get&lt;Guid&gt;</code>, <code>Get&lt;TimeSpan&gt;</code>, <code>Get&lt;DateOnly&gt;</code> 및 <code>Get&lt;TimeOnly&gt;</code>는 <code>PutAsString</code>이 썼는 것을 읽습니다.</p>
+<p>각 값은 해당 접근자로 원래 값까지 복원할 수 있습니다. <code>PutAsString("runAt", offset)</code> 뒤에 <code>GetDateTimeOffset("runAt")</code>을 호출하면 같은 시각과 오프셋을 반환합니다. <code>Get&lt;DateTime&gt;</code>은 왕복 변환 방식으로 해석하므로 <code>"O"</code> 형식으로 기록한 <code>DateTime</code>은 불명확한 로컬 시간으로 바뀌지 않고 원래 <code>Kind</code>를 유지합니다. <code>Get&lt;Guid&gt;</code>, <code>Get&lt;TimeSpan&gt;</code>, <code>Get&lt;DateOnly&gt;</code>, <code>Get&lt;TimeOnly&gt;</code>도 <code>PutAsString</code>이 기록한 값을 읽습니다.</p>
 <h2 id="why-string-safe-storage-matters">왜 문자열 안전 스토리지 문제 설명</h2>
 <p>persistent 저장소는 serializer를 통해 작업 데이터를 다시 읽거나 문자열 모드로 문자열을 읽습니다.</p>
 <p>serializer. 기본적으로 persistent 저장소는 전체지도를 직렬화합니다.</p>

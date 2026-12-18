@@ -166,7 +166,7 @@ public sealed class ChargeCardJob : IJob
 <p><strong>복구는 트리거의 정책을 유지합니다.</strong> 죽은 노드를 복구하는 트리거는 실행중인 시도에서 실행된 트리거의 정책에 따라 재향된다. 트리거가 자체의 정책이 없을 때만 상속합니다. 백필의 슬롯은 트리거의 수동 실행이 없습니다. 4.10 이전에 항상 상속되고, 4.9 노드 저장소를 복구하는 것은 여전히 작동합니다. <a href="#/quartz-4.x/tutorial/more-about-jobs">↗ 작업과 JobDetail 자세히 보기</a></p>
 <p><code>[RetryPolicy(0)]</code>과 두 번 실행하지 않는 작업을 표시하십시오. 그것은 코드에 살고, 그래서 노드가 그것을 떨어질 수 없습니다. 트리거의 <code>RetryPolicy.None</code>는 트리거를 불릴 때 4.3 노드가 비난하는 저장 값입니다. <code>SendMailJob</code> 및 <code>NativeJob</code>가 수행됩니다.</p>
 <blockquote class="warn">
-<p>트리거에 경고 <code>RetryPolicy</code>.<code>None</code>는 4.4에 각 노드를 필요로 하지 않습니다. 아무도로 저장됩니다. 4.3 노드는 정책이 없으므로, 같은 것을 의미하지만, 트리거를 실행을 때 열 뒤를 빈으로 쓰십시오. 트리거는 4.4 노드에 상속합니다.</p>
+<p>주의 — 트리거에 <code>RetryPolicy.None</code>을 사용하려면 모든 노드가 4.4여야 합니다. <code>None</code>은 <code>none</code>으로 저장됩니다. 4.3 노드는 이 값을 정책 없음으로 해석하므로 동작은 같지만, 트리거를 실행할 때 해당 열을 비웁니다. 이후 4.4 노드에서는 이 트리거가 상위 정책을 상속합니다.</p>
 </blockquote>
 <h2 id="what-counts-as-a-failure">실패로 어떤 계산</h2>
 <p><code>Execute</code>이 아무것도 던질 때 작업이 실패합니다. 구현 또는 주석이 없습니다. 실패하지 마십시오.</p>

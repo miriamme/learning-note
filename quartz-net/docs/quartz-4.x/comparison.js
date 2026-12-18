@@ -323,7 +323,7 @@ registerDocument("/quartz-4.x/comparison", {
 <td>무엇을 기다리고 있습니다.</td>
 <td>작업 저장소: 트리거에 새로운 실행 시간, 어떤 노드에서 다시 시작을 생존하고 실행</td>
 <td>저장을 설명합니다. 작업은 <code>Scheduled</code>에서 기다립니다.</td>
-<td>실행중인 <code>Task.Delay</code>, 작업자 슬롯 및 임대를 보유; 프로세스로 잃어 <a href="https://github.com/Arcenox-co/TickerQ/blob/c6ed1e7daa90ab3f4c65b40319a153126a910093/src/TickerQ/Src/TickerExecutionTaskHandler.cs">↗ 작업.Delay 실행, 작업자 슬롯과 임대를 보유; 프로세스로 잃어</a></td>
+<td><a href="https://github.com/Arcenox-co/TickerQ/blob/c6ed1e7daa90ab3f4c65b40319a153126a910093/src/TickerQ/Src/TickerExecutionTaskHandler.cs">실행 중 <code>Task.Delay</code>로 대기하는 동안 워커 슬롯과 임대를 유지합니다. 프로세스가 종료되면 대기도 사라집니다.</a></td>
 <td>메시지 저장소</td>
 <td>—</td>
 </tr>
@@ -458,7 +458,7 @@ registerDocument("/quartz-4.x/comparison", {
 </thead>
 <tbody><tr>
 <td>상자에</td>
-<td><code>Quartz.Dashboard</code>, 무료, 네 개의 페이지; <a href="#/quartz-4.x/packages/dashboard-agent">Quartz.Dashboard.Agent</a>: 신호가 넘기, 인바운드 포트 열기; <a href="#/quartz-4.x/packages/mcp">Quartz.Mcp</a>: AI 에이전트를위한 MCP 엔드 포인트, 기본으로 읽기 전용, 같은 연산자 역할 아래 <a href="#/quartz-4.x/packages/dashboard">↗ 대시보드</a></td>
+<td><code>Quartz.Dashboard</code>는 14개 화면을 제공하는 무료 <a href="#/quartz-4.x/packages/dashboard">대시보드</a>입니다. <a href="#/quartz-4.x/packages/dashboard-agent"><code>Quartz.Dashboard.Agent</code></a>를 쓰면 워커가 <code>SignalR</code>로 외부 연결을 열어 인바운드 포트 없이 대시보드에 접속합니다. <a href="#/quartz-4.x/packages/mcp"><code>Quartz.Mcp</code></a>는 동일한 운영자 역할을 적용하며 기본적으로 읽기 전용인 AI 에이전트용 MCP 엔드포인트입니다.</td>
 <td><code>Hangfire.Core</code>, 무료 <a href="https://docs.hangfire.io/en/latest/configuration/using-dashboard.html">↗ in Hangfire.Core , free</a></td>
 <td><code>TickerQ.Dashboard</code>, 무료 <a href="https://github.com/Arcenox-co/TickerQ-UI/blob/main/content/docs/dashboard/index.mdx">↗ TickerQ.Dashboard , free</a></td>
 <td>none; <code>CritterWatch</code>의 계획 탐색기는 무료입니다; 그 행동은 지불됩니다. <a href="https://critterwatch.jasperfx.net/ui/schedule-explorer">↗ CritterWatch's Schedule Explorer</a> <a href="https://jasperfx.net/news/recurring-jobs-with-wolverine-and-critterwatch.html">↗ free to read; its actions are paid</a></td>

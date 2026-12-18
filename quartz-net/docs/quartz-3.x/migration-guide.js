@@ -24,7 +24,7 @@ registerDocument("/quartz-3.x/migration-guide", {
 <h3 id="database-schema-changes">데이터베이스 스키마 변경</h3>
 <p>2.6 스키마는 3.0으로 변경되지 않아야 합니다.</p>
 <h3 id="migrating-holidaycalendar-binary-format"><code>HolidayCalendar</code> 바이너리 형식을 마이그레이션</h3>
-<p><code>HolidayCalendars</code>가 바이너리 형식의 데이터베이스에 저장되면 (<code>AdoJobStore</code>가 저장됨), Quartz 2.4 또는 나중에 2.x 버전으로 먼저로드하고 다시 저장하십시오. 직렬화 형식은 C5 라이브러리에 더 이상 의존하지 않습니다.</p>
+<p><code>AdoJobStore</code>처럼 데이터베이스에 <code>HolidayCalendar</code>를 바이너리 형식으로 저장했다면 먼저 Quartz 2.4 이상의 2.x 버전에서 불러와 다시 저장하세요. 그러면 직렬화 형식이 C5 라이브러리에 의존하지 않습니다.</p>
 <h3 id="thread-pool-changes">Thread Pool 변경 사항</h3>
 <ul>
 <li><code>SimpleThreadPool</code>은 altogether를 제거하고 이제 <code>DefaultThreadPool</code>의 문법입니다.</li>
@@ -61,11 +61,11 @@ public class MyJob : IJob
 <h3 id="job-store-serialization-configuration-changes">작업 저장소 serialization 구성 변경</h3>
 <p>지속 가능한 작업 저장소 (<code>AdoJobStore</code>)를 사용하면 일정을 구성할 때 바이너리 또는 JSON serialization을 사용하는 것이 여부를 확인할 수 있습니다.</p>
 <ul>
-<li>기존 설정은 이진 직렬화를 유지해야하므로 이전 작업 (Quartz.Serialization.<code>SystemTextJson</code> 문서를 마이그레이션 경로에 참조). <a href="#/quartz-3.x/packages/system-text-json">↗ 직렬화(System.Text.Json)</a></li>
+<li>기존 설정은 이진 직렬화를 유지해야하므로 이전 작업 (<code>Quartz.Serialization.SystemTextJson</code> 문서를 마이그레이션 경로에 참조). <a href="#/quartz-3.x/packages/system-text-json">↗ 직렬화(System.Text.Json)</a></li>
 <li>새로운 프로젝트는 JSON을 사용해야 합니다. 그것은 마진적으로 빠르며, 그것은 더 강력합니다. 그것은 이진 버전 문제의 피임.</li>
 <li>JSON은 더 안전하고 앞으로의 방법입니다.</li>
 </ul>
-<p>JSON의 경우 <code>NuGet</code> 패키지 참조를 <strong>Quartz.Serialization.SystemTextJson</strong> 또는 Quartz.Sairization.Json에 추가하십시오.</p>
+<p>JSON을 사용하려면 <a href="https://www.nuget.org/packages/Quartz.Serialization.SystemTextJson/"><code>Quartz.Serialization.SystemTextJson</code></a> 또는 <a href="https://www.nuget.org/packages/Quartz.Serialization.Json/"><code>Quartz.Serialization.Json</code></a> <code>NuGet</code> 패키지 참조를 추가하세요.</p>
 <p>바이너리 직렬화 전략 구성:</p>
 <pre data-lang="csharp"><code>var properties = new NameValueCollection
 {
@@ -86,7 +86,7 @@ ISchedulerFactory sf = new StdSchedulerFactory(properties);</code></pre>
 <h2 id="simplified-job-store-provider-names">Simplified job store Provider 이름</h2>
 <p>ADO.NET 공급자 이름은 더 이상 버전, 예를 들어 <code>SqlServer-20</code> =&gt; <code>SqlServer</code>를 나릅니다. 그들은 어떤 버전든지 적재될 수 있는 바인딩합니다.</p>
 <h3 id="c5-collections">C5 컬렉션</h3>
-<p>C5 컬렉션은 Quartz으로 더 이상 몰아지지 않습니다. .NET 4.5에는 필요한 컬렉션이 있습니다.</p>
+<p>.NET 4.5가 필요한 컬렉션을 제공하므로 C5 Collections는 더 이상 Quartz에 병합되지 않습니다(기존 <code>ILMerged</code> 방식 제거).</p>
 <h3 id="logging">로깅</h3>
 <p><a href="https://github.com/damianh/LibLog">LibLog</a>은 Common.Logging를 대체하므로 로그 의존성이 없습니다. <code>LibLog</code>은 지원되는 경우 로그인 프레임워크를 자동으로 감지합니다.</p>
 <h3 id="remoting">Remoting</h3>

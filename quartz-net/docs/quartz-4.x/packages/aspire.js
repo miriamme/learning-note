@@ -6,7 +6,7 @@ builder.AddQuartz();
 builder.AddQuartzHostedService(options =&gt; options.WaitForJobsToComplete = true);</code></pre>
 <p>전화:</p>
 <ol>
-<li>연결 문자열을 읽는다 <code>AppHost</code>는 Quartz 아래 주사;</li>
+<li><code>AppHost</code>가 <code>quartz</code>라는 이름으로 주입한 연결 문자열을 읽습니다.</li>
 <li>데이터베이스를 삽입하고 드라이버 delegate를 선택합니다.</li>
 <li>컨테이너에 <code>DbDataSource</code> 이미에서 연결이 걸립니다.</li>
 <li>스케줄러의 상태 검사를 등록합니다.</li>
@@ -238,12 +238,12 @@ builder.AddQuartzHostedService(options =&gt; options.WaitForJobsToComplete = tru
 <ul>
 <li><code>builder.Environment</code>은 스케줄러 시작에 <code>AddQuartzPersistentStore</code> 통화에서 읽습니다.</li>
 <li>왜 환경: <code>AppHost</code>의 데이터베이스 컨테이너는 새로운 볼륨으로 빈 시작, 생산 계정은 일반적으로 DDL 권한이 없습니다.</li>
-<li>애플리케이션 세트 (<code>ConfigureStore</code> 또는 Quartz을 통해 : JobStore : <code>SchemaProvisioning</code>)가 혼자 남아 있습니다. 예외는 기본적으로 출발하지 않는 유효성 검사입니다. 개발에서 <code>SchemaProvisioning</code> = SchemaProvisions.<code>Validate</code>를 대신합니다.</li>
+<li>앱에서 <code>ConfigureStore</code> 또는 <code>Quartz:JobStore:SchemaProvisioning</code>으로 설정한 <code>SchemaProvisioning</code>은 유지됩니다. 다만 <code>Validate</code>는 기본값과 구분할 수 없으므로 <code>Development</code>에서는 여기에 <code>SchemaProvisioning = SchemaProvisioning.Validate</code>를 지정하세요.</li>
 </ul>
 <p>클러스터가 한 번에 시작될 때 안전하곤, 그리고 두 가지 구성을 제공하거나 잘못된 스키마를 만들 수 없습니다. 생산 조리법은 Aspire의 밑에 Quartz를 달리는에서 입니다. <a href="#/quartz-4.x/tutorial/job-stores#creating-the-schema">↗ 스키마 생성</a> <a href="#/quartz-4.x/how-tos/aspire#getting-the-tables-there">↗ 테이블을 얻기에</a></p>
 <h2 id="clustering">클러스터링</h2>
 <p><code>Clustered = true</code> 통화 <code>UseClustering()</code>, 또한 데이터베이스 잠금에 회전, 그리고 일정을 derive 그것의 <code>InstanceId</code>.</p>
-<p>클러스터 노드는 <code>InstanceId</code>의 자체 체크인 행과 실행 트리거를 인식합니다. 모든 스케줄러는 Quartz스케줄기Options.Default<code>InstanceId</code>로 시작되며, <code>NON_CLUSTERED</code>이며 Aspire 복제 세트(<code>WithReplicas(2)</code>)는 자신의 정체성을 복제합니다. 파생된 ID 없이, 모든 노드는 클러스터가 있을 수 있는 최악의 실패를 공유할 것입니다.</p>
+<p>클러스터 노드는 <code>InstanceId</code>로 자신의 체크인 행과 실행된 트리거를 구분합니다. 모든 스케줄러의 초기값은 <code>QuartzSchedulerOptions.DefaultInstanceId</code>인 <code>NON_CLUSTERED</code>이며 Aspire의 <code>WithReplicas(2)</code>는 복제본에 개별 식별자를 부여하지 않습니다. 별도 ID를 생성하지 않으면 모든 노드가 같은 ID를 공유해 심각한 클러스터 장애가 발생합니다.</p>
 <p>그것은 결코 overrides: <code>GenerateInstanceId</code>를 설정하는 애플리케이션, 또는 <code>InstanceId</code> 코드를 설정 또는 <code>Quartz:Scheduler:InstanceId</code>, 그것을 유지.</p>
 <h2 id="health-and-telemetry">건강과 telemetry</h2>
 <ul>

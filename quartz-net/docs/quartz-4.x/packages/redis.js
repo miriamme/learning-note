@@ -38,7 +38,7 @@ registerDocument("/quartz-4.x/packages/redis", {
 <tbody><tr>
 <td><code>RedisConfiguration</code></td>
 <td><code>localhost:6379</code></td>
-<td><code>StackExchange</code>.Redis 연결 문자열</td>
+<td><code>StackExchange.Redis</code> 연결 문자열</td>
 </tr>
 <tr>
 <td><code>KeyPrefix</code></td>

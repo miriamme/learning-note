@@ -38,7 +38,7 @@ registerDocument("/quartz-4.x/configuration/json", {
 }</code></pre>
 <p><code>PublishTrimmed</code> 또는 <code>PublishAot</code>에서 <code>Serializer:Type</code> = <code>stj</code>가 작동을 유지하고 <code>JobStore:Type</code> naming Quartz의 메모리 저장소를 사용합니다. <code>JobStore:Type</code>는 위와 같이 persistent 저장소를 이름을 붙이고, 트리밍된 게시는 코드에서 구성합니다 — <code>UsePersistentStore(s =&gt; s.UseSqlServer(SqlClientFactory.Instance, connectionString))</code>, 자료 소스 <code>Provider</code>는 드라이버 이름이기 때문에 — 그 후에 그것을 제외하고 열쇠를 받아들입니다. <code>Plugin:&lt;name&gt;:Type</code>은 거부되며 플러그인은 <code>UseJobHistoryLogging()</code> 또는 <code>AddPlugin&lt;T&gt;()</code>과 함께 코드에 추가됩니다. <a href="#/quartz-4.x/how-tos/trimming-and-native-aot#feature-switches">기능 스위치</a>를 보십시오.</p>
 <h3 id="mapping-rules">Mapping Rules</h3>
-<p>각 JSON 경로 세그먼트는 <code>PascalCase</code>가 낙타로 변환 된 플랫 키의 점각 세그먼트가됩니다. 선택된 이름은 그 경우를 유지합니다. 데이터 소스, <code>DbProvider</code> 또는 <code>Context:Key</code> 이름 및 <code>:</code>와 재조합되는 실행 제한 키. 플러그인의 이름은 여전히 낙타되어 있기 때문에 XML 플러그인이 저장 된 작업 이름을 그 후.</p>
+<p>JSON 경로를 점으로 구분한 키로 펼치면서 각 구간의 <code>PascalCase</code>를 <code>camelCase</code>로 변환합니다. 직접 지정하는 데이터 원본 이름, <code>DbProvider</code>, <code>Context:Key</code> 이름과 실행 제한 키의 대소문자는 유지합니다. 실행 제한 키의 구간은 :로 다시 연결합니다. XML 플러그인은 플러그인 이름으로 저장할 작업의 이름을 정하므로 플러그인 이름에는 계속 <code>camelCase</code>를 적용합니다.</p>
 <table>
 <thead>
 <tr>
@@ -286,7 +286,7 @@ registerDocument("/quartz-4.x/configuration/json", {
 </tr>
 <tr>
 <td><code>JobTimeout</code></td>
-<td>몇 번의 펀딩이 중단되기 전에 실행될 수 있는 방법, <code>TimeSpan</code>: <code>"00:10:00"</code>, 또는 <code>"00:00:00"</code> for none — 자신의 작업 타임 아웃, 한 번에 시행 addJobTimeout 호출됩니다. Omitted: 작업의, 작업 유형의 <code>[JobTimeout]</code> 또는 스케줄러의 기본값. 베어 번호가 거부됩니다. 4.10. <a href="#/quartz-4.x/tutorial/job-execution-middleware#timing-a-job-out">↗ 작업을 타이밍</a></td>
+<td>작업을 중단하기 전까지 허용할 시간을 <code>TimeSpan</code>으로 설정합니다. 예를 들어 <code>"00:10:00"</code>은 10분, <code>"00:00:00"</code>은 제한 없음입니다. <code>AddJobTimeout</code>을 호출하면 해당 실행의 제한 시간을 적용합니다. 생략하면 작업 설정, 작업 타입의 <code>[JobTimeout]</code>, 스케줄러 기본값 순으로 적용합니다. 숫자만 입력하면 거부됩니다. 4.10부터 지원합니다. <a href="#/quartz-4.x/tutorial/job-execution-middleware#timing-a-job-out">↗ 작업을 타이밍</a></td>
 </tr>
 <tr>
 <td><code>ExistingTriggerHandling</code></td>

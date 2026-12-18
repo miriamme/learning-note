@@ -129,7 +129,7 @@ registerDocument("/quartz-4.x/configuration/reference", {
 <tr>
 <td><code>RecordExceptionSpanEvents</code></td>
 <td>bool?</td>
-<td><code>null</code>: <code>OTEL_SEMCONV_EXCEPTION_SIGNAL_OPT_IN</code>을 따르십시오. 로그가 없는 경우 기록합니다.</td>
+<td><code>null</code>이면 <code>OTEL_SEMCONV_EXCEPTION_SIGNAL_OPT_IN</code>을 따르며 값이 <code>logs</code>일 때만 기록하지 않습니다.</td>
 <td><code>exception</code>을 실패한 경간에 <code>exception</code> 이벤트로 기록합니다. <a href="#/quartz-4.x/packages/opentelemetry-integration#exceptions-as-span-events">↗ 스팬 이벤트로 예외</a></td>
 </tr>
 <tr>
@@ -481,7 +481,7 @@ registerDocument("/quartz-4.x/configuration/reference", {
 </tr>
 <tr>
 <td><code>UseMySql</code></td>
-<td><code>MySql</code>.Data 드라이버를 사용하여 <code>MySQL</code></td>
+<td><code>MySql.Data</code> 드라이버를 사용하여 <code>MySQL</code></td>
 <td><code>MySql.Data</code></td>
 </tr>
 <tr>
@@ -1205,7 +1205,7 @@ services.AddQuartz("ingest", q =&gt; q.UseInMemoryStore());</code></pre>
 <ul>
 <li>플랫 형식의 지속 시간은 정수 밀리 초 (<code>quartz.scheduler.idleWaitTime = 30000</code>); 유형 옵션은 <code>TimeSpan</code> (<code>"00:00:30"</code>)입니다.</li>
 <li><code>.type</code> 키는 구현을 의미합니다. 코드에서 컴파일러가 체크하는 <code>Use*</code> 메소드를 사용합니다.</li>
-<li><code>PublishTrimmed</code> 또는 <code>PublishAot</code>의 <code>.type</code> 키, Quartz.jobStore.driverDelegateInitString, Quartz.dbprovider.NAME.*, Quartz.plugin.NAME.* 및 구성 요소의 왼쪽 키는 <code>QuartzLegacyComponentKeysSupport</code>가 <code>true</code>인 경우 거부됩니다. Quartz의 자체 맞춤법 Quartz.jobStore<code>.type</code>, Quartz.threadPool<code>.type</code> 및 Quartz.serializer<code>.type</code> 및 <code>SYS_PROP</code>, 여전히 작업. <a href="#/quartz-4.x/how-tos/trimming-and-native-aot#feature-switches">기능 스위치</a>를 보십시오.</li>
+<li><code>PublishTrimmed</code> 또는 <code>PublishAot</code>를 사용하면 <code>QuartzLegacyComponentKeysSupport</code>가 <code>true</code>일 때만 <code>.type</code> 키, <code>quartz.jobStore.driverDelegateInitString</code>, <code>quartz.dbprovider.NAME.*</code>, <code>quartz.plugin.NAME.*</code> 및 구성 요소의 나머지 키를 허용합니다. Quartz 자체 표기인 <code>quartz.jobStore.type</code>, <code>quartz.threadPool.type</code>, <code>quartz.serializer.type</code>과 <code>SYS_PROP</code>는 계속 작동합니다. <a href="#/quartz-4.x/how-tos/trimming-and-native-aot#feature-switches">↗ 기능 스위치</a></li>
 </ul>
 <table>
 <thead>
@@ -1348,7 +1348,7 @@ services.AddQuartz("ingest", q =&gt; q.UseInMemoryStore());</code></pre>
 </tr>
 <tr>
 <td><code>quartz.jobStore.executionHistory</code></td>
-<td><code>UseExecutionHistory()</code> — 이 스케줄러의 데이터베이스에서 실행 역사를 유지한다. 데이터베이스/이민/4.2/add_execution_history(dB&gt;.sql)에서 역사의 테이블과 열이 필요합니다. 데이터베이스에서 실행 내역을 참조하십시오. <a href="#/quartz-4.x/tutorial/job-stores#execution-history-in-the-database">↗ 데이터베이스의 실행 기록</a></td>
+<td><code>UseExecutionHistory()</code>는 이 스케줄러의 데이터베이스에 실행 이력을 보관합니다. <code>database/migrations/4.2/add_execution_history_&lt;db&gt;.sql</code>부터 추가된 이력 테이블과 열이 필요합니다. <a href="#/quartz-4.x/tutorial/job-stores#execution-history-in-the-database">↗ 데이터베이스의 실행 기록</a></td>
 </tr>
 <tr>
 <td><code>quartz.jobStore.clusterObserver</code></td>

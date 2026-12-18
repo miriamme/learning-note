@@ -306,7 +306,7 @@ builder.AddQuartzHostedService(options =&gt; options.WaitForJobsToComplete = tru
 </tbody></table>
 <ul>
 <li>설정 오프 리더로 읽는 수는 <code>long</code> 또는 <code>double</code>, 그래서 <code>1.50</code>는 <code>1.5</code>를 읽고, 소수는 <code>double</code>의 정밀도를 과거의 자리에 잃습니다.</li>
-<li>접근자는 두 개의 예외와 같은 양쪽에서 응답합니다. <code>GetInt</code> 및 <code>GetLong</code> 읽기 <code>2.5</code> 로 <code>2</code> 과 <code>true</code> 로 <code>1</code> 설정, 변환을 통해, 그리고 문자열을 던져 <code>2.5</code> 과 참. <code>GetBoolean</code>은 <code>1</code>을 <code>true</code>로 설정하고, 문자열 <code>1</code>은 <code>false</code>로 읽습니다.</li>
+<li>두 방식에서 접근자의 반환값은 다음 두 경우를 제외하고 같습니다. 설정이 꺼진 경우 <code>GetInt</code>와 <code>GetLong</code>은 <code>Convert</code>를 통해 <code>2.5</code>를 2로, <code>true</code>를 1로 읽지만 문자열 <code>2.5</code>와 <code>True</code>에는 예외를 던집니다. <code>GetBoolean</code>은 설정이 꺼져 있을 때 숫자 1을 <code>true</code>로, 문자열 1을 <code>false</code>로 읽습니다.</li>
 <li>스캔 리리스를 이름을 가진지도, <code>FileScanJob</code> 및 <code>DirectoryScanJob</code>의 데이터는 어떤 설정이 있는지 입력하고 읽기.</li>
 <li><code>[PersistJobDataAfterExecution]</code>과 함께 일하면서 맵을 다시 쓰고, 문자열을 저장합니다.</li>
 </ul>

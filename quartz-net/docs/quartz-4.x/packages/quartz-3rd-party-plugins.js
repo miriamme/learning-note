@@ -12,7 +12,7 @@ registerDocument("/quartz-4.x/packages/quartz-3rd-party-plugins", {
 <h3 id="quartz-net-ravendb"><a href="https://github.com/ravendb/quartznet-RavenDB">Quartz.NET-RavenDB</a></h3>
 <p><code>RavenDB</code>의 작업 저장소.</p>
 <h3 id="quartzredisjobstore"><a href="https://github.com/icyice80/QuartzRedisJobStore">QuartzRedisJobStore</a></h3>
-<p>Redis에 작업 저장소, <code>StackExchange</code>.Redis를 사용하여. Quartz-redis-jobstore의 포트; 그것은 Redis 클러스터를지지 않습니다. <a href="https://github.com/jlinn/quartz-redis-jobstore">↗ quartz-redis-jobstore</a></p>
+<p>Redis에 작업 저장소, <code>StackExchange.Redis</code>를 사용하여. Quartz-redis-jobstore의 포트; 그것은 Redis 클러스터를지지 않습니다. <a href="https://github.com/jlinn/quartz-redis-jobstore">↗ quartz-redis-jobstore</a></p>
 <h3 id="quartz-net-cosmosdb"><a href="https://github.com/Oriflame/cosmosdb-quartznet">Quartz.NET-CosmosDB</a></h3>
 <p>Azure Cosmos DB에 작업 저장소.</p>
 <h3 id="quartz-net-mongodb"><a href="https://github.com/glucaci/mongodb-quartz-net">Quartz.NET-MongoDB</a></h3>
@@ -60,7 +60,7 @@ registerDocument("/quartz-4.x/packages/quartz-3rd-party-plugins", {
 </tbody></table>
 <p>오픈 소스 <code>develop</code> 지점은 3.18.1 (<a href="https://github.com/MassTransit/MassTransit/blob/develop/Directory.Packages.props">Directory.Packages.props</a>)에 대한 빌드. Neither 범위는 위 경계가 있으므로 Quartz 4.x가 3.x API에 대해 컴파일 된 패키지의 밑에 4.x를 가져옵니다. 두 버전은 동일한 방법을 실패:</p>
 <ul>
-<li>혼자 Quartz 4.x : <code>AddQuartz</code> 및 <code>AddQuartzHostedService</code>는 <code>CS0121</code> 실패. <code>MassTransit</code>.Quartz은 3.x <code>Quartz.Extensions.Hosting</code> 및 <code>Quartz.Extensions.DependencyInjection</code>를 가져 와서 제거 할 패키지 참조가 없습니다.</li>
+<li>혼자 Quartz 4.x : <code>AddQuartz</code> 및 <code>AddQuartzHostedService</code>는 <code>CS0121</code> 실패. <code>MassTransit.Quartz</code>은 3.x <code>Quartz.Extensions.Hosting</code> 및 <code>Quartz.Extensions.DependencyInjection</code>를 가져 와서 제거 할 패키지 참조가 없습니다.</li>
 <li>빈 4.x <code>Quartz.Extensions.Hosting</code>도 : 빌드 성공과 호스트는 <code>FileNotFoundException: Could not load file or assembly 'Quartz.Extensions.Hosting, Version=3.22.0.0'</code> (<code>3.18.1.0</code> 8.x)로 시작하지 못합니다.</li>
 </ul>
 <p><code>Quartz.NET</code> 3.x. Pin에 애플리케이션을 유지 4.0 이하,그래서 그래프에서 4.x 패키지는 실행 대신 <code>NU1605</code>과 복원 실패:</p>

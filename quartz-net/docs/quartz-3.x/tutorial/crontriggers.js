@@ -1,6 +1,6 @@
 // Quartz.NET documentation · Apache-2.0 · 한국어 번역 및 HTML 변환본
 registerDocument("/quartz-3.x/tutorial/crontriggers", {
-  ko: `<p>간단한 트리거의 고정 간격보다 달력 표기를 기반으로 일정을 위한 <code>CronTrigger</code>를 사용하십시오: "언론에서 금요일", "9시 30 분에 매주 금요일", "매주 월요일부터 오전 9시 ~ 오전 10시 사이에 5 분마다"모든 월요일, 수요일 및 금요일"</p>
+  ko: `<p><code>SimpleTrigger</code>의 고정 간격보다 달력 기준이 적합한 일정에는 <code>CronTrigger</code>를 사용하세요. 예를 들면 매주 금요일 정오, 평일 오전 9시 30분, 매주 월·수·금 오전 9시부터 10시 사이에 5분 간격으로 실행하는 경우입니다.</p>
 <p><code>SimpleTrigger</code> 처럼, <code>CronTrigger</code>는 일정이 힘에 있고, 그 때 선택적 최종 시간에서 시작 시간을 가지고 있습니다.</p>
 <h2 id="cron-expressions">Cron 표현식</h2>
 <p>cron expression은 흰색 공간에 의해 분리 된 6 또는 7 필드의 문자열입니다. 각 필드는 허용 된 값과 특수 문자를 가지고 있습니다.</p>

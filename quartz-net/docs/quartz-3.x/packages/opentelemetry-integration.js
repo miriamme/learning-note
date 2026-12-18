@@ -2,7 +2,7 @@
 registerDocument("/quartz-3.x/packages/opentelemetry-integration", {
   ko: `<blockquote class="warn">
 <p>DEPRECATED <code>Quartz.OpenTelemetry.Instrumentation</code> 패키지는 더 이상 유지되지 않습니다. .NET 10 이상과 호환됩니다. 그것의 마지막 방출은 3.22.13입니다: 그것의 <code>OpenTelemetry 0.6.0-beta.1</code> 의존도는 고문 <a href="https://github.com/advisories/GHSA-g94r-2vxg-569j">GHSA-g94r-2vxg-569j</a>를, 이렇게 3.22.14 및 나중에 3.x 방출은 그것을 간행하지 않습니다.</p>
-<p><code>OpenTelemetry</code>.Instrumentation.Quartz 패키지를 대신 사용하십시오. <code>OpenTelemetry</code> 커뮤니티는 최신 .NET 버전을 유지하고 있습니다.</p>
+<p><code>OpenTelemetry.Instrumentation.Quartz</code> 패키지를 대신 사용하십시오. <code>OpenTelemetry</code> 커뮤니티는 최신 .NET 버전을 유지하고 있습니다.</p>
 </blockquote>
 <h2 id="installation">설치</h2>
 <pre data-lang="shell"><code>Install-Package OpenTelemetry.Instrumentation.Quartz</code></pre>

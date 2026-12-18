@@ -262,7 +262,7 @@ class CustomCalendarSerializer : CalendarSerializer&lt;CustomCalendar&gt;
         calendar.SomeCustomProperty = source["SomeCustomProperty"]!.Value&lt;bool&gt;();
     }
 }</code></pre>
-<p>선택적으로 override <code>CalendarTypeName</code>는 serializer 중립 이름, 동일한 discriminator 체계.Text.Json serializer 용도를 주는 달력을 주기 위하여. 레지스트리는 그 이름과 집합 자격이 된 유형 이름에 의해 일련사를 찾아서, 그래서 serializer 결의 한에서 급여를 지불합니다. 집합 지정 이름만 (예를 들어 3.x의 페이로드가 수행) 일치합니다.</p>
+<p><code>CalendarTypeName</code>을 재정의하면 <code>System.Text.Json</code> 직렬화 도구와 동일한 식별자를 사용해 직렬화 방식에 독립적인 캘린더 이름을 부여할 수 있습니다. 레지스트리는 이 이름과 어셈블리 한정 타입 이름 양쪽으로 직렬화 도구를 찾아 두 형식을 모두 처리합니다. 생략하면 3.x 데이터에 들어 있는 어셈블리 한정 이름만 인식합니다.</p>
 <p><strong>사용자 정의 캘린더 serializer 구성</strong></p>
 <pre data-lang="csharp"><code>builder.Services.AddQuartz(q =&gt; q.UsePersistentStore(store =&gt;
 {

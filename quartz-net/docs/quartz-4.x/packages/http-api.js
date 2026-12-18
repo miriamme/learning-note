@@ -33,7 +33,7 @@ app.MapQuartzHttpApi("/quartz-api").RequireAuthorization();</code></pre>
 </ul>
 <p>또한 허용 : <code>MapGroup</code>에 비 null <code>AuthorizationOptions.FallbackPolicy</code> 또는 <code>RequireAuthorization()</code>는 API가 (그룹 메타 데이터는 엔드 포인트로 흐릅니다)로 맵핑됩니다. <code>AddQuartzHttpApi()</code>를 호출하고지도가 아무것도 체크되지 않는 애플리케이션입니다.</p>
 <p><code>AllowAnonymous()</code> 그룹에 계산, 그리고 그것은 승리. <code>app.MapGroup("/ops").AllowAnonymous()</code>로, API는 시작으로 맵핑하고 <code>RequireAuthorization()</code>를 말하면 누구나 전체 mutating API를 제공합니다. ASP.NET 핵심의 허가 미들웨어는 어떤 순서든지에서 <code>IAllowAnonymous</code>를 어떤 <code>IAuthorizeData</code>에 전진합니다. 가드가 상속된 것에서 <code>AllowAnonymous()</code>를 deliberate를 말할 수 없습니다.</p>
-<p><strong>몇 가지 매핑은 늦은 순간을 체크합니다.</strong> StartAsync는 경로 빌더 <code>Map*</code>에서만 엔드포인트를 볼 수 있으며, <code>RouteGroupBuilder</code>의 엔드포인트는 아직 그룹의 컨벤션을 수행하지 않습니다. <code>MapGroup(...).MapQuartzHttpApi()</code> 및 시작에서 매핑되는 모든 것.Configure/<code>UseEndpoints</code>는 대신 StartAsync에서 확인됩니다. 호스트는 여전히 중지하지만 웹 호스트 시작과 감시 던지는 사이에 그 모양 응답 요청의 권한 API. 해당 창을 피하기 위해 애플리케이션에 직접 맵.</p>
+<p>일부 매핑은 조금 늦게 검사됩니다. <code>StartingAsync</code>에서 가드는 <code>Map*</code>를 호출한 경로 빌더가 도달할 수 있는 엔드포인트만 볼 수 있고 <code>RouteGroupBuilder</code>의 엔드포인트에는 아직 그룹 규칙이 반영되지 않습니다. 따라서 <code>MapGroup(...).MapQuartzHttpApi()</code>와 <code>Startup.Configure</code>/<code>UseEndpoints</code>에서 매핑한 항목은 <code>StartedAsync</code>에서 검사됩니다. 결국 호스트가 중지되지만 웹 호스트 시작부터 가드가 예외를 던질 때까지 인가되지 않은 요청에 응답할 수 있습니다. 이 구간을 없애려면 애플리케이션에 직접 매핑하세요.</p>
 </blockquote>
 <h3 id="where-the-api-is-served">API가 제공되는 곳</h3>
 <p>기본값은 <code>/quartz-api</code>입니다. 맵 사이트 또는 등록에서 변경하십시오.</p>
@@ -750,7 +750,7 @@ builder.Services.AddQuartzHttpApi(options =&gt; options.ApiPath = "/ops/api");</
 <p><code>QuartzHttpApiOptions.MaxPageSize</code>는 1개의 요구, 기본값 <strong>1000</strong>의 대량 열쇠 fetch와 동일을 경계합니다. <a href="#/quartz-4.x/packages/http-api#a-whole-set-of-keys-in-one-call">↗ 한 개의 호출에 키의 전체 세트</a></p>
 <ul>
 <li>모자의 위 수는 <code>400</code>의 이름을 낸 모자이며 그 자리는 그 자리에 있습니다. <code>?take=2147483647</code>의 <strong>숫자</strong>는 오래된 sentinel 뒤에 있습니다.</li>
-<li>모든 것은 갑작스럽지 않습니다. 모자 답변 아래 목록은 캡이 없으면됩니다. <code>hasMore</code>는 잘라낼 때 말한다. 이것은 <a href="#/quartz-4.x/packages/http-client">HttpScheduler</a>를 통해 작업하는 3.x 호환 목록 (<code>GetJobKeys</code> 및 그 neighbours)을 유지하고 짧은 목록 대신에 truncated 대답을 던집니다.</li>
+<li><code>all</code> 요청에도 상한이 적용됩니다. 상한 이내에서는 결과가 그대로 반환되며 잘렸는지는 <code>hasMore</code>로 표시합니다. 따라서 <code>GetJobKeys</code> 등 3.x 호환 목록도 <a href="#/quartz-4.x/packages/http-client"><code>HttpScheduler</code></a>로 계속 사용할 수 있습니다. <code>HttpScheduler</code>는 응답이 잘리면 일부 결과를 반환하는 대신 예외를 던집니다.</li>
 <li><code>MaxPageSize</code>을 <code>0</code>로 설정하여 수출 또는 마이그레이션을 위해 한 통화에 모든 것을 가져야합니다.</li>
 </ul>
 <blockquote>
@@ -1390,7 +1390,7 @@ id: 7
 </tr>
 </tbody></table>
 <p><code>501</code>을 상기로 유지하지 않는 저장소. 4.9의 답변 <code>404</code> 문제 세부 사항없이 호스트.</p>
-<p><strong>addQuartzHttpApi()는 역사에 기록합니다.</strong> 그것은 <code>AddQuartzExecutionHistory()</code>를 호출합니다. 컨테이너의 모든 스케줄러에 한 개의 레코더를 설치하고 연령과 수에 의해 경계 된 인 메모리 저장소의 역사를 유지하면서 대쉬보드의 항상 가지고 있습니다. 아무것도 기록 :</p>
+<p><code>AddQuartzHttpApi()</code>는 이력을 기록합니다. 내부에서 <code>AddQuartzExecutionHistory()</code>를 호출해 컨테이너의 스케줄러마다 기록기 하나를 설치합니다. 기존 대시보드처럼 보관 기간과 개수를 제한한 메모리 저장소에 이력을 보관합니다. 기록하지 않으려면 다음과 같이 설정하세요.</p>
 <pre data-lang="csharp"><code>services.AddQuartzExecutionHistory(options =&gt; options.MaxEntriesPerScheduler = 0);</code></pre>
 <p><strong>지속 가능한 저장소의 스케줄러는 데이터베이스의 역사를 유지할 수 있습니다.</strong> <a href="#/quartz-4.x/tutorial/job-stores#execution-history-in-the-database">UsePersistentStore(store =&gt; store.UseExecutionHistory())</a>은 <code>QRTZ_EXECUTION_HISTORY</code> 및 <code>QRTZ_MISFIRE_HISTORY</code>에 모두 피드를 작성합니다. 그들은 재시작을 살아남고 전체 클러스터는 한 역사가 적어, 그래서 모든 노드에 대한 경로가 응답합니다.</p>
 <p>어떤 경로가 읽는 것은 대쉬보드의 규칙을 따릅니다: <a href="#/quartz-4.x/packages/dashboard#execution-history-and-misfires">↗ 실행 이력과 실행 누락</a></p>
@@ -1878,7 +1878,7 @@ Content-Type: application/json
 <td><code>403</code></td>
 </tr>
 </tbody></table>
-<p><code>400</code> 일정 아무것도 및 Quartz-ExceptionType과 함께 세부 사항으로 refusal을 운반합니다. BadHttpRequestException. 성공은 backfillTrigger로 한 번 감사하지만 많은 슬롯이 저장됩니다. <a href="#/quartz-4.x/packages/http-api#production-hardening">↗ 생산 경화</a></p>
+<p><code>400</code> 응답이면 아무것도 예약하지 않습니다. 거부 사유는 <code>detail</code>에 포함되고 <code>Quartz-ExceptionType: BadHttpRequestException</code>이 함께 반환됩니다. 성공하면 저장한 슬롯 수에 관계없이 <code>BackfillTrigger</code>로 한 번만 감사 기록을 남깁니다. <a href="#/quartz-4.x/packages/http-api#production-hardening">↗ 생산 경화</a></p>
 <p><code>Backfill</code> <code>HttpScheduler</code>는 이 하나의 요청입니다. 호스트의 refusals는 <code>ArgumentException</code>로 도착하며 같은 단어와 <code>ObjectDoesNotExistException</code>로 누락 된 트리거가 프로세스에 있습니다. 4.3 이상 호스트는 문제 세부 사항없이 <code>404</code> 루트를 답변합니다. <code>HttpScheduler</code>는 호스트가 있는 루트를 통해 뒤집습니다. 슬롯 당 요청.</p>
 <h2 id="upcoming-fire-times">다가오는 실행 시간</h2>
 <p>4.7에서. <code>GET …/triggers/{triggerGroup}/{triggerName}/fire-times?count=3</code>는 트리거의 다음 실행 시간을 대답합니다. 호스트에 <a href="#/quartz-4.x/tutorial/more-about-triggers#upcoming-fire-times">GetUpcomingFireTimes</a>를 실행, 모든 트리거 유형에 대 한: 트리거의 자신의 시간대에, 그것의 달력 제외, 그것의 끝 시간에.</p>
@@ -1923,7 +1923,7 @@ Content-Type: application/json
 </tbody></table>
 <p><code>GetUpcomingFireTimes</code> <code>HttpScheduler</code>는이 하나의 요청입니다. 4.7 이상이 문제가없는 루트 <code>404</code>를 답변합니다. <code>HttpScheduler</code>는 트리거와 캘린더를 읽고 시간을 스스로 계산합니다.</p>
 <h2 id="upcoming-fires-between-two-times">2 회 사이의 다가오는 실행</h2>
-<p>4.9에서. GET .../triggers/upcoming-fires?<code>from</code>=&amp;<code>to</code>=&amp;take=&amp;groupContains= 모든 트리거의 모든 실행를 [<code>from</code>, <code>to</code>), 먼저, 트리거 그룹에 의해 ties를 그 이름. 대시보드의 <a href="#/quartz-4.x/packages/dashboard#agenda">의제</a>입니다. 호스트는 저장소에서 그것을 계산: 각 트리거의 일정은 다음 실행 시간에서, 자신의 시간대에서, 그것의 달력을 제외하는 것, 그것의 마지막 시간에.</p>
+<p>4.9부터 <code>GET …/triggers/upcoming-fires?from=&amp;to=&amp;take=&amp;groupContains=</code> 요청은 [<code>from</code>, <code>to</code>) 구간에 있는 모든 트리거의 실행 시각을 오름차순으로 반환합니다. 시각이 같으면 트리거 그룹과 이름 순으로 정렬합니다. 대시보드의 Agenda가 이 목록입니다. 호스트는 저장소를 기준으로 각 트리거의 시간대에 맞춰 다음 실행부터 종료 시각까지 일정을 계산하고 캘린더가 제외한 시각은 건너뜁니다. <a href="#/quartz-4.x/packages/dashboard#agenda">↗ 의제</a></p>
 <table>
 <thead>
 <tr>
@@ -2231,7 +2231,7 @@ builder.Services.AddQuartzHttpApi(options =&gt; options.OperationAuthorizationPo
 <ul>
 <li>역할과 <code>ReadOnly</code> 후 물어, 몸이 읽으면 스케줄러가 보고되기 전에 요청의 범위에서. 읽지 않은 것은 결코 도달하지.</li>
 <li>refusal은 <code>403</code> 역할 refusal은 역할이 될 이유와 함께, <code>PauseTrigger</code> 스케줄러 보고서에 대한 허가가되지 않습니다. 동결을 변경하십시오. <code>9015</code> 이벤트 <code>Warning</code>, 그리고 대쉬보드가 맵핑되는 액션 로그 항목.</li>
-<li>결과는 다음과 같습니다. <code>Done</code> for a <code>2xx</code>, <code>NotApplied</code> for <code>{ "applied": false }</code> 또는 <code>404</code>, <code>403</code>, 실패한 다른, 그리고 멀리 갔다 콜러에 실패, 그 변경이 이루어질 수 있습니다. 역할의 refusal은 필요한 역할과 혼란으로 기록됩니다.</li>
+<li><code>2xx</code> 응답은 <code>Done</code>, <code>{ "applied": false }</code> 또는 <code>404</code>는 <code>NotApplied</code>, <code>403</code>은 <code>Refused</code>, 나머지는 <code>Failed</code>로 기록합니다. 호출자가 연결을 끊으면 변경이 적용되었을 수 있지만 <code>Failed</code>로 기록합니다. 역할이 부족해 거부된 경우에는 <code>Refused</code>와 함께 필요한 역할을 기록합니다.</li>
 <li><code>RequestedBy</code>은 몸의 <a href="#/quartz-4.x/packages/http-api#who-asked-for-a-run">requestedBy</a>, 다른 사람 콜러입니다. 그것은 콜걸의 단어: <code>User</code>와 비교하여 다른 사람을 상대로 남을 거부, 대쉬보드의 자격 유지, 이는 방문자를 이름.</li>
 <li>감사가 거절하는 동안 던지는 감사는 서면 할 수 없습니다 (<code>9016</code>); 기록이 그대로 답변을 남긴 동안 던지는 것은 (<code>9017</code>).</li>
 </ul>

@@ -161,7 +161,7 @@ registerDocument("/quartz-4.x/how-tos/trimming-and-native-aot", {
 <td>내장 변환 핸들이 두 가지 유형의 남용되지 않는 작업 데이터 값 <a href="#/quartz-4.x/how-tos/trimming-and-native-aot#job-data-conversions">↗ 작업 데이터 변환</a></td>
 </tr>
 </tbody></table>
-<p>모든 세 기본적으로 <code>true</code>; <code>PublishTrimmed</code> 또는 <code>PublishAot</code> 패키지가 <code>false</code>로 기본값으로 설정한다. <code>PublishTrimmed</code> 프로젝트의 dotnet 실행은 <code>runtimeconfig.json</code>을 통해, 개발에서 볼 수 있는 것은 출판물이 무엇인지.</p>
+<p>세 설정 모두 기본값은 <code>true</code>입니다. <code>PublishTrimmed</code> 또는 <code>PublishAot</code>에서는 패키지가 기본값을 <code>false</code>로 설정합니다. <code>PublishTrimmed</code> 프로젝트에서 <code>dotnet run</code>을 실행해도 <code>runtimeconfig.json</code>을 통해 비활성화되므로 개발 환경과 게시 결과의 동작이 같습니다.</p>
 <p>첫 번째 스위치에 대한 유형은 어떤 등록 : <code>AddJob&lt;TJob&gt;()</code>, <code>AddJobType&lt;TJob&gt;()</code>, <code>JobBuilder.Create&lt;TJob&gt;()</code>, <code>OfType&lt;TJob&gt;()</code>, <code>ScheduleJob&lt;TJob&gt;()</code>, <code>TriggerBuilder.Create&lt;TJob&gt;()</code>, <code>new JobType(typeof(TJob))</code>, <code>UseTypeLoader(o =&gt; o.Map(name, typeof(TJob)))</code>. <code>[QuartzJob]</code>는 생성 된 <code>AddDeclaredJobs()</code>을 통해 등록합니다. 이름은 저장되고, 버전이 없거나, 3.x 맞춤법에 일치합니다. <code>Quartz.Jobs</code>은 <code>NoOpJob</code> 통화 <code>AddJobType&lt;NoOpJob&gt;()</code>를 일정한 트리밍 애플리케이션을 등록합니다.</p>
 <p>작업 및 메시지는 무엇입니까?</p>
 <table>
@@ -175,7 +175,7 @@ registerDocument("/quartz-4.x/how-tos/trimming-and-native-aot", {
 <tbody><tr>
 <td>유형의 이름</td>
 <td><code>ITypeLoader.LoadType</code>의 비고 이름: 일정 파일, <code>Quartz:Schedule</code> 섹션, <code>.type</code> 키</td>
-<td><code>TypeLoadException</code>: 'X'를 등록하지 않고, 이 게시는 반영 (Quartz.<code>TypeNameResolution</code>.<code>IsSupported</code>는 거짓)에 의해 유형 이름을 해결할 수 없습니다. <code>AddJob&lt;T&gt;()</code> 또는 <code>AddJobType&lt;T&gt;()</code>와 작업 유형을 등록 ...</td>
+<td><code>TypeLoadException</code>: 'X'를 등록하지 않고, 이 게시는 반영 (<code>Quartz.TypeNameResolution.IsSupported</code>는 거짓)에 의해 유형 이름을 해결할 수 없습니다. <code>AddJob&lt;T&gt;()</code> 또는 <code>AddJobType&lt;T&gt;()</code>와 작업 유형을 등록 ...</td>
 </tr>
 <tr>
 <td>유형의 이름</td>
@@ -195,7 +195,7 @@ registerDocument("/quartz-4.x/how-tos/trimming-and-native-aot", {
 <tr>
 <td>작업 데이터</td>
 <td>내장 변환 핸들이 없는 작업 속성에 대한 값: <code>string</code> <code>Version</code>, <code>CultureInfo</code> 또는 당신의 자신의 유형; <code>DateTime</code> <code>string</code>에</td>
-<td><code>NotSupportedException</code>, 속성 이름 뒤에 : A System.String은 <code>TypeConverter</code>없이 System.Version로 변환 할 수 없으며이 출판은 <code>TypeConverter</code> (Quartz.<code>JobData</code>.<code>IsTypeConverterCoercionSupported</code>는 false)를 통해 변환되지 않습니다 ...</td>
+<td><code>NotSupportedException</code>, 속성 이름 뒤에 : A System.String은 <code>TypeConverter</code>없이 System.Version로 변환 할 수 없으며이 출판은 <code>TypeConverter</code> (<code>Quartz.JobData.IsTypeConverterCoercionSupported</code>는 false)를 통해 변환되지 않습니다 ...</td>
 </tr>
 <tr>
 <td>작업 데이터</td>
@@ -326,7 +326,7 @@ registerDocument("/quartz-4.x/how-tos/trimming-and-native-aot", {
 </thead>
 <tbody><tr>
 <td>저장소 <code>IObjectSerializer</code></td>
-<td>트리거, 달력, <code>JobDataMaps</code></td>
+<td>트리거, 달력, <code>JobDataMap</code></td>
 <td>지속 가능한 작업 저장소</td>
 </tr>
 <tr>

@@ -5,7 +5,7 @@ registerDocument("/quartz-2.x/tutorial/miscellaneous-features", {
 <p>Quartz로 배송되는 플러그인은 Quartz.Plugins 네임스페이스에서 문서화할 수 있습니다. 그들은 스케줄러 시작시 작업의 자동 배치와 같은 기능을 제공, 작업과 트리거 이벤트의 역사를 기록, 그리고 스케줄러가 가상 머신 종료 때 깨끗하게 종료되도록 보장.</p>
 <h2 id="jobfactory">JobFactory</h2>
 <p>트리거 불이 켜지면, 작업은 Scheduler에 형성된 <code>JobFactory</code>을 통해 즉시 처리됩니다. 기본적으로 <code>JobFactory</code>은 단순히 작업 클래스의 새로운 인스턴스를 활성화합니다. <code>JobFactory</code>의 자체 구현을 만들고 애플리케이션의 IoC 또는 DI 컨테이너 생성 / 작업 인스턴스를 수행하는 것과 같은 일을 수행 할 수 있습니다.</p>
-<p>IJobFactory 인터페이스를 참조하고, 관련 Scheduler.<code>SetJobFactory</code>(제조) 메소드를 참조하십시오.</p>
+<p>IJobFactory 인터페이스를 참조하고, 관련 <code>Scheduler.SetJobFactory</code>(제조) 메소드를 참조하십시오.</p>
 <h2 id="factory-shipped-jobs">'Factory-Shipped' 구인</h2>
 <p>Quartz은 또한 전자 메일 및 내장 원격 개체를 전송하고 같은 일을 위해 애플리케이션에 사용할 수 있는 유틸리티 작업의 수를 제공합니다. 이 아웃 박스 작업은 Quartz.Jobs namespace에서 문서화 될 수 있습니다.</p>
 `,

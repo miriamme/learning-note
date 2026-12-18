@@ -95,7 +95,7 @@ registerDocument("/quartz-4.x/packages/dashboard-host", {
 <li><code>Token</code> 모드는 일정한 시간에 토큰을 비교하고 <code>HttpOnly</code>, <code>SameSite</code>=Strict 쿠키를 사용하여 방문자를 8 시간 동안 갱신하고 사용 중 갱신합니다. <code>AllowTokenInUrl=true</code>는 <code>/login?t=&lt;token&gt;</code>도 허용하며, 주소에 대한 브라우저를 이동하십시오. 기본적으로 OFF; <a href="#/quartz-4.x/packages/aspire-hosting">Aspire Hosting</a>은 서명 링크에 대해 설정합니다.</li>
 <li><code>OpenIdConnect</code> 모드는 <code>Roles:Viewers</code>, <code>Roles:Operators</code> 또는 <code>Roles:Administrators</code>, 공급자의 역할 값이 필요합니다. 호스트가 시작되지 않는 한 호스트가 거부합니다. 쿠키는 <code>SameSite</code>=Lax: 공급자는 다른 사이트에서 브라우저를 다시 보냅니다. 리디렉션 URI로 <code>{host}/signin-oidc</code> 등록.</li>
 <li><code>Unsecured</code> 모드는 모든 시작에서 경고 <code>9401</code>를 기록합니다. 모든 방문자가 이미 신뢰할 수 있는 네트워크에 사용합니다.</li>
-<li>역할:운영:&lt;operation&gt;는 모든 모드에서 <code>Operate</code> 또는 <code>Administer</code> 작업을 이동: 역할:운영:AddCalendar=<code>Operate</code>. HTTP API 이름을 게시하지 않습니다. 시작을 거부합니다. <code>Unsecured</code> 모드에서 호스트는 기본적으로 <code>Administer</code> (<code>AddJob</code>, <code>DeleteJob</code>, <code>Shutdown</code>)이 동작하는 경우 항목을 낮출 때 시작을 거부합니다. 익명 방문자는 <code>Administer</code> 작업을 결코 부여하지 않습니다. <code>Administer</code>의 운영을 허용하는 것.</li>
+<li>모든 모드에서 <code>Roles:Operations:&lt;operation&gt;</code>으로 작업을 <code>Operate</code> 또는 <code>Administer</code>에 배정할 수 있습니다. 예를 들면 <code>Roles:Operations:AddCalendar=Operate</code>입니다. HTTP API가 공개하지 않는 이름을 지정하면 시작이 거부됩니다. <code>Unsecured</code> 모드에서는 기본적으로 <code>Administer</code>가 필요한 <code>AddJob</code>, <code>DeleteJob</code>, <code>Shutdown</code>을 <code>Operate</code>로 낮춰도 호스트가 시작되지 않습니다. 익명 방문자에게 <code>Administer</code> 작업을 허용하지 않기 때문입니다. 요구 권한을 <code>Administer</code>로 높이는 것은 가능합니다.</li>
 </ul>
 <p>호스트는 토큰을 로그하지 않습니다 : 호스팅 레이어의 요청 라인, 주소와 쿼리를 수행, <code>Warning</code>에 <code>Logging</code> 말한다, <code>Logging:Console:LogLevel</code> 포함과 같은 per-provider 설정.</p>
 <h2 id="targets">Targets</h2>
@@ -276,11 +276,11 @@ registerDocument("/quartz-4.x/packages/dashboard-host", {
 </thead>
 <tbody><tr>
 <td><code>Token</code></td>
-<td>역할의 토큰: 권한: Bearer &lt;Tokens:Operator&gt;, 그 역할. 거부된 토큰은 값이 없는 <code>9410</code>로 기록됩니다.</td>
+<td>역할별 토큰을 <code>Authorization: Bearer &lt;Tokens:Operator&gt;</code> 형식으로 전달하면 해당 역할이 적용됩니다. 거부된 토큰은 값을 제외하고 이벤트 <code>9410</code>으로 기록합니다.</td>
 </tr>
 <tr>
 <td><code>OpenIdConnect</code></td>
-<td><code>aud</code>가 <code>ApiAudience</code> 인 <code>Authority</code>의 JWT는 역할에 의해 역할과 맵핑 된 역할 : *. 파이프라인은 클라이언트 인식 보조금으로 하나가됩니다.</td>
+<td><code>Authority</code>가 발급하고 <code>aud</code>가 <code>ApiAudience</code>인 JWT입니다. 역할은 <code>RoleClaimType</code>에서 읽어 <code>Roles:*</code>로 매핑합니다. 파이프라인에서는 클라이언트 자격 증명 방식으로 발급받습니다.</td>
 </tr>
 <tr>
 <td><code>Unsecured</code></td>

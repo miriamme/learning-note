@@ -109,7 +109,7 @@ registerDocument("/database/schema-changes", {
 <li>4.x는 그 조사를 제거하고 모든 4개의 란 존재를 가정합니다. 그것은 또한 <code>QRTZ_TRIGGERS</code>에 2개의 란 3.x가, <code>RETRY_POLICY</code> 및 <code>RETRY_ATTEMPT</code>를 결코 가지고 있고, 테이블 3.x는 결코, <code>QRTZ_PAUSED_JOB_GRPS</code>를 결코 가지고 있었습니다.</li>
 </ul>
 <p>따라서 모든 선택적인 마이그레이션 적용을 가진 3.x 데이터베이스는 <a href="#/database/schema-changes#version-4-0">4.0</a>까지 4.x와 작동하지 않습니다 적용되었습니다.</p>
-<p>시작시, 4.x는 모든 테이블이 쿼리 할 수 있으며, 하나의 SELECT &lt;column&gt;을 실행 ... WHERE 1 = 0 열 당이 마이그레이션은 테이블에 추가 3.x 이미 가지고. 데이터베이스가 테이블 또는 그 열의 모든 것을 거부하고, 메시지는 열과 스크립트를 이름을 붙입니다. 체크는 열의 유형 또는 폭을 볼 수 없습니다, 그래서 전체 스크립트를 실행.</p>
+<p>4.x는 시작할 때 필요한 모든 테이블을 조회할 수 있는지 확인합니다. 이 마이그레이션으로 3.x의 기존 테이블에 추가되는 열마다 <code>SELECT &lt;column&gt; … WHERE 1 = 0</code>을 한 번씩 실행합니다. 테이블이나 해당 열이 없으면 연결을 거부하고 메시지에 열과 스크립트 이름을 표시합니다. 열의 타입이나 너비까지 검사하지는 않으므로 전체 스크립트를 실행하세요.</p>
 <hr/>
 <h2 id="version-2-0">버전 2.0</h2>
 <p>1.x에서 업그레이드 할 때 필수. 나중에 이 실행 될 때까지 적용되지 않습니다.</p>
@@ -1021,8 +1021,8 @@ ALTER TABLE QRTZ_CALENDARS MODIFY CALENDAR MEDIUMBLOB NOT NULL;</code></pre>
 </blockquote>
 <ul>
 <li>작업 저장소는 읽고 모두 같은 방법을 작성, 3.x 및 4.x에, 그래서 저장소 자체에 대한 문은 어떤 버전에서 안전.</li>
-<li>Quartz.Weasel.<code>MySQL</code>로, 각 노드가 4.9 이상으로 실행하면 넓습니다. 이전 노드의 시작은 열을 뒤로 축소합니다.</li>
-<li>시작 스키마 체크, Quartz.Weasel.<code>MySQL</code> 및 <code>MoveQuartzTablesFromAppAny</code>는 이러한 열에 <code>BLOB</code>을 받아들입니다. 그들 중 아무도 열을 넓혀. Quartz.Weasel.<code>MySQL</code>은 또한 혼자 손으로 폭 넓은 <code>LONGBLOB</code>를 나타냅니다.</li>
+<li><code>Quartz.Weasel.MySQL</code>로, 각 노드가 4.9 이상으로 실행하면 넓습니다. 이전 노드의 시작은 열을 뒤로 축소합니다.</li>
+<li>시작 스키마 체크, <code>Quartz.Weasel.MySQL</code> 및 <code>MoveQuartzTablesFromAppAny</code>는 이러한 열에 <code>BLOB</code>을 받아들입니다. 그들 중 아무도 열을 넓혀. <code>Quartz.Weasel.MySQL</code>은 또한 혼자 손으로 폭 넓은 <code>LONGBLOB</code>를 나타냅니다.</li>
 <li>당신이 할 수 있는 큰지도를 유지: 작업 데이터에 속하는 것은 무엇을 볼 수. <a href="#/quartz-4.x/tutorial/job-data-map#what-does-not-belong-in-job-data">↗ 작업 데이터에 속하지 않는 것이 무엇인지</a></li>
 </ul>
 <h2 id="version-4-10">버전 4.10</h2>

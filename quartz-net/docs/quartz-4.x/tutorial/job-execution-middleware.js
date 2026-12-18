@@ -286,7 +286,7 @@ foreach (ScheduledReport report in reports)
 <li><strong>실패.</strong> 리스너는 여전히 밀봉 된 <code>JobExecutionException</code>을 넣었습니다. <code>InnerException</code>는 <code>JobTimeoutException</code>입니다: <code>Timeout</code>는 예산이며, <code>InnerException</code>는 작업의 <code>OperationCanceledException</code>이며, 스택 추적을 위해 보관됩니다. 토큰을 무시하고 반환 한 작업은 아무도 없습니다.</li>
 <li>리스너를 테스트하려면 <code>JobExecutionException.FromTimeout(timeout, context, cancellation)</code>은 잡힌 것을 구축합니다. 미들웨어는 던지고 모두 구축합니다. 스스로를 던지는 일은 중단되지 않았고 <code>GetCancellationCause()</code>는 <code>None</code>을 유지합니다.</li>
 <li>아직 "작업이 취소되었습니다."라는 대답을 <code>GetBaseException()</code>하지 않는 유형 테스트를 수행했습니다.</li>
-<li>timeout이라는 오류명은 무엇인가요? span과 Quartz.job.execution.duration에 오류.type은 <code>Quartz.JobTimeoutException</code>이며, 대쉬보드, HTTP API 및 MCP 쇼가 있는 실행기록의 예외형입니다.</li>
+<li>시간 초과도 다른 실패와 같은 항목에서 원인을 확인할 수 있습니다. 스팬과 <code>quartz.job.execution.duration</code>의 <code>error.type</code> 및 실행 이력의 예외 타입은 <code>Quartz.JobTimeoutException</code>입니다. 대시보드와 HTTP API, MCP에 이 값이 표시됩니다.</li>
 <li>원인. <code>context.GetCancellationCause()</code>는 순간부터 토큰이 신호, 작업 및 실행 후 리스너 내부입니다. 먼저 승리를 요청합니다.</li>
 </ul>
 <table>

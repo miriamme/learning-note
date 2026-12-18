@@ -9,7 +9,7 @@ registerDocument("/quartz-3.x/packages/aspnet-core-integration", {
 <h2 id="using">사용</h2>
 <p><code>IServiceCollection</code>의 <code>AddQuartzServer</code> 확장 방법은 ASP.NET 핵심 프로세스에 호스팅 된 Quartz 서버를 추가하고 애플리케이션의 수명을 중단합니다.</p>
 <blockquote>
-<p><strong>TIP</strong> Quartz.Extensions.<code>DependencyInjection</code> 문서는 스케줄러, 작업 및 트리거를 구성합니다. <a href="#/quartz-3.x/packages/microsoft-di-integration">↗ Microsoft DI 통합</a></p>
+<p><strong>TIP</strong> <code>Quartz.Extensions.DependencyInjection</code> 문서는 스케줄러, 작업 및 트리거를 구성합니다. <a href="#/quartz-3.x/packages/microsoft-di-integration">↗ Microsoft DI 통합</a></p>
 </blockquote>
 <p><strong>example Startup.ConfigureServices 구성</strong></p>
 <pre data-lang="csharp"><code>public void ConfigureServices(IServiceCollection services)

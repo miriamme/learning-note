@@ -12,7 +12,7 @@ registerDocument("/quartz-4.x/tutorial/", {
 <li><a href="#/quartz-4.x/tutorial/querying-jobs-and-triggers">6강 · 작업과 트리거 조회</a></li>
 <li><a href="#/quartz-4.x/tutorial/simpletriggers">7강 · 단순 트리거</a></li>
 <li><a href="#/quartz-4.x/tutorial/crontriggers">8강 · Cron 트리거</a></li>
-<li><a href="#/quartz-4.x/tutorial/recurrencetrigger">9강 · 반복 규칙 트리거</a></li>
+<li><a href="#/quartz-4.x/tutorial/recurrencetrigger">9강 · <code>RecurrenceTrigger</code> (반복 규칙 트리거)</a></li>
 <li><a href="#/quartz-4.x/tutorial/time-and-timeprovider">10강 · 시간과 TimeProvider</a></li>
 <li><a href="#/quartz-4.x/tutorial/trigger-and-job-listeners">11강 · 트리거 및 작업 리스너</a></li>
 <li><a href="#/quartz-4.x/tutorial/scheduler-listeners">12강 · 스케줄러 리스너</a></li>
@@ -32,7 +32,7 @@ registerDocument("/quartz-4.x/tutorial/", {
 <p><a href="#/quartz-4.x/how-tos/">실전 활용법</a>에서 다음 예제를 확인하세요.</p>
 <ul>
 <li><a href="#/quartz-4.x/how-tos/retrying-failed-jobs">실패한 작업 재시도</a> — 작업이 실패한 뒤 다시 실행하기</li>
-<li><a href="#/quartz-4.x/how-tos/rescheduling-jobs">작업 일정 변경</a> — 일정을 변경하거나 오류 상태에 멈춘 트리거 초기화하기</li>
+<li><a href="#/quartz-4.x/how-tos/rescheduling-jobs">작업 일정 변경</a> — 일정을 바꾸거나 <code>Error</code> 상태에 멈춘 트리거 초기화하기</li>
 <li><a href="#/quartz-4.x/how-tos/one-off-job">일회성 작업</a> — 특정 시각에 한 번 실행하고 끝내기</li>
 <li><a href="#/quartz-4.x/how-tos/embedding-quartz-in-a-library">라이브러리에 Quartz 포함하기</a> — 라이브러리 사용자 대신 일정 등록하기</li>
 </ul>

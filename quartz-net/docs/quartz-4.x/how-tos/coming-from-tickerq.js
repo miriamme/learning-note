@@ -213,7 +213,7 @@ services.AddQuartz(q =&gt;
 });</code></pre>
 <ul>
 <li>슬롯은 시도 사이에 출시되며, 리트리는 노드 죽을 수 있으며 노드가 실행할 수 있습니다.</li>
-<li>간격은 <code>TimeSpans</code>, 정수가 아닙니다.</li>
+<li>간격은 정수 대신 <code>TimeSpan</code>으로 지정합니다.</li>
 <li>다음 발생 후 착륙 할 재시행은 떨어졌다 : 10 분은 5 분 일정을 기다리지 않습니다. 실패한 작업를 참조하십시오. <a href="#/quartz-4.x/how-tos/retrying-failed-jobs">↗ 실패한 작업 재시도</a></li>
 <li>시도가 실행되면 TickerQ는  ticker가 실패했습니다. Quartz는 일정에 트리거를 돌려 <code>ITriggerListener.TriggerRetriesExhausted</code>, 로그 이벤트, 카운터 및 최종 기록 행을 통해보고합니다. 4.3에서 <a href="#/quartz-4.x/how-tos/pausing-with-a-reason#pausing-when-retries-run-out">PauseTriggerWhenRetriesExhausted()</a>는 대신에 중지, 오류로 일시 중지, 이는 TickerQ의 실패 ticker에 더 가까이. <a href="#/quartz-4.x/how-tos/retrying-failed-jobs#when-the-policy-gives-up">↗ 정책이 포기할 때</a></li>
 </ul>

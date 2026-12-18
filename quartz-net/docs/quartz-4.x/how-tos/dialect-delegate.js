@@ -71,7 +71,7 @@ protected override SqlRowLimit GetRowLimit(int count)
 <li><code>SqlRowLimit</code> 이름은 3 개의 장소가 제한 될 수 있습니다. 문은 그것으로 내장되어 접합되지 않습니다.</li>
 <li><code>count</code>은 항상 적어도 하나이다 : "모든 행"(<code>-1</code>) <code>SqlRowLimit.Unlimited</code>로 도착합니다.</li>
 <li><code>TriggerAcquisitionSqlShape</code>은 문 텍스트 (열 제한 및 많은 작업 유형 배설 조건 <code>NOT IN</code> 필요)를 변경하는 것을 운반합니다. 그것은 또한 문의 캐시 키, 그래서 그것은 붓기 배설 카운트를 보유, 정확한 것.</li>
-<li>Override <code>GetSelectNextTriggerToAcquireSql(shape)</code>는 어떤 행 제한이 표현할 수 없는지, <code>MySQL</code>은 <code>FORCE INDEX</code>를 위해, 여전히 베이스를 호출하고, 한계를 혼자 남겨두는 것 같음.</li>
+<li><code>MySQL</code>의 <code>FORCE INDEX</code>처럼 행 제한으로 표현할 수 없는 부분만 <code>GetSelectNextTriggerToAcquireSql(shape)</code>에서 재정의하세요. <code>base</code>를 호출하고 행 제한은 그대로 두세요.</li>
 </ul>
 <h3 id="paging">Paging</h3>
 <p>기본값은 SQL Server 2012+, Oracle 12c+, <code>PostgreSQL</code> 및 Firebird 3+에 의해 이해되는 ANSI입니다.</p>
@@ -116,7 +116,7 @@ public override bool GetBooleanFromDbValue(object columnValue) =&gt; Convert.ToI
 <p><strong>TIP</strong> "Customize one Statement"는 지원되지 않습니다. 6 SQL Hooks는 데이터베이스와 다를 것을 다룹니다. 다른 ~76 문은 <code>ReplaceTablePrefix(StdAdoConstants.X)</code> 통화를 줄입니다. <code>StdAdoDelegate</code>의 모든 <code>IDriverDelegate</code> 회원은 <code>UpdateTriggerStateFromOtherStateWithNextFireTime</code>를 포함한 <code>virtual</code>입니다. 잠금없는 취득 경로가 트리거를 주장하는 데 사용됩니다. <code>GetXxxSql()</code> 걸이는 더 적절하게 추가될 수 있습니다; 당신이 1개를 필요로 하는 경우에 요구하십시오.</p>
 </blockquote>
 <blockquote class="warn">
-<p>A subclass는 인수 라운드 A 라운드에서 인수를 유지하고 단일 트리거 하나에 서 서 라운드 회원을 통해 읽을 수, 주장 및 쓰기로 인해 어떤 실행을 읽을 수 있는지, 그리고 각 실행을 삽입 그 화 트리거 행을 삽입. <code>StdAdoDelegate</code> 답변은 FireOnAcquire가 Quartz 선박을 위임하는 데만 진정한 답변을 제공합니다. 하위 클래스의 답변 <code>false</code> : 그 라운드는 여전히 하나의 트랜잭션이지만, <code>UpdateTriggerStateFromOtherStateWithNextFireTime</code>, <code>InsertFiredTrigger</code>, <code>SelectTriggerHeader</code>, <code>SelectJobDetail</code> 및 <code>ApplyTriggerFired</code>를 호출하여 각 트리거를 호출하고, 인수 및 후 실행가 완료되었습니다. <code>TriggerFiredUpdate.FiredOnAcquire</code> 또는베이스를 호출하거나 다른 overrides는 둥근 부분이 있습니다. subclass의 라운드는 <code>DbBatch</code>로 보내지 않습니다.</p>
+<p>주의 — 하위 클래스는 트리거 확보 단계에서도 재정의한 메서드를 유지합니다. 확보와 동시에 실행하는 경우 일괄 메서드로 조회, 선점, 쓰기를 수행하고 각 실행이 개별 행을 삽입할 수 있습니다. <code>StdAdoDelegate</code>는 Quartz가 제공하는 델리게이트에서만 <code>SupportsFireOnAcquire</code>에 <code>true</code>를 반환합니다. 하위 클래스의 기본값은 <code>false</code>입니다. 트랜잭션은 하나지만 기존처럼 트리거마다 <code>UpdateTriggerStateFromOtherStateWithNextFireTime</code>, <code>InsertFiredTrigger</code>, <code>SelectTriggerHeader</code>, <code>SelectJobDetail</code>, <code>ApplyTriggerFired</code>를 호출합니다. <code>ApplyTriggerFired</code> 재정의가 <code>TriggerFiredUpdate.FiredOnAcquire</code>를 처리하거나 기본 구현을 호출하며 다른 재정의에도 일괄 처리가 구현된 경우에만 <code>true</code>를 반환하세요. 하위 클래스의 처리 단위는 <code>DbBatch</code>로 전송되지 않습니다.</p>
 </blockquote>
 <blockquote>
 <p><strong>TIP</strong> A subclass의 노드는 idle 대기 후의 피드 트리거를 발견하고, 출하된 delegate를 통해 아무것도 인수하는 라운드는 하나의 더 많은 문들을 묻습니다. 이 노드의 핀 트리거는 다른 노드의 <code>BLOCKED</code>을 보유합니다. 노드는 <code>IdleWaitTime</code> 이후 초 이내에 다시 보입니다 ( 노드의 직렬 작업). 문은 하위 클래스를 통해 물어지지 않습니다. 다이얼은 허용되지 않을 수 있으므로 하위 클래스의 노드는 4.3이 되었음을 나타냅니다. 그것에 대한 후크가 없습니다. <a href="#/quartz-4.x/tutorial/node-affinity">↗ 노드 선호도</a> <a href="#/quartz-4.x/tutorial/advanced-enterprise-features#a-serial-job-across-nodes">↗ 노드의 일련 작업</a></p>

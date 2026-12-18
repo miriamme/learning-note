@@ -67,16 +67,16 @@ public class MyJob : IJob
 <li><code>SchedulerException</code> 클래스와 클래스 계층은 정리되었습니다.</li>
 <li><code>DateIntervalTrigger</code>은 <code>CalendarIntervalTrigger</code> (또는 콘크리트 클래스가 더 정확히 <code>CalendarIntervalTriggerImpl</code>)로 이름을 변경했습니다.</li>
 <li>작업의 "volatility"의 표기 (property) 및 트리거가 제거되었습니다.</li>
-<li>새로운 트리거 불 명령 <code>MisfireInstruction</code>.<code>IgnoreMisfirePolicy</code>는 모든 불 취급에서 선택적으로 무시되는 그런 방법으로 트리거를 형성하게 합니다. 다른 말에서는, 그것은 할 수 없기 때문에 실행을 것이다, 특별한 취급 - 한 샷 (비 복사) 트리거의 많은 설치와 함께 성능의 특히 향상을위한 훌륭한 옵션.</li>
-<li>Trigger's <code>CompareTo</code>() 메소드는 이제 Equals() 메소드에 올바르게 리팅되어, 트리거의 열쇠를 비교하여 다음 실행 시간보다는 마찬가지입니다. 실행 시간, 우선 순위 및 키에 따라 트리거를 정렬하는 새로운 Comparator는 Trigger.<code>TriggerTimeComparator</code>로 추가되었습니다.</li>
+<li>새로운 트리거 불 명령 <code>MisfireInstruction.IgnoreMisfirePolicy</code>는 모든 불 취급에서 선택적으로 무시되는 그런 방법으로 트리거를 형성하게 합니다. 다른 말에서는, 그것은 할 수 없기 때문에 실행을 것이다, 특별한 취급 - 한 샷 (비 복사) 트리거의 많은 설치와 함께 성능의 특히 향상을위한 훌륭한 옵션.</li>
+<li>Trigger's <code>CompareTo</code>() 메소드는 이제 Equals() 메소드에 올바르게 리팅되어, 트리거의 열쇠를 비교하여 다음 실행 시간보다는 마찬가지입니다. 실행 시간, 우선 순위 및 키에 따라 트리거를 정렬하는 새로운 Comparator는 <code>Trigger.TriggerTimeComparator</code>로 추가되었습니다.</li>
 </ul>
 <h2 id="new-features">새로운 기능 설명</h2>
 <ul>
 <li>Scheduler.Clear() 메서드는 편리한(그리고 위험한!) 메서드를 제공하여 스케줄러에서 모든 작업, 트리거 및 캘린더를 제거할 수 있습니다.</li>
-<li>Scheduler.<code>ScheduleJobs</code>(IDictionary&lt;IJobDetail, IList&lt;ITrigger&gt;&gt; 트리거와직원, 불린 대체) 방법은 작업과 트리거의 편리한 대량 추가를 제공합니다.</li>
-<li>Scheduler.<code>UnscheduleJobs</code>(IList&lt;<code>TriggerKey</code>&gt; 트리거키) 방법은 작업의 편리한 대량의 비품을 제공합니다.</li>
-<li>Scheduler.<code>DeleteJobs</code>(IList&lt;<code>JobKey</code>&gt; jobKeys) 메소드는 작업의 편리한 대량 탈수(및 관련 트리거)를 제공합니다.</li>
-<li>Scheduler.<code>CheckExists</code>(<code>JobKey</code> jobKey) 및 Scheduler.CheckEXists(<code>TriggerKey</code> 트리거키) 메소드는 작업/ 트리거 키의 독특함을 결정하는 편리한 방법을 제공합니다(이전에는 이름을 검색하고 결과가 null인지 확인합니다).</li>
+<li><code>Scheduler.ScheduleJobs(IDictionary&lt;IJobDetail, IList&lt;ITrigger&gt;&gt; triggersAndJobs, boolean replace)</code> 메서드로 여러 작업과 트리거를 한꺼번에 추가할 수 있습니다.</li>
+<li><code>Scheduler.UnscheduleJobs(IList&lt;TriggerKey&gt; triggerKeys)</code> 메서드로 여러 작업의 일정을 한꺼번에 취소할 수 있습니다.</li>
+<li><code>Scheduler.DeleteJobs</code>(IList&lt;<code>JobKey</code>&gt; jobKeys) 메소드는 작업의 편리한 대량 탈수(및 관련 트리거)를 제공합니다.</li>
+<li><code>Scheduler.CheckExists(JobKey jobKey)</code>와 <code>Scheduler.CheckExists(TriggerKey triggerKey)</code>로 작업과 트리거의 키가 이미 존재하는지 확인할 수 있습니다. 이전에는 이름으로 작업이나 트리거를 조회한 뒤 결과가 null인지 검사해야 했습니다.</li>
 <li><code>AdoJobStore</code> 이제 여러 개의 별도의 스케줄러 인스턴스에 의해 사용되는 테이블의 한 세트를 허용합니다.</li>
 <li><code>AdoJobStore</code>은 이제 BLOB 칼럼을 사용하지 않고 비핵 트리거 구현을 저장 할 수 있으며, 새로운 <code>TriggerPersistenceDelegate</code> 인터페이스를 통해 사용자 정의 트리거 유형의 구현자가 구현할 수 있습니다.</li>
 <li>Cron expressions는 이제 "달의 마지막 날"과 "달의 마지막 주일" 표현을 지정할 수 있는 능력을 지원한다. 예를 들어: "L-3"(달의 마지막에서 3 일 후) 또는 "L-3W"(주일을 월 마지막 날로부터 3 일 후에 나옵니다).</li>
@@ -89,7 +89,7 @@ public class MyJob : IJob
 <ul>
 <li>배치-액체 트리거에 대한 능력은 매우 바쁜 스케줄러의 성능 향상을 제공 할 수 있는, 실행 될 준비가되어 있습니다.</li>
 <li>일괄 처리 / 작업 및 트리거의 제거 방법 ( "새로운 기능")</li>
-<li>트리거는 새로운 불 명령 옵션, <code>MisfireInstruction</code>.<code>IgnoreMisfirePolicy</code>, 당신이 트리거 (s)에 대한 불 처리가 필요하지 않은 경우 유용 할 수 있습니다, 성능 이득의 이점을 가져와</li>
+<li>트리거는 새로운 불 명령 옵션, <code>MisfireInstruction.IgnoreMisfirePolicy</code>, 당신이 트리거 (s)에 대한 불 처리가 필요하지 않은 경우 유용 할 수 있습니다, 성능 이득의 이점을 가져와</li>
 </ul>
 `,
   en: `<p><em>This document outlines changes needed per version upgrade basis. You need to check the steps for each version you are jumping over. You should also check <a href="https://github.com/quartznet/quartznet/releases">the release notes</a> for each version.</em></p>

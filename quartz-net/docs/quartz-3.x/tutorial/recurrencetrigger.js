@@ -178,19 +178,19 @@ registerDocument("/quartz-3.x/tutorial/recurrencetrigger", {
 </tr>
 <tr>
 <td>매월 N 일의 주 (2 월요일)</td>
-<td><strong>반복 규칙 트리거</strong></td>
+<td><strong><code>RecurrenceTrigger</code> (반복 규칙 트리거)</strong></td>
 </tr>
 <tr>
 <td>월의 마지막 주일</td>
-<td><strong>반복 규칙 트리거</strong></td>
+<td><strong><code>RecurrenceTrigger</code> (반복 규칙 트리거)</strong></td>
 </tr>
 <tr>
 <td>특정 일마다 다른 주</td>
-<td><strong>반복 규칙 트리거</strong></td>
+<td><strong><code>RecurrenceTrigger</code> (반복 규칙 트리거)</strong></td>
 </tr>
 <tr>
 <td>BYSETPOS와 복잡한 해체 패턴</td>
-<td><strong>반복 규칙 트리거</strong></td>
+<td><strong><code>RecurrenceTrigger</code> (반복 규칙 트리거)</strong></td>
 </tr>
 <tr>
 <td>캘린더 간격(각 5개월마다)</td>

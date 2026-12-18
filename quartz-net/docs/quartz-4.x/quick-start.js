@@ -110,7 +110,7 @@ services.AddQuartzHostedService();</code></pre>
 <h2 id="configuration">설정</h2>
 <p>옵션에는 명확한 타입이 있으며 코드와 설정 파일에서 같은 이름을 사용합니다.</p>
 <h3 id="in-an-application-with-a-host">호스트를 사용하는 애플리케이션</h3>
-<p>호스트 구성에는 <code>Host.CreateApplicationBuilder</code>와 <code>WebApplication.CreateBuilder</code>를 사용합니다. 워커와 웹 템플릿은 호스팅 패키지를 참조합니다. 일반 콘솔 프로젝트에는 <code>Microsoft.Extensions.Hosting</code>을 추가하세요.</p>
+<p><code>Host.CreateApplicationBuilder</code>와 <code>WebApplication.CreateBuilder</code>를 사용하는 호스트 구성에는 <code>Microsoft.Extensions.Hosting</code>이 필요합니다. <code>worker</code> 및 <code>web</code> 템플릿은 이를 참조하지만 일반 <code>console</code> 프로젝트에는 직접 추가해야 합니다.</p>
 <pre data-lang="shell"><code>dotnet add package Microsoft.Extensions.Hosting</code></pre>
 <p>아래에서 실행 일정을 등록할 작업입니다.</p>
 <pre data-lang="csharp"><code>public sealed class HelloJob : IJob

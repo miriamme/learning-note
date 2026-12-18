@@ -137,7 +137,7 @@ registerDocument("/quartz-4.x/operations", {
 </ul>
 <p><strong>Calendars.</strong> 이 틈 비용 발포. 4.0는 <code>WeeklyCalendar</code>과 <code>MonthlyCalendar</code>를 하루 이름과 숫자로 작성합니다 (3.x: 위치 boolean 배열) 및 <code>DailyCalendar</code> <code>RangeStart</code> / <code>RangeEnd</code> (3.x : <code>RangeStartingTime</code> / <code>RangeEndingTime</code>). 4.0은 두 모양을 읽습니다. 3.x는 자체 만. 클러스터링 저장소는 달력 캐시를 건너 뛰기 때문에 3.x 노드는 모든 인수 패스에 실패합니다.</p>
 <ul>
-<li>두 개의 노드 3.20 클러스터에 측정 : 4.0 노드에서 <code>AddCalendar</code>는 3.x 노드를 일정을 검색하지 못했습니다. JSON을 약 6 개의 오류 라인에 강제로 정의 할 수 없습니다. - 1,630 줄은 분당 1,630 줄입니다. 백오프가 20 초마다 잘라기 전에. 그 캘린더를 사용하여 트리거는 18 초 늦게. 자주 묻는 질문</li>
+<li>노드 두 개로 구성된 3.20 클러스터에서 측정한 결과, 4.0 노드가 <code>AddCalendar</code>를 한 번 호출하자 두 3.x 노드 모두 <code>Couldn't retrieve calendar: Could not deserialize JSON</code> 오류를 각각 초당 약 60줄씩 기록했습니다. 1분이 되기 전에 약 1,630줄이 쌓였고 백오프가 적용된 뒤 20초에 한 번으로 줄었습니다. 해당 캘린더를 사용하는 트리거는 18초 늦게 실행됐습니다. 운영 장애로 이어질 수 있습니다.</li>
 <li>기존 행은 안전합니다. 4.0 노드에서 <code>AddCalendar</code>만 손상됩니다.</li>
 <li>수리: 3.x 프로세스에서 달력을 다시 작성합니다. 오류는 쓰기에서 중지하고 불분명 처리는 불분명한 실행를 잡습니다.</li>
 </ul>
@@ -239,7 +239,7 @@ services.AddQuartz(q =&gt;
     });
 });</code></pre>
 <ul>
-<li>다른 지점은 useClustering()가 id가 설정되지 않을 때, id가 설정될 때, 또는 이미지가 로컬로 실행되는 경우, pod 이름이 읽는 곳을 볼 수 있습니다.</li>
+<li><code>else</code> 분기는 ID가 없을 때의 <code>UseClustering()</code> 동작을 재현합니다. 따라서 파드 이름을 읽는 곳에서 이전 매니페스트나 로컬 실행 이미지에 적용되는 대체 동작을 확인할 수 있습니다.</li>
 <li><code>metadata.uid</code>을 사용하지 마십시오. 같은 이름으로 다시 생성 된 포드는 새 UID를 가져옵니다. 팟 이름을 피는 churn는.</li>
 <li><code>quartz.scheduler.instanceId = SYS_PROP</code>은 환경 변수 <code>quartz.scheduler.instanceId</code> 또는 <code>quartz.scheduler.instanceIdGenerator.systemPropertyName</code> 이름을 읽는 발전기를 선택합니다. 3.x 구성 파일에 대한 존재; 4.x에서, 코드를 읽고 <code>InstanceId</code>을 할당, 또한 당신은 fallback을 작성 할 수.</li>
 </ul>

@@ -981,7 +981,7 @@ app.MapQuartzDashboard().RequireAuthorization();</code></pre>
 <p><code>/quartz/timeline</code> 플로트 완료 및 현재 실행 시간은 축에 실행. 행은 선택한 창에 ran 작업에만 존재합니다. 각 작업은 트리거 당 하나의 트랙을 보여줍니다 (바와 곧 실행 마커와 함께).</p>
 <p><strong>창과 팬.</strong> 창은 10 분에서 7 일까지 실행됩니다. 페이지는 가장 최근의 활동을 보여주는 창에 열립니다. 이전 / 더 새로운 이동이 눈에 보이는 범위; 팬드보기는 <code>pan=</code> 오프셋 (초) URL에 추가합니다.</p>
 <p><strong>Filters.</strong> 작업 그룹, 페이지 당 행, 창, 그리고 팬은 쿼리 매개 변수입니다; 페이지 당 행은 4.9에서 더 많은 필터 뒤에 있습니다. 이름 필터는 URL에 없습니다. 그것은 로컬로 작업 이름 일치. Trigger 이름은 <code>NameContains</code>를 가진 1 <code>QueryTriggers</code>를, 500의 결과에 넣었습니다 사용합니다. 캡이 히트되면 트리거 이름 일치가 부당 할 수 있습니다. 모든 눈에 보이는 행에 일치하는 일 이름.</p>
-<p>작업 새로 고침 / 트리거 새로 고침. 두 개의 독립적 인 재생 간격, 4.9에서 더 많은 필터와 로컬 저장에 브라우저 당 저장, 자주 페이지 재로드를 제어 :</p>
+<p>Jobs refresh와 Triggers refresh는 서로 독립적인 두 가지 새로고침 간격입니다. 4.9부터 More filters에 있으며 브라우저별로 <code>localStorage</code>에 저장됩니다. 두 설정이 페이지 갱신 주기를 결정합니다.</p>
 <table>
 <thead>
 <tr>
@@ -1008,7 +1008,7 @@ app.MapQuartzDashboard().RequireAuthorization();</code></pre>
 </tr>
 </tbody></table>
 <p>루프가 해제되면, 그룹/페이지/window/pan 변경, 그리고 트리거 동작이 여전히 모두 다시 로드됩니다. 탭이 숨겨져있는 동안 루프가 멈추지 않고 다시 볼 때 다시로드됩니다. 더 헤더 배지는 트리거를 새로 고침 간격을 반영합니다. 역사가 창에 500 개 이상의 실행을 반환하면 페이지는 최신 500 실행을 말한다.</p>
-<p><strong>Collapse.</strong> 작업 그룹 및 개별 작업 행 붕괴; 브라우저는 로컬 저장 (<code>qz-timeline-collapsed</code>, <code>qz-timeline-collapsed-jobs</code>)에서 모두 기억합니다. 붕괴 작업은 트리거 트랙을 다시 확장 할 때까지 숨깁니다. 작업 헤드 및 상태 평방 숙박이 눈에 띄게 있습니다.</p>
+<p>작업 그룹과 개별 작업 행을 접을 수 있습니다. 브라우저는 두 상태를 <code>localStorage</code>의 <code>qz-timeline-collapsed</code>와 <code>qz-timeline-collapsed-jobs</code>에 저장합니다. 작업을 접으면 다시 펼칠 때까지 트리거 트랙이 숨겨지지만 작업 제목과 상태 표시 사각형은 남습니다.</p>
 <p><strong>작업 및 트리거 작업.</strong> 각 작업 행은 동작 메뉴를 운반합니다. — <strong>Trigger now</strong>, <strong>Pause</strong> 또는 <strong>Resume</strong>, <strong>Delete</strong> — Jobs listing과 일치합니다. 일시 중지는 열에 어떤 살아있는 트리거가 일시적으로 쓰지 않을 때 나타납니다; 각 살아있는 트리거는 일시적으로 일시적으로 쓰지 않는 경우에 재량; 행이 단지 orphan 막대기만 있을 때도. 각 트리거의 행은 지금, 일시 중지, 재시작, 오류, <strong>Unschedule</strong>, Triggers 목록으로 동일한 허가 규칙을 따르는 것을 나릅니다. 일시 중지는 선택적 이유를 묻는다. 삭제 된 트리거의 Orphan 바는 <strong>Pause</strong>, Unschedule 또는 지금 실행하지 않습니다. 4.11에서 메뉴는 굉장한 버튼입니다 작업과 트리거 행이 있습니다: 그것은 탈출에 닫습니다 또는 그 옆에 클릭, 타임 라인의 헤더 및 스크롤 박스 더 이상 잘라.</p>
 <p><strong>작업 상태.</strong> 각 작업 행은 사각형 상태 표시 (trigger rows use circles)를 나릅니다: 어떤 살아있는 트리거가 계획될 때 녹색 (보통), 각 일시적인 트리거는 일시적으로, 어떤 실행할 때 violet든지, 과실/잠금될 때 또는 일 자체가 사라질 때. 아직도 창에서 실행되는 삭제 된 작업은 미싱 붉은 광장, 작업 링크 및 작업 작업 작업 - 창에서 나이까지 역사 막대 만.</p>
 <p><strong>Back.</strong> Timeline appends <code>from=timeline</code> 및 현재 창, 그룹, 팬, 페이지 및 pageSize에서 작업, 트리거 또는 실행을 엽니 다. 그 페이지에 다시 링크는 그보기를 복원합니다. 작업 또는 트리거 페이지는 작업 또는 트리거 목록에서 열지 않은 타임 라인 백 링크 (그리고 다른 <code>from=</code>가 설정되지 않는 한 모든에 다시 링크). <code>from=</code>가 없는 실행 페이지는 역사로 돌아갑니다.</p>
@@ -2081,7 +2081,7 @@ app.MapQuartzDashboard();</code></pre>
 <li>.NET 11에 대한 알려진 문제점: 실패 닫힌 <code>FallbackPolicy</code>의 <code>AllowAnonymous()</code>로 매핑된 대쉬보드는 무해한 사용자를 위한 회로를 시작하지 않습니다. ASP.NET Core 11는 <code>StartCircuit</code>, Blazor의 자체 허브의 <code>async</code> 방법을 보유하고 있으며 <code>FallbackPolicy</code>는 엔드포인트가 허용하는지 여부 (<a href="https://github.com/dotnet/aspnetcore/issues/69624">dotnet/aspnetcore#69624</a>). .NET 11의 익명 대시보드가 실패한 <code>FallbackPolicy</code> 없이 호스트를 필요로 합니다.</li>
 </ul>
 </li>
-<li>페이지와 SignalR 허브는 자체의 승인 메타 데이터를 가지고 있지 않습니다. 호스트의 정책은 그들을 지배합니다. 실패 닫힌 <code>FallbackPolicy</code> 아래 <code>/quartz</code>에 대한 무관한 요청은 로그인 및 인증된 사용자를 대시보드를 얻게 됩니다. 이 웹 사이트는 귀하가 웹 사이트를 탐색하는 동안 귀하의 경험을 향상시키기 위해 쿠키를 사용합니다. 이 쿠키들 중에서 필요에 따라 분류 된 쿠키는 웹 사이트의 기본적인 기능을 수행하는 데 필수적이므로 브라우저에 저장됩니다. 또한이 웹 사이트의 사용 방식을 분석하고 이해하는 데 도움이되는 제 3 자 쿠키를 사용합니다. 이러한 쿠키 중 일부를 선택 해제하면 검색 환경에 영향을 미칠 수 있습니다.</li>
+<li>페이지와 <code>SignalR</code> 허브에는 자체 인가 메타데이터가 없으므로 호스트의 정책을 따릅니다. 기본적으로 접근을 차단하는 <code>FallbackPolicy</code>를 쓰면 인증되지 않은 <code>/quartz</code> 요청은 로그인 화면으로 이동하고 인증된 사용자는 대시보드를 봅니다. 익명 접근을 허용하려면 대시보드 경로에 차단형 <code>FallbackPolicy</code>를 적용하지 않거나 익명 사용자가 충족하는 <code>AuthorizationPolicy</code>를 지정하고 매핑 위치에 <code>AllowAnonymous()</code>로 의도를 명시하세요.</li>
 </ul>
 <blockquote class="warn">
 <p><code>MapStaticAssets()</code> 호스트 <code>app.MapStaticAssets()</code> (.NET 9/10 기본값)과 프레임워크 스크립트 <code>_framework/blazor.web.js</code>는 호스트 및 프레임워크 소유 엔드 포인트 Quartz을 사용하지 않는 호스트 <code>FallbackPolicy</code>을 경고. 실패로 <code>FallbackPolicy</code>은 대쉬보드 구성이 없는 사용자에게 차단합니다. 로그인 전에 봉사하기 (스타일 로그인 페이지, 말), <code>app.MapStaticAssets().AllowAnonymous();</code> 사용; 정적 웹 자산은 공개. 고전적인 <code>app.UseStaticFiles()</code> 미들웨어는 허가 전에 실행되며 <code>FallbackPolicy</code>을 무시합니다. <code>RequiresAspNetWebAssets</code>의 API 전용 프로젝트를 참조하십시오. <a href="#/quartz-4.x/packages/dashboard#api-only-projects-no-razor-files">↗ API 전용 프로젝트 (No .razor 파일)</a></p>
@@ -2316,7 +2316,7 @@ builder.Services.AddScoped&lt;IOperatorActionAuditor, DatabaseAuditor&gt;();</co
 <li><strong>RequestedBy</strong>은 실행 중인, 백필 또는 일시적인 레코드가 요청된 경우: 방문자는 여기, 몸의 <code>requestedBy</code> 또는 HTTP API의 콜러, MCP의 <code>&lt;user&gt; via MCP</code>. <code>Allow("audit:7")</code>는 <code>audit:7</code>를 대신 기록하므로 실행 또는 일시 정지는 감사 입력으로 다시 이동합니다. <code>Record</code>는 작업을 가져옵니다. 요리스너가 요청한 경우, 허용된 감사인이 아닌 요리스너 <code>Record</code>에 대한 거부된 행동은 <code>requestedBy: "audit:3"</code>을 보낼 수 있으므로, 해당 항목이 여전히 열려있고, 이 행동은 샘플이 수행될 수 있도록 감사인이 됩니다.</li>
 <li>각 감사관은 등록 순서에 물어, 첫 번째 구속 승리. 모든 감사관은 어떻게 동작 종료, refusal 포함.</li>
 <li>refusal은 역할과 같은 모습 : 토스트와 액션 로그 항목은 스케줄러 'acme'에서 <code>PauseJob</code>에 대한 허가를하지 말 : {reason}, 항목은 Refusion, 이벤트 <code>9119</code>은 로그입니다. 통제는 혼자 역할에서 당겨지고, 그래서 감사인은 제안되고, 눌러질 때 거절됩니다. <a href="#/quartz-4.x/packages/dashboard#action-log">↗ Action Log</a></li>
-<li><code>Authorize</code>에서 던지는 감사자는 변경을 거부합니다. 감사는 서면, 이벤트 <code>9120</code>가 될 수 없습니다. <code>Record</code>에서 던지는 것은 방문자가 말한 것을 변경하지 않았습니다. 경고 토스트는 변경이 종료되고 (바디 보고서의 행동.nightly 변경 아무것도, 애플리케이션의 감사는 기록 할 수 없습니다.), 및 이벤트 <code>9121</code>는 기록됩니다. 경고 및 오류는 10 초, 다른 토스트 4를 유지.</li>
+<li>감사기가 <code>Authorize</code>에서 예외를 던지면 감사 기록을 남길 수 없어 변경을 거부하고 이벤트 <code>9120</code>을 기록합니다. <code>Record</code>에서 예외가 발생해도 이미 안내한 결과는 바뀌지 않습니다. 경고 알림에 대상과 결과가 표시되며(예를 들어 <code>reports.nightly</code> 트리거에 변경이 없었고 애플리케이션이 이를 감사 기록에 남기지 못했다는 내용) 이벤트 <code>9121</code>이 기록됩니다. 경고와 오류는 10초, 다른 알림은 4초간 표시됩니다.</li>
 <li><code>Record</code>의 토큰은 호스트와 함께 종료되며, 방문자의 회로는 닫힌 탭이 여전히 기록됩니다.</li>
 <li>감사에 도달하지 않고 <code>ReadOnly</code> 변경을 거부합니다.</li>
 <li>Hook은 스케줄러의 거래에 참여하지 않습니다. 저장소은 다른 과정에서 종종 변경을 만듭니다. 변경을 놓치지 않도록 감사하려면 <code>Authorize</code>에 의도를 작성하십시오. 실패한 쓰기가 거부되며 <code>Record</code>에서 완료하십시오.</li>
@@ -2430,7 +2430,7 @@ public sealed class DatabaseAuditor(
 <li>매핑된 HTTP API에 영향을 미치지 않으며 별도로 허가되지 않습니다. API를 통해 읽기 전용 대시보드는 누구나 볼 수 있을 수 있습니다. <a href="#/quartz-4.x/packages/http-api#serving-reads-only">QuartzHttpApiOptions.ReadOnly</a>은 API 경로를 정량화하고, 다른 프로세스에서 API를 프론트링하는 대시보드를 바인딩합니다.</li>
 </ul>
 <h3 id="narrowing-which-job-types-may-be-named">작업 유형이 명명 될 수 있는 좁은 설명</h3>
-<p><code>IsJobTypeAllowed</code>는 한 종류의 쓰기를 거부합니다. 대쉬보드의 <code>IQuartzApiClient</code> 이름을 통해 작업 유형의 문자열로 추가 또는 스케줄링하기 때문에, <code>NativeJob</code>을 포함한 <code>IJob</code> 이름을 쓸 수 있는 방문자 (Quartz가 실행 가능한 작업 데이터 이름)를 포함하여 <code>NativeJob</code> (을 포함하여) 이름을 입력할 수 있습니다.</p>
+<p><code>IsJobTypeAllowed</code>는 특정 쓰기 작업을 차단합니다. 대시보드의 <code>IQuartzApiClient</code>를 통해 작업을 추가하거나 예약할 때 타입을 문자열로 지정하므로 쓰기 권한이 있으면 어떤 <code>IJob</code>이든 지정할 수 있습니다. <code>Quartz.Jobs</code>가 검색 경로에 있는 경우 작업 데이터가 지정한 실행 파일을 시작하는 <code>NativeJob</code>도 포함됩니다.</p>
 <pre data-lang="csharp"><code>services.AddQuartzDashboard(options =&gt;
 {
     // The predicate sees the job type name as it was written, so a namespace prefix covers
@@ -2457,7 +2457,7 @@ public sealed class DatabaseAuditor(
 <p>기계에 기계 접근을 위해, 당신의 API auth 계획 (API 열쇠 핸들러, 말)를 <code>MapQuartzHttpApi()</code>에 의해 이용된 정책에 묶으십시오. 대쉬보드 전용 맞춤 체크를 위해 ASP.NET Core policy/handler 기반 권한이 적용되므로 UI, 허브 및 API가 지속적으로 시행됩니다.</p>
 <h3 id="deployment-guidance-for-multi-scheduler-and-clustered-setups">멀티스케일러 및 클러스터 설정에 대한 배포 안내</h3>
 <ul>
-<li>클러스터를 만들 수 있는 스케줄러 작업: 대쉬보드 작업은 클러스터에 영향을 줄 수 있는 스케줄러 작업을 합니다. <a href="#/quartz-4.x/packages/dashboard#operator-roles">↗ 연산자 역할</a></li>
+<li>클러스터형 <code>ADO.NET</code> 작업 저장소에서는 대시보드 조작이 클러스터에 영향을 줄 수 있는 스케줄러 작업이므로 운영자 역할로 제한하세요. <a href="#/quartz-4.x/packages/dashboard#operator-roles">↗ 연산자 역할</a></li>
 <li>한 호스트의 많은 현지 스케줄러: 모든 등록 된 스케줄러 목록; 사용 명확하고 환경 별명. 10ants의 경우 <code>SchedulerAuthorizationPolicy</code>는 출발을 유지; 멀티 텐시브를 참조하십시오. <a href="#/quartz-4.x/multi-tenancy#authorizing-a-tenant-on-its-own-scheduler">↗ 자체 스케줄러에 대한 열거</a></li>
 <li>역 프록시 및 Blazor 서버: <code>WebSocket</code>/SignalR 전달을 가능하게 하고, 호스팅 스택이 필요한 경우 끈적한 세션을 제공합니다. 회로는 <code>/_blazor</code> (또는 <code>{DashboardPath}/_blazor</code> (Custom <code>DashboardPath</code>)으로 연결됩니다.</li>
 <li>Split 연산자 경험: 뷰어, 연산자 및 관리자, 또는 쓰기 지원 하나 옆에 읽기 전용 대시보드 (<code>ReadOnly = true</code>)를 위한 연산자 역할과 하나의 대시보드. <a href="#/quartz-4.x/packages/dashboard#operator-roles">↗ 연산자 역할</a></li>
@@ -2556,7 +2556,7 @@ app.MapQuartzDashboard(blazor).RequireAuthorization();</code></pre>
 <p>실제로 로컬 트랩입니다. <code>dotnet run --no-launch-profile</code>로 시작된 언published 빌드 또는 <code>ASPNETCORE_ENVIRONMENT</code>없이 쉘에서.</p>
 <h2 id="current-limitations">현재 제한</h2>
 <ul>
-<li>HTTP 대상은 하나의 프로세스입니다: 하나의 등록은 하나의 주소입니다; HTTP를 통해 다른 프로세스의 스케줄러를 Fronting. 함대는 <code>Target</code>을 각 공정으로 제공하고, 한 클러스터에 노드가 표시되어 있는 한 개의 클러스터로 표시됩니다. 각 표적의 식별은 대상의 <code>HttpClients</code>입니다. 로드밸런서 뒤에 클러스터를 들어, 저장소을 지정한 타겟을 사용합니다. 다이얼 대신 대시보드에 다이얼하는 프로세스는 에이전트입니다. <a href="#/quartz-4.x/packages/dashboard#fronting-a-scheduler-in-another-process-over-http">↗ HTTP를 통한 다른 프로세스의 스케줄러를 프론트링</a> <a href="#/quartz-4.x/packages/dashboard#a-cluster-behind-several-targets">↗ 여러 차례의 타겟 뒤에 클러스터</a> <a href="#/quartz-4.x/packages/dashboard#store-attached-targets">↗ Store-attached 대상</a> <a href="#/quartz-4.x/packages/dashboard#fronting-a-scheduler-on-another-machine">↗ 다른 기계에 스케줄러를 프론트링하는 것</a></li>
+<li>HTTP 대상 하나는 프로세스 하나에 해당하며 등록마다 주소 하나를 사용합니다. <a href="#/quartz-4.x/packages/dashboard#fronting-a-scheduler-in-another-process-over-http">다른 프로세스의 스케줄러에 HTTP로 연결하기</a>를 참고하세요. 각 프로세스에 <code>Target</code>을 지정하면 여러 프로세스를 한곳에서 관리할 수 있습니다. 같은 클러스터 저장소를 쓰는 노드는 <a href="#/quartz-4.x/packages/dashboard#a-cluster-behind-several-targets">하나의 클러스터</a>로 표시됩니다. 대상별 자격 증명은 각 대상의 <code>HttpClient</code>에 설정합니다. 로드 밸런서 뒤의 클러스터에는 <a href="#/quartz-4.x/packages/dashboard#store-attached-targets">저장소에 직접 연결하는 대상</a>을 사용하세요. 대시보드에 직접 연결하는 프로세스는 <a href="#/quartz-4.x/packages/dashboard#fronting-a-scheduler-on-another-machine">에이전트</a>입니다.</li>
 <li>에이전트가 하나의 인스턴스로 실행되는 대시보드: 허브는 허용된 프로세스에 등록을 유지하므로, load balancer 뒤에 대시보드가 각 에이전트를 보여줍니다. 예를 들어 다이얼을 덮습니다.</li>
 <li>클러스터의 실패는 검출 라운드 당이다: 회원은 저장 백업 통화는 모든 <code>ClusterDetectionInterval</code>을 다시 입력하고, 그 다음 때까지 라운드 답변과 함께 죽는 회원.</li>
 <li>저장 대상은 노드 로컬에서 할 수 없으며, 생동감은 불타지 않습니다. <a href="#/quartz-4.x/packages/dashboard#what-a-window-can-and-cannot-do">어떤 창을 할 수 없으며 할 수 없습니다.</a></li>

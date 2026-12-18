@@ -14,7 +14,7 @@ registerDocument("/quartz-2.x/tutorial/job-stores", {
 <p>퍼즐의 마지막 조각은 <code>AdoJobStore</code>이 데이터베이스에 연결 할 수 있는 데이터 소스를 설정하는 것입니다. 데이터 소스는 <code>Quartz.NET</code> 속성에 정의됩니다. 데이터 소스 정보는 연결 문자열과 ADO.NET delegate 정보를 포함합니다.</p>
 <p>Quartz을 사용하여 <code>JobStoreTx</code>를 구성하는 것</p>
 <pre data-lang="text"><code>    quartz.jobStore.type = Quartz.Impl.AdoJobStore.JobStoreTX, Quartz</code></pre>
-<p>다음, <code>JobStore</code>에 대한 I<code>DriverDelegate</code> 구현을 선택해야 합니다. <code>DriverDelegate</code>는 특정 데이터베이스에 필요한 ADO.NET 작업을 수행 할 책임입니다. <code>StdAdoDelegate</code>는 "vanilla"ADO.NET 코드 (과 SQL 문)을 사용하여 작업을 수행 할 데일게이트입니다. 데이터베이스에 특별히 만들어진 또 다른 delegate가 없다면, 이 delegate를 사용해보십시오. 특수 delegates는 데이터베이스 특정 문제에 대한 성능 또는 작업이 더 좋습니다. 다른 대표는 "Quartz.Impl.<code>AdoJobStore</code>" 네임스페이스 또는 하위 네임스페이스에서 찾을 수 있습니다.</p>
+<p>다음, <code>JobStore</code>에 대한 I<code>DriverDelegate</code> 구현을 선택해야 합니다. <code>DriverDelegate</code>는 특정 데이터베이스에 필요한 ADO.NET 작업을 수행 할 책임입니다. <code>StdAdoDelegate</code>는 "vanilla"ADO.NET 코드 (과 SQL 문)을 사용하여 작업을 수행 할 데일게이트입니다. 데이터베이스에 특별히 만들어진 또 다른 delegate가 없다면, 이 delegate를 사용해보십시오. 특수 delegates는 데이터베이스 특정 문제에 대한 성능 또는 작업이 더 좋습니다. 다른 대표는 "<code>Quartz.Impl.AdoJobStore</code>" 네임스페이스 또는 하위 네임스페이스에서 찾을 수 있습니다.</p>
 <p>참고: <code>Quartz.NET</code>은 기본 <code>StdAdoDelegate</code>를 사용하여 선택하기 위해 트리거의 많은 경우 빈번한 성능이있을 때 경고를 발급합니다. 특정한 대표는 한계 결과 세트 길이 (SQLServerDelegate 용도 TOP n, <code>PostgreSQLDelegate</code> LIMIT n, <code>OracleDelegate</code> ROWCOUNT() &lt;= n 등)에 특별한 SQL을 가지고 있습니다.</p>
 <p>delegate를 선택한 후, <code>AdoJobStore</code>의 delegate로 클래스 이름을 설정하여 사용하세요.</p>
 <p><code>AdoJobStore</code>을 사용하여 <code>DriverDelegate</code>를 구성하는 것</p>

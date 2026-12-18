@@ -65,7 +65,7 @@ registerDocument("/quartz-4.x/db/", {
 <p>ADO.NET 드라이버는 애플리케이션 참조 패키지입니다 : 방법 - 투 - 패키지 테이블과 <a href="#/quartz-4.x/tutorial/job-stores#a-missing-driver-package">누락 된 드라이버 패키지</a>를 참조하십시오. <a href="#/quartz-4.x/tutorial/job-stores#configuring-a-persistent-store">↗ 지속 가능한 저장소을 구성하는 설명</a></p>
 <p>기존 데이터베이스를 업그레이드? 데이터베이스 Schema 변경을 참조하십시오. 3.x에서 4.x로 업그레이드하면 4.x가 더 이상 선택적 3.x 열에 대한 조사가 없습니다. <a href="#/database/schema-changes">↗ 데이터베이스 스키마 변경 이력</a></p>
 <h2 id="creating-it-and-why-migrating-it-is-different">그것을 만들고, 왜 다른 것 이라고 밝히는가</h2>
-<p>저장은 누락 된 스키마를 만들 수 있지만 기존의 것을 업그레이드 할 수 없습니다. Quartz.Weasel 패키지와 Quartz.<code>EntityFrameworkCore</code> 할 수 있습니다. Quartz의 테이블은 버전 마커가 수행되지 않습니다. 따라서 <code>CREATE TABLE</code>은 현재 열을 확인하지 않고 존재 한 테이블을 건너 뛰고 마커를 추가하면 마이그레이션이 될 것입니다. 배포 파이프라인은 <a href="https://github.com/quartznet/quartznet/tree/main/database/migrations">database/migrations/</a>, 그 폴더 이름은 버전 번호입니다.</p>
+<p>저장은 누락 된 스키마를 만들 수 있지만 기존의 것을 업그레이드 할 수 없습니다. Quartz.Weasel 패키지와 <code>Quartz.EntityFrameworkCore</code> 할 수 있습니다. Quartz의 테이블은 버전 마커가 수행되지 않습니다. 따라서 <code>CREATE TABLE</code>은 현재 열을 확인하지 않고 존재 한 테이블을 건너 뛰고 마커를 추가하면 마이그레이션이 될 것입니다. 배포 파이프라인은 <a href="https://github.com/quartznet/quartznet/tree/main/database/migrations">database/migrations/</a>, 그 폴더 이름은 버전 번호입니다.</p>
 <p>비교: <a href="https://docs.hangfire.io/en/latest/configuration/using-sql-server.html">Hangfire</a>는 스코마 버전과 기본으로 시작에 마이그레이션을 기록, 옵트 인 스위치 뒤에 무거운 1.8 마이그레이션을 보유; <a href="https://tickerq.net/docs/entity-framework/migrations">TickerQ</a>는 애플리케이션의 EF 코어 마이그레이션에 두 단계를 나타. <a href="https://docs.hangfire.io/en/latest/upgrade-guides/upgrading-to-hangfire-1.8.html">↗ opt-in switch</a></p>
 <h2 id="columns-4-x-requires">칼럼 4.x가 필요합니다</h2>
 <p>이 4개의 란은 3.x에 선택적, 시작에 그들을 위한 조사 및 1개의 누락될 때 어울리는 특징을 무능하게 합니다. 4.x에는 조사가 없고 모든 4를 요구합니다.</p>
@@ -352,9 +352,9 @@ registerDocument("/quartz-4.x/db/", {
 <td>트리거가 제거되는 동안 일시적인 마커.</td>
 </tr>
 </tbody></table>
-<p>IScheduler.Get<a href="https://github.com/quartznet/quartznet/blob/main/src/Quartz/TriggerState.cs">TriggerState</a> 반환 <code>TriggerState</code>: <code>Normal</code>, <code>Paused</code>, <code>Complete</code>, <code>Error</code>, <code>Blocked</code>, <code>Executing</code>, <code>None</code>는 트리거에 대한.</p>
+<p><a href="https://github.com/quartznet/quartznet/blob/main/src/Quartz/TriggerState.cs"><code>IScheduler.GetTriggerState</code></a> 반환 <code>TriggerState</code>: <code>Normal</code>, <code>Paused</code>, <code>Complete</code>, <code>Error</code>, <code>Blocked</code>, <code>Executing</code>, <code>None</code>는 트리거에 대한.</p>
 <ul>
-<li>정상적인 것으로 읽고 <code>ACQUIRED</code>; <code>Paused</code>로 <code>PAUSED_BLOCKED</code>; 아무도로 삭제.</li>
+<li><code>WAITING</code>과 <code>ACQUIRED</code>는 <code>Normal</code>로, <code>PAUSED_BLOCKED</code>는 <code>Paused</code>로, <code>DELETED</code>는 <code>None</code>으로 읽습니다.</li>
 <li>작업이 실행되는 트리거는 <code>Executing</code>로 읽을 수 있습니다. 행이 삭제 된 경우 오류 또는 일시 중지 된 경우 - 그들은보고됩니다.</li>
 <li><code>TriggerStateResolver.Resolve</code>은 매핑, 코드를 위해 자신의.</li>
 </ul>

@@ -106,7 +106,7 @@ builder.AddQuartzHostedService();</code></pre>
 </tr>
 </tbody></table>
 <ul>
-<li>생성된 값은 <code>AppHost</code>의 비밀에 보관되며 매개변수 아래에:{name}-admin-token: in <code>~/.aspire/secrets/&lt;apphost&gt;/&lt;environment&gt;.json</code> on a 17,spire in its user secrets before. 하나가 설정하거나 <code>adminToken</code> 또는 AgentToken으로 자신의 매개 변수를 전달하여 그것을 선택합니다.</li>
+<li>생성된 값은 <code>AppHost</code>의 비밀 저장소에 <code>Parameters:{name}-admin-token</code> 키로 보관됩니다. Aspire 17의 경로는 <code>~/.aspire/secrets/&lt;apphost&gt;/&lt;environment&gt;.json</code>이며 이전에는 사용자 비밀 저장소를 썼습니다. 값을 직접 정하려면 여기에 설정하거나 <code>adminToken</code> 또는 <code>agentToken</code>으로 매개변수를 전달하세요.</li>
 <li>리소스의 URL은 <code>/login?t=&lt;admin token&gt;</code>입니다. 리소스는 대쉬보드에 <code>AllowTokenInUrl</code>를 설정합니다. 다른 것은 아닙니다. 대쉬보드는 토큰 없이 주소로 브라우저를 이동합니다.</li>
 </ul>
 <h2 id="the-environment-it-writes">환경 그것은 쓴다</h2>

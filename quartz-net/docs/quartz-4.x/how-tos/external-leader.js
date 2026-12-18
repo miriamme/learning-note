@@ -199,7 +199,7 @@ PagedResult&lt;JobRunStatus&gt; failing = await history.QueryJobRunStatuses(
     // are to run them on are held by this node, unfireable by any other, until the pool drains.
     q.UseDefaultThreadPool(maxConcurrency: 10);
 });</code></pre>
-<p>비용: 라운드는 <code>TRIGGER_ACCESS</code> 잠금을 필요 때만 필요합니다. 직렬 작업, <code>Skip</code>, <code>BufferOne</code> 또는 cancelPrevious 트리거 - 그리고이 저장소에서 잠금이 처리됩니다. 넓은 창 실행는 일찍 트리거를 잡고 더 이상 인수 된 배치를 보유하고, 여기서는 스케줄러가 다시 시작될 때까지 죽은 프로세스에 의해 개최되는 배치를 복구합니다.</p>
+<p>순차 작업이나 <code>Skip</code>, <code>BufferOne</code>, <code>CancelPrevious</code> 트리거처럼 필요한 항목이 있을 때만 <code>TRIGGER_ACCESS</code> 잠금을 얻습니다. 이 저장소에서는 프로세스 내부 잠금입니다. 시간 창이 넓으면 트리거가 일찍 실행되고 확보한 묶음을 더 오래 보유합니다. 중단된 프로세스가 보유하던 묶음은 해당 스케줄러를 다시 시작하기 전까지 복구되지 않습니다.</p>
 <h2 id="when-the-leader-moves">리더가 움직이는 때</h2>
 <p>ADO.NET 저장소에 새로운 리더는 트리거 액세스 잠금에서이 복구 패스를 실행:</p>
 <ol>

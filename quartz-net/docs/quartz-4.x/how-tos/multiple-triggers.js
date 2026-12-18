@@ -128,7 +128,7 @@ registerDocument("/quartz-4.x/how-tos/multiple-triggers", {
 <pre data-lang="csharp"><code>JobDataMap data = new() { { "CustomerId", "3" }, { "batch-size", 10 } };
 await scheduler.TriggerJob(CustomerProcessJob.Key, data, cancellationToken);</code></pre>
 <blockquote class="warn">
-<p><strong>WARNING</strong> <code>GetString</code>은 엄격한 하나의 숫자 접근법은 위조됩니다. <code>GetInt</code>는 <code>50</code>과 <code>"50"</code> 둘 다를 위해 <code>50</code>을 반환합니다. <code>GetString</code>은: 값에 저장되어 있는 값은 <code>"50"</code>보다 null을 반환하고, <code>TryGetString</code>은 false를 반환합니다. <code>GetString</code>과 읽는 작업은 문자열을 부여해야 합니다. <code>StoreJobDataAsStrings</code>를 사용한 영구 저장소에서는 모든 것이 저장되어 문자열로 다시 읽을 수 없기 때문에 발생합니다.</p>
+<p>주의 — <code>GetString</code>은 타입을 엄격하게 검사합니다. <code>GetInt</code>는 <code>50</code>과 <code>"50"</code> 모두에서 <code>50</code>을 반환하지만 <code>int</code>로 저장한 값에 <code>GetString</code>을 호출하면 <code>"50"</code> 대신 null을, <code>TryGetString</code>은 false를 반환합니다. <code>GetString</code>으로 읽을 작업에는 문자열을 전달하세요. <code>StoreJobDataAsStrings</code>를 사용하는 영구 저장소는 모든 값을 문자열로 저장하고 읽으므로 이 문제가 없습니다.</p>
 </blockquote>
 `,
   en: `<p>A job can have any number of triggers. Put the data every firing shares on the job, and each firing's own

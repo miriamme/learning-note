@@ -97,7 +97,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td>그 작업을 시작 ran ran 의 ran 의 시간 (#4587)</td>
-<td>실패는 <code>JobTimeoutException</code>을 수행합니다. <code>JobWasExecuted</code>는 여전히 같은 메시지와 밀봉된 <code>JobExecutionException</code>을 넣고, 트리거의 재량 정책은 여전히 결정합니다. 이 <code>InnerException</code>은 새로운 <code>JobTimeoutException</code>입니다. 작업의 <code>OperationCanceledException</code>이었으며 예산을 지나는 작업에 대해 아무것도 없습니다. 그 취소는 이제 타임 아웃의 자신의 <code>InnerException</code>입니다. 시험된 jobException.<code>InnerException</code>은 <code>OperationCanceledException</code>으로 타임아웃 테스트를 찾을 수 있습니다. <code>error.type</code>은 스팬과 Quartz.job.execution.duration에 있으며, 실행 기록의 예외형은 <code>Quartz.JobTimeoutException</code>이었던 <code>Quartz.JobExecutionException</code>이 있는 경우, 일련의 시퀀스를 볼 수 있습니다. 예외문은 변하지 않습니다. 타임 아웃을 알리는 것 <a href="#/quartz-4.x/tutorial/job-execution-middleware#telling-a-timeout-apart">↗ 타임 아웃을 알리는 설명</a></td>
+<td>실패 원인은 <code>JobTimeoutException</code>입니다. <code>JobWasExecuted</code>에는 이전과 같은 메시지의 봉인된 <code>JobExecutionException</code>이 전달되고 재시도 여부도 트리거의 정책이 결정합니다. 달라진 점은 <code>InnerException</code>이 이제 <code>JobTimeoutException</code>이라는 것입니다. 이전에는 작업이 던진 <code>OperationCanceledException</code>이었고, 제한 시간을 넘겨 반환한 경우에는 내부 예외가 없었습니다. 이제 취소 예외는 시간 초과 예외의 <code>InnerException</code>입니다. 시간 초과를 감지하던 리스너의 <code>jobException.InnerException is OperationCanceledException</code> 검사를 <code>is JobTimeoutException</code>으로 바꾸세요. 스팬과 <code>quartz.job.execution.duration</code>의 <code>error.type</code> 및 실행 이력의 <code>ExceptionType</code>이 <code>Quartz.JobExecutionException</code>에서 <code>Quartz.JobTimeoutException</code>으로 바뀌어 이 값으로 그룹화하는 경보와 쿼리에서 시간 초과가 별도 시계열로 나타납니다. <code>ExceptionMessage</code>는 그대로입니다. <a href="#/quartz-4.x/tutorial/job-execution-middleware#telling-a-timeout-apart">↗ 타임 아웃을 알리는 설명</a></td>
 </tr>
 <tr>
 <td>데이터베이스 역사 쇼만 읽는 과정: <code>UseExecutionHistory()</code> 클러스터 관찰자, 그리고 첨부된 저장소에 대 한 대쉬보드의 창 (#4585)</td>
@@ -125,7 +125,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td>스캔 리스너, <code>FILE_SCAN_LISTENER_NAME</code> 또는 <code>DIRECTORY_SCAN_LISTENER_NAME</code>를 사용하는 작업 데이터 맵, <code>StoreJobDataAsStrings</code> (#4582)</td>
-<td><strong>유형 읽기, 저장소으로 항상 그것을 작성했습니다.</strong> <code>FileScanJob</code>의 <code>DirectoryScanJob</code> 옵션은 긴 불로 돌아 오며 이벤트 <code>3065</code>가 없습니다. 4.10은 <code>MINIMUM_UPDATE_AGE</code>과 <code>INCLUDE_SUB_DIRECTORIES</code>를지도로 떨어뜨리고, 5초의 기본 연령과 하위 간접하지 않고 작업이 ran을 떨어졌습니다. 그들은 이제 리스너가 표기되지 않을 때 변경된 연령과 설정을 사용합니다. <code>DirectoryScanJob</code>는 한 번 이상 실행 : 첫 번째는 시스템이있는 트리거 <code>ERROR</code> 저장 4.10 저장 후. 텍스트.Json과 작업이 파일 목록으로 Newtonsoft와 전체지도로</td>
+<td>저장소가 기록한 타입 그대로 읽습니다. <code>FileScanJob</code>과 <code>DirectoryScanJob</code> 옵션은 각각 long과 bool로 복원되며 이벤트 <code>3065</code>가 발생하지 않습니다. 4.10에서는 이런 맵에서 <code>MINIMUM_UPDATE_AGE</code>와 <code>INCLUDE_SUB_DIRECTORIES</code>가 누락되어 기본값 5초를 사용하고 하위 디렉터리를 제외했습니다. 이제 설정값이 적용되므로 리스너의 알림 시점과 대상 파일이 달라집니다. <code>DirectoryScanJob</code>도 여러 번 실행됩니다. 4.10에서는 첫 실행 후 파일 목록 때문에 <code>System.Text.Json</code>을 쓰면 트리거가 <code>ERROR</code> 상태로 저장되고 Newtonsoft를 쓰면 파일 목록 자체가 작업의 전체 맵으로 전달됐습니다.</td>
 </tr>
 <tr>
 <td><code>Quartz.Serialization.Newtonsoft</code>과 <code>StoreJobDataAsStrings</code>로, 타임스탬프처럼 보이는 저장 문자열 (#4582)</td>
@@ -332,11 +332,11 @@ registerDocument("/quartz-4.x/migration-guide", {
 </thead>
 <tbody><tr>
 <td><code>JobRunReport.Failed</code>을 설정하고 (#4503)를 반환하는 실행</td>
-<td>스케줄러에 실패, 역사에는 아닙니다. <code>context.Outcome</code> 및 <code>FiringResult.Outcome</code>는 실패합니다. <code>OnFailure</code> continuations 및 <code>JobChainingJobListener</code> 링크 실행, 그리고 <code>OnSuccess</code>는 더 이상 할 수 없습니다. <code>JobWasExecuted</code>는 내부Exception이 새로운 <code>JobReportedFailureException</code> 인 JobException을 작성하여 메시지 요약을 받았습니다. 경간은 오류 및 경간 및 Quartz.job.execution.duration는 <code>error.type = Quartz.JobReportedFailureException</code>을 수행한다. 그것은 여전히 재조합되지 않으며, <code>TriggerRetriesExhausted</code>를 제기하지 않습니다. InAnyOutcome를 사용하는 모든 것을 실행해야 하는 사슬. 보고서 옆에 <code>JobExecutionException</code>을 던져, 4.9의 운동, 여전히 작동 여전히 retries. 각 노드가 4.10을 실행할 때까지 4.9 노드가 4.9의 동작을 유지한다. 4.10이 실패로 읽는 대기. 4.9 노드에서 4.9에서 실행하거나 4.9 <code>HttpScheduler</code>를 통해 여전히 읽는 4.10 노드의 기록된 실패로 수증. 보고서를 참조하거나 던집니다. <a href="#/quartz-4.x/how-tos/job-outcomes#report-or-throw">↗ 보고서 또는 던지기</a></td>
+<td>이제 스케줄러도 이 실행을 실패로 처리합니다. <code>context.Outcome</code>과 <code>FiringResult.Outcome</code>은 <code>Failed</code>입니다. <code>OnFailure</code> 후속 작업과 <code>JobChainingJobListener</code> 연결이 실행되고 <code>OnSuccess</code> 연결은 실행되지 않습니다. <code>JobWasExecuted</code>에는 요약을 메시지로 하고 새 <code>JobReportedFailureException</code>을 <code>InnerException</code>으로 갖는 <code>JobExecutionException</code>이 전달됩니다. 스팬은 <code>Error</code>로 끝나며 스팬과 <code>quartz.job.execution.duration</code>에는 <code>error.type = Quartz.JobReportedFailureException</code>이 기록됩니다. 재시도와 <code>TriggerRetriesExhausted</code>는 발생하지 않습니다. 결과와 무관하게 실행할 연결에는 <code>OnAnyOutcome</code>을 사용하세요. 4.9에서처럼 실패를 보고하면서 <code>JobExecutionException</code>도 던지면 여전히 재시도합니다. 모든 노드가 4.10이 되기 전까지 4.9 노드의 실행은 기존 동작을 유지하며 4.10에서 대기하면 <code>Failed</code>로 읽습니다. 반대로 4.9 노드나 4.9 <code>HttpScheduler</code>로 대기하면 4.10 노드가 보고한 실패도 <code>Succeeded</code>로 읽습니다. <a href="#/quartz-4.x/how-tos/job-outcomes#report-or-throw">↗ 보고서 또는 던지기</a></td>
 </tr>
 <tr>
 <td>역사 기록 플러그인, 대쉬보드의 라이브 이벤트 및 이벤트 스트림, 그 실행</td>
-<td>실패한 실행, 그것의 메시지로 요약. <code>LoggingJobHistoryPlugin</code> 및 StructuredLoggingJobHistory플러그인은 정보보다 실패로 경고를 기록합니다. 실행 역사의 행은 변경되지 않습니다: 결과 실패, 요약, 예외문 및 예외문자 <code>null</code></td>
+<td>요약을 메시지로 담은 실패한 실행입니다. <code>LoggingJobHistoryPlugin</code>과 <code>StructuredLoggingJobHistoryPlugin</code>은 이를 <code>Information</code> 대신 <code>Warning</code> 수준의 실패로 기록합니다. 실행 이력 행은 기존과 같이 <code>Result</code>가 <code>Failed</code>이고 <code>Summary</code>가 기록되며 <code>ExceptionMessage</code>와 <code>ExceptionType</code>은 <code>null</code>입니다.</td>
 </tr>
 <tr>
 <td><code>JobRunResult.Cancelled</code>은 말하지만 아무것도 취소하지 않습니다.</td>
@@ -356,7 +356,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td><code>UsePersistentStore(s =&gt; s.UseExecutionHistory())</code> (#4504, #4520)</td>
-<td><code>REQUESTED_BY</code>, <code>ITEMS</code>, <code>ITEM_COUNT</code> 및 <code>FAILED_ITEM_COUNT</code>, <code>QRTZ_EXECUTION_HISTORY</code>, naming <code>database/migrations/4.10/add_execution_requested_by_&lt;db&gt;.sql</code> 또는 <code>add_execution_items_&lt;db&gt;.sql</code>없이 시작하려면. <code>Quartz.EntityFrameworkCore</code>을 사용하여 <code>dotnet ef migrations add</code>는 <code>AddColumns</code>을 작성합니다. 역사 유지 저장은 아무것도 필요하지 않습니다. <a href="#/database/schema-changes#version-4-10">↗ 버전 4.10</a></td>
+<td><code>QRTZ_EXECUTION_HISTORY</code>에 <code>REQUESTED_BY</code>, <code>ITEMS</code>, <code>ITEM_COUNT</code>, <code>FAILED_ITEM_COUNT</code>가 없으면 시작을 거부하고 <a href="#/database/schema-changes#version-4-10"><code>database/migrations/4.10/add_execution_requested_by_&lt;db&gt;.sql</code> or <code>add_execution_items_&lt;db&gt;.sql</code></a>를 안내합니다. <code>Quartz.EntityFrameworkCore</code>에서는 <code>dotnet ef migrations add</code>가 <code>AddColumn</code> 호출을 생성합니다. 이력을 기록하지 않는 저장소는 변경할 필요가 없습니다.</td>
 </tr>
 <tr>
 <td><code>JobRunReport</code>이 실패한 아이템을 나열하는 실행 (#4520)</td>
@@ -376,7 +376,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td>필수 작업에 대한 상태 검사 (#4502)</td>
-<td><strong>그것은 각 필수 작업의 전체 응답을 읽습니다, 뿐만 아니라 창.</strong> <code>RequireSuccessWithin</code>을 선언하는 작업 필수 작업 이름, 또는 그 최신 발생 실패 또는 <code>ERROR</code>의 트리거가되면 창이 통과되지 않는 한 한 한 번에 확인을 Degraded. 창을 선언하는 일은 스케줄러의 모든 Quartz 상태 검사에 의해 요구됩니다. 요구 사항이없는 작업은 여전히 체크를 이동하지 않습니다. 설명은 자갈 일을 이름을 붙이고 다른 사람을 "네일주의 너무"로 계산합니다. 각 작업의 데이터는 이유를 얻습니다. 상태 검사를 참조하십시오. <a href="#/quartz-4.x/how-tos/job-outcomes#the-health-check">↗ 상태 검사</a></td>
+<td>필수 작업별로 시간 범위뿐 아니라 전체 결과를 읽습니다. <code>RequiredJobs</code>에 지정되었거나 <code>RequireSuccessWithin</code>을 선언한 작업은 기한을 넘기기 전에도 최근 실행이 실패하거나 트리거가 <code>ERROR</code> 상태이면 검사 결과가 Degraded가 됩니다. 시간 범위를 선언한 작업은 해당 스케줄러의 모든 Quartz <a href="#/quartz-4.x/how-tos/job-outcomes#the-health-check">상태 검사</a>에서 필수입니다. 요구 조건이 없는 작업은 검사 결과에 영향을 주지 않습니다. 설명에는 가장 심각한 작업의 이름과 추가로 주의할 작업 수가 표시되고 작업별 데이터에 <code>reasons</code>가 추가됩니다.</td>
 </tr>
 <tr>
 <td>상태 검사, 기록 된 성공과 작업에 대한 (#4502)</td>
@@ -520,7 +520,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td><code>JobHealth</code>, <code>JobHealthReason</code>, <code>JobHealthReasonKind</code></td>
-<td><code>init</code> 회원과 실존된 레코드, 그리고 enum <code>Failing</code>, <code>TriggerInError</code>, <code>NoSuccessWithin</code> (<code>0</code>–<code>2</code>, 부과): 답변, 하나의 이유, 그리고 그 종류. 상태는 <code>HealthStatus</code></td>
+<td>결과와 개별 사유는 <code>init</code> 멤버를 가진 <code>sealed record</code>이며 사유의 종류는 열거형입니다. <code>Failing</code>, <code>TriggerInError</code>, <code>NoSuccessWithin</code>이 각각 0~2에 해당하고 새 값은 뒤에만 추가됩니다. 상태 타입은 <code>HealthStatus</code>입니다.</td>
 </tr>
 <tr>
 <td><code>JobHealthQuery</code></td>
@@ -651,7 +651,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td><code>QuartzMigrationBuilderExtensions.MoveQuartzTablesFromAppAny(this MigrationBuilder, Action&lt;QuartzTablesOptions&gt;?)</code></td>
-<td><code>AppAny</code>.Quartz.<code>EntityFrameworkCore</code>.Migrations 0.6.3에서 1 이동. <code>AppAny</code>을 이동하십시오 <a href="#/quartz-4.x/packages/entity-framework-core#moving-off-appany">↗ AppAny을 끄는 설명입니다</a></td>
+<td><code>AppAny.Quartz.EntityFrameworkCore.Migrations</code> 0.6.3에서 1 이동. <code>AppAny</code>을 이동하십시오 <a href="#/quartz-4.x/packages/entity-framework-core#moving-off-appany">↗ AppAny을 끄는 설명입니다</a></td>
 </tr>
 <tr>
 <td><code>SchedulerWaitExtensions.TriggerJobAndWait(this IScheduler, JobKey, TimeSpan, CancellationToken)</code></td>
@@ -931,7 +931,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </thead>
 <tbody><tr>
 <td><code>Quartz.Weasel</code> 패키지의 웨젤 범위 (#4451, #4452)</td>
-<td><code>[9.39.0, 11.0.0)</code>, <code>[9.39.0, 10.0.0)</code> : <a href="#/quartz-4.x/packages/weasel#weasel-10">Weasel 10</a>, 주요 Marten 10, Wolverine 7 및 Polecat 6은 <code>NU1608</code>없이 그들과 함께 복원됩니다. Weasel 9.에 대한 애플리케이션에 대한 변경 사항 없음 Weasel 10에서 애플리케이션은 드라이버를 가지고: Npgsql 11, <code>MySqlConnector</code> 3.0, Oracle.<code>ManagedDataAccess</code>.Core 23.26.401. Weasel 10을 참조하십시오.</td>
+<td><code>[9.39.0, 11.0.0)</code>, <code>[9.39.0, 10.0.0)</code> : <a href="#/quartz-4.x/packages/weasel#weasel-10">Weasel 10</a>, 주요 Marten 10, Wolverine 7 및 Polecat 6은 <code>NU1608</code>없이 그들과 함께 복원됩니다. Weasel 9.에 대한 애플리케이션에 대한 변경 사항 없음 Weasel 10에서 애플리케이션은 드라이버를 가지고: Npgsql 11, <code>MySqlConnector</code> 3.0, <code>Oracle.ManagedDataAccess.Core</code> 23.26.401. Weasel 10을 참조하십시오.</td>
 </tr>
 <tr>
 <td><code>IScheduler</code> (#4387)를 해결하는 컨테이너에 <code>ServiceProvider.Dispose()</code></td>
@@ -1238,7 +1238,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td>내장할 수 없는 실행 기록 저장 (#4385)</td>
-<td>스케줄러의 빌드를 실패, 4.7 스케줄러가 켜져 모든 역사 이벤트가 실패한 곳: 이러한 애플리케이션은 4.8에서 시작되지 않습니다. 각 원인은 <code>SchedulerConfigException</code>에서 자체와 수정을 의미합니다. useExecutionHistory() (이러한, 또는 drop UseExecution History()에서 <code>StdAdoDelegate</code>에서 파생되지 않는 드라이버 delegate는 자신의 저장소을 등록하고, 범위의 저장소 또는 <code>ValidateScopes</code> (싱글턴으로 등록)에서 수신 한 반향을 기록합니다. <code>MaxEntriesPerScheduler = 0</code> 개의 저장소가 내장되어 있습니다. 4.7 배포를 확인하려면 "<code>StdAdoDelegate</code>"또는 "scoped service"에서 파생되지 않은 모든 서류에 "작업 목록"(s)를 통지 할 수 없습니다. 첫 번째 원인은 대쉬보드의와 HTTP API의 역사가 너무 끊어지며 두 번째는 빈번하게</td>
+<td>4.7에서는 스케줄러가 계속 실행되면서 모든 이력 이벤트가 실패했지만 4.8에서는 스케줄러 빌드 단계에서 앱 시작이 차단됩니다. <code>SchedulerConfigException</code>에 원인과 해결책이 표시됩니다. <code>UseExecutionHistory()</code>를 쓸 때 드라이버 델리게이트가 <code>StdAdoDelegate</code>를 상속하지 않는다면 상속하도록 바꾸거나 <code>UseExecutionHistory()</code>를 제거하고 자체 저장소를 등록하세요. <code>ValidateScopes</code> 환경에서 범위 지정 저장소 또는 범위 지정 의존성이 있는 일시적 저장소를 쓴다면 싱글턴으로 등록하세요. <code>MaxEntriesPerScheduler = 0</code>인 경우 저장소를 만들지 않습니다. 4.7 배포 환경에서는 매 실행마다 "Unable to notify <code>JobListener</code>(s) of Job that was executed"가 표시되고 원인이 "does not derive from <code>StdAdoDelegate</code>" 또는 "scoped service"인지 확인하세요. 첫 번째 원인은 대시보드와 HTTP API의 이력 기능도 중단시켰고 두 번째 원인은 이력을 비어 있게 했습니다.</td>
 </tr>
 </tbody></table>
 <h2 id="upgrading-from-4-6-to-4-7">4.6에서 4.7까지 업그레이드</h2>
@@ -1686,7 +1686,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 <td><code>Quartz.Dashboard</code>, <code>init</code>, <code>MisfireHistoryQuery</code>에</td>
 </tr>
 <tr>
-<td>HTTP : 트리거 그룹, 트리거 이름, 실행에 인스턴스 ... / 히스토리 / 오류 및 ... / 히스토리/ 통계; 트리거 그룹, 트리거에 이름 ... / 히스토리</td>
+<td>HTTP에서 <code>GET …/history/executions</code>와 <code>…/history/statistics</code>는 <code>triggerGroup</code>, <code>triggerName</code>, <code>fireInstanceId</code>를 지원하고 <code>…/history/misfires</code>는 <code>triggerGroup</code>, <code>triggerName</code>을 지원합니다.</td>
 <td>4.6 이상 호스트에 의해 무시, <code>HttpExecutionHistoryStore</code> 요청을 거부. <a href="#/quartz-4.x/packages/http-api#filtering-by-job-time-and-result">작업, 시간 및 결과에 의해 필터링</a> 참조</td>
 </tr>
 <tr>
@@ -1947,7 +1947,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 <td>아무것도 설명합니다. <code>AddQuartz</code> 이전에 <code>AddQuartzPersistentStore</code> 호출은 여전히 작동합니다.</td>
 </tr>
 <tr>
-<td><code>AddTrigger</code> 또는 <code>ScheduleJob</code> 등록 또는 스케줄링 파일에 등록을 재 승인하는 시작은 저장된 트리거의 이전FireTimeUtc를 삭제한 영구 저장소에 저장 된 저장 된 저장 장치에 저장됩니다.</td>
+<td>시작 시 <code>AddTrigger</code> 또는 <code>ScheduleJob</code> 등록이나 일정 파일을 영구 저장소에 다시 적용하면 기존 트리거의 <code>PreviousFireTimeUtc</code>가 지워져 다음 <code>context.PreviousFireTimeUtc</code>가 <code>null</code>이 되었습니다.</td>
 <td><code>ScheduleTriggerRelativeToReplacedTrigger</code>이 말한다. <code>RescheduleJob</code> 새로운 트리거와 여전히 <code>null</code>에서 시작</td>
 <td>아무것도. <code>null</code>을 가져 와서 배포 후 첫 번째 실행을 의미하는 작업 : <a href="#/faq#how-does-a-job-know-it-is-running-for-the-first-time">FAQ</a>를 참조하십시오</td>
 </tr>
@@ -2143,7 +2143,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td><code>MisfireHistoryQuery.Reasons</code></td>
-<td><code>init</code>: <code>MisfireReasons</code> 목록; <code>null</code>는 모든 것을, 빈 세트 없음 목록으로 만듭니다. in-memory 역사는 그것을 적용합니다</td>
+<td><code>init</code>: <code>MisfireReason</code> 목록; <code>null</code>는 모든 것을, 빈 세트 없음 목록으로 만듭니다. in-memory 역사는 그것을 적용합니다</td>
 </tr>
 <tr>
 <td><code>MisfireReason.Vetoed</code></td>
@@ -2278,7 +2278,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 <td><code>init</code>에 <code>MisfireHistoryQuery</code>에</td>
 </tr>
 <tr>
-<td>HTTP : <code>jobGroup</code>, <code>jobName</code>, <code>firedFrom</code>, <code>firedBefore</code>, ... /history /executions에 결과; <code>jobGroup</code>, jobname, ... /hi스토리 / 미스 파이어에 대한 이유</td>
+<td>HTTP에서 <code>…/history/executions</code>는 <code>jobGroup</code>, <code>jobName</code>, <code>firedFrom</code>, <code>firedBefore</code>, <code>results</code>를 지원하고 <code>…/history/misfires</code>는 <code>jobGroup</code>, <code>jobName</code>, <code>reasons</code>를 지원합니다.</td>
 <td><a href="#/quartz-4.x/packages/http-api#filtering-by-job-time-and-result">작업, 시간 및 결과에 의해 필터링</a></td>
 </tr>
 <tr>
@@ -2549,7 +2549,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </li>
 <li><p>대시보드의 역사 페이지는 성공의 성공이 성공적이지 않은, 완료되지 않습니다, 열에 이름을 붙여 넣기. Job Detail page's View exec history는 작업의 행만 열리며, 키의 파편에 필터링하는 데 사용됩니다.</p>
 </li>
-<li><p>HTTP API의 misfire listing은 그 이름을 딴지 <code>Vetoed</code> 행을 나타낸다. 그 요청을 읽는 사용자의 클라이언트:</p>
+<li><p>HTTP API의 실행 누락 목록은 <code>reasons</code>로 명시하지 않으면 <code>Vetoed</code> 행을 제외합니다. 자체 클라이언트로 이 행을 읽으려면 다음과 같이 요청하세요.</p>
 <pre data-lang="http"><code>GET /quartz-api/schedulers/QuartzScheduler/history/misfires?reasons=Missed,Overlap,Vetoed</code></pre>
 </li>
 <li><p><code>Quartz.HttpClient</code>은 (<a href="https://github.com/quartznet/quartznet/issues/4017">#4017</a>)를 알 수 없습니다. 4.3은 한쪽에 전체 통화를 실패하고, 알 수없는 이벤트는 이벤트 구독을 종료했습니다. 이제 알 수없는 종류의 프레임이 건너 뛰고 알 수없는 상태는 <code>Unknown</code>를 읽고 알 수없는 상태의 목록 항목이 왼쪽 및 로그 (<code>9202</code>)입니다. <code>JsonException</code>를 던지는 한 번의 읽기, 이제 값을 naming. 테이블은 클라이언트보다 더 새로운 호스트에 있습니다. 페이지는 <code>TotalCount</code>가 말한 것보다 더 적은 항목을 보유 할 수 있습니다. 로그 이름은 어떻게 남았습니다. 몸 구성원은 <code>JsonSerializerOptions</code> 세트 <code>UnmappedMemberHandling.Disallow</code> 때 클라이언트가 건너 뛰지 않습니다. 더 새로운 호스트의 목록을 잡는 경비: <a href="#/quartz-4.x/packages/http-client#a-host-newer-than-the-client">↗ 클라이언트보다 호스트를 더 새로운</a></p>
@@ -2613,7 +2613,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 <li>4.3 클라이언트의 키 세트는 4.4 호스트에 일시 중지, 정통 통화에서 조차 무소한 일시 중지입니다.</li>
 <li>4.3 노드는 <code>JOB_INPUT</code> <code>NULL</code>를 나타낸다. 4.3 호스트는 <code>input</code>을 사용하지 않는다. 다시 <code>input</code> 없이 그 행을 실행을 떼어내다.</li>
 <li>인수에 4.4 노드 실행를 트리거하면 4.3 실행가 발생했습니다. <code>EXECUTING</code>은 이름을 붙인 작업과 함께합니다. 4.3 노드 <code>[DisallowConcurrentExecution]</code> 검사 및 복구는 자신의대로 읽습니다.</li>
-<li>4.3 노드는 <code>3028</code> ("다음에 null을 반환")을 기록할 수 있습니다. 4.4 노드가 그것을 인수로 실행. 그것은 무해합니다: 트리거는 보류되고 그것의 완성품은 그것을 삭제합니다. 4.4 노드는 레이스로 계산하고 아무것도 로그합니다.</li>
+<li>4.4 노드가 일회성 트리거를 확보하면서 바로 실행한 경우 4.3 노드가 경고 <code>3028</code>("returned null on <code>nextFireTime</code>")을 기록할 수 있습니다. 이미 소진된 트리거이며 완료 처리 시 삭제되므로 문제가 없습니다. 4.4 노드는 이를 경합으로 간주해 로그를 남기지 않습니다.</li>
 <li>4.4 대시보드 또는 HTTP 클라이언트는 4.3 호스트에 사용 된 트리거를 스케줄링합니다. <code>NotSupportedException</code>, 아무것도 저장되지 않습니다. 호스트가 업그레이드 될 때까지 두 개의 통화에서 일정 및 일시 중지.</li>
 <li>4.3 노드는 <code>[RetryPolicy]</code>과 <code>UseDefaultRetryPolicy</code>를 무시합니다. 자체의 정책이 없는 트리거는 거기에 실패할 때 다시 시도하지 않습니다.</li>
 <li>4.3 노드는 저장 <code>none</code>을 정책 없이 읽어들여, 그 후 열을 넣을 때 빈을 씁니다. 이는 4.4 노드에 상속합니다. 트리거 <code>RetryPolicy.None</code>를 한 번씩 노드가 4.4에 있습니다.</li>
@@ -2677,7 +2677,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td><code>CronTriggerAttribute.ConfigurationKey</code></td>
-<td>문자열?, <code>init</code>. 키가 <code>IConfiguration</code>에서 설정되면, 값은 표현입니다. 생성자는 fallback입니다. 파쇄하지 않는 값은 스케줄러가 내장되어 있습니다. <a href="#/quartz-4.x/tutorial/declaring-jobs-with-attributes#a-schedule-from-configuration">구성에서 일정</a>을 참조하십시오.</td>
+<td><code>string?</code> 타입의 <code>init</code> 속성입니다. <code>IConfiguration</code>에 키가 있으면 그 값을 표현식으로 사용하고, 없으면 생성자 값을 사용합니다. 해석할 수 없는 값이면 스케줄러를 구성할 때 예외가 발생합니다. <a href="#/quartz-4.x/tutorial/declaring-jobs-with-attributes#a-schedule-from-configuration">↗ 구성에서 일정</a></td>
 </tr>
 <tr>
 <td><code>AddDeclaredJobsFrom&lt;Assembly&gt;()</code>을 생성</td>
@@ -2693,7 +2693,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td><code>QZ0005</code> InvalidSimpleTriggerSchedule</td>
-<td>오류: <code>[SimpleTrigger]</code> 긍정적 인 <code>TimeSpan</code>이 아니라, 또는 <code>-1</code> 아래 반복Count의 간격</td>
+<td>오류 — <code>[SimpleTrigger]</code>의 간격이 양수인 <code>TimeSpan</code>이 아니거나 <code>RepeatCount</code>가 <code>-1</code>보다 작습니다.</td>
 </tr>
 <tr>
 <td><code>IJobExecutionContext.ReportProgress(percent, message)</code></td>
@@ -2977,7 +2977,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </li>
 <li><p><code>OneOffJobOptions.Replacing(name)</code> 세트 <code>OnConflict = Replace</code>, <code>Replace = true</code>하지. <code>Replace</code>는 여전히 <code>true</code>를 읽습니다. 다른 <code>OnConflict</code> 옆에 <code>Replace = true</code>는 <code>ArgumentException</code>을 던졌습니다.</p>
 </li>
-<li><p><code>OnConflict</code>와 함께 한 라이너는 IScheduler를 호출합니다.스케이드, <code>ScheduleJob</code> (trigger, options)이 아닙니다. <code>ScheduleJob</code>에 대 한 두 배의 테스트는 <code>Replacing(name)</code> 한 라이너에 대 한 호출을 참조; <code>ScheduleTrigger</code>를 구성 합니다. 기본적으로 <code>Throw</code>는 항상 호출을합니다.</p>
+<li><p>단축 호출에서 <code>OnConflict</code>가 <code>Throw</code>가 아니면 <code>ScheduleJob(trigger, options)</code> 대신 <code>IScheduler.ScheduleTrigger</code>를 호출합니다. <code>ScheduleJob</code>에 설정한 테스트 대역은 <code>Replacing(name)</code> 호출을 감지하지 못하므로 <code>ScheduleTrigger</code>에 설정하세요. 기본값 <code>Throw</code>에서는 이전과 같은 메서드를 호출합니다.</p>
 </li>
 <li><p><code>TimeProvider</code>을 인수하면 스케줄링 루프가 발생합니다. 그것의 유휴, 전 불 및 대기 대기는 스케줄러의 시계에 타이머, 그래서 <code>FakeTimeProvider.Advance</code> 불은 기화기를 불에 붙입니다. 시계를 고급 테스트하고 변경 (<code>ResumeAll()</code>, 다른 일정)을 신호; 신호는 더 이상 필요하지 않습니다. <a href="#/quartz-4.x/tutorial/testing#controlling-time">제어 시간</a> 참조.</p>
 </li>
@@ -3249,7 +3249,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 <h3 id="conditional-continuations">조건부 오염</h3>
 <p>조건적인 윤곽은 저장소에서 기다리는 트리거, <code>TriggerState.Awaiting</code>에서, 다른 트리거의 실행를 위해 끝냅니다. 실행 <code>ExecutionOutcome</code> 그 후에 그것을 방출 (그것의 <code>ContinuationCondition</code> 이름을 outcome) 또는 그것을 버리는. 그것은 한 번에 정착, 부모의 잠금 및 거래. <a href="#/quartz-4.x/how-tos/job-continuations">Job Continuations</a>는 전체 규칙을 가지고 있습니다 : 방출 및 discard, 삭제 된 부모, 클러스터 복구, 그리고 목록 표시 표시가 무엇인지.</p>
 <ul>
-<li>부모는 <code>TriggerKey</code>, 작업키가 아닙니다.: 윤곽은 1개의 발포를 기다리고, 작업에는 몇몇 트리거가 있을지도 모릅니다.</li>
+<li>상위 항목은 <code>TriggerKey</code>로 식별합니다. 작업 하나에 여러 트리거가 있을 수 있고 후속 작업은 특정 실행 한 건을 기다리므로 <code>JobKey</code>만으로는 식별할 수 없습니다.</li>
 <li>부모는 이미 저장되어야하며, 연속은 <code>ObjectDoesNotExistException</code>로 거부됩니다.</li>
 <li><strong>의향이 없는 실패가 없다.</strong> <code>Failed</code>로 보고되었지만 <code>TriggeredJobCompleteContext.Instruction</code>는 <code>SchedulerInstruction.RetryTrigger</code>이고, 각 저장소은 그 지시에 따라 설정합니다. 체크된 저장은 부모의 첫 번째 실패에 <code>OnSuccess</code> 오염을 쫓아 낼 것입니다.</li>
 <li>재순환 조건 체인 ("밤 작업이 실패 할 때마다 정리를 실행")은 <code>JobChainingJobListener.AddJobChainLink(first, second, condition)</code>, 오염이 아닙니다.</li>
@@ -3372,7 +3372,7 @@ registerDocument("/quartz-4.x/migration-guide", {
 </tr>
 <tr>
 <td>세 가지 역사 경로</td>
-<td>GET .../schedulers/{schedulerName}/history/executions (<code>skip</code>, <code>take</code>, <code>includeTotalCount</code>, <code>schedulerInstanceId</code>, <code>jobContains</code>, 트리아콘테이트), GET .../history/misfires (same, jobContaineds 없이), GET ... /history/miSfires/count?since=.... Per-scheduler 인증. A 4.0 호스트 답변 <code>404</code>, <code>HttpExecutionHistoryStore</code>는 "역사"로 보고</td>
+<td><code>GET …/schedulers/{schedulerName}/history/executions</code>는 <code>skip</code>, <code>take</code>, <code>includeTotalCount</code>, <code>schedulerInstanceId</code>, <code>jobContains</code>, <code>triggerContains</code>를 받습니다. <code>GET …/history/misfires</code>는 이 중 <code>jobContains</code>를 제외한 항목을 받습니다. <code>GET …/history/misfires/count?since=…</code>도 지원합니다. 권한은 스케줄러별로 확인합니다. 4.0 호스트는 <code>404</code>로 응답하며 <code>HttpExecutionHistoryStore</code>는 이를 이력 없음으로 보고합니다.</td>
 </tr>
 <tr>
 <td>와이어의 이벤트 스트림</td>
@@ -3481,7 +3481,7 @@ and 'Quartz, Version=4.0.0.0, Culture=neutral, PublicKeyToken=f6b8c98a402cc8a4'<
 <pre data-lang="diff"><code>- &lt;PackageReference Include="OpenTelemetry.Instrumentation.Quartz" Version="1.*" /&gt;</code></pre>
 <h3 id="quartz-aspire-is-new"><code>Quartz.Aspire</code>이 새로운 설명입니다</h3>
 <p>3.x 대응이 없는 새로운 패키지; 무해한 것은 없습니다.</p>
-<p>Quartz.<a href="https://aspire.dev/">Aspire</a>은 Aspire에 대한 클라이언트 통합입니다. 그것은 지속 가능한 작업 저장소에 Aspire 연결 이름을 회전 : 그 데이터베이스에 대한 드라이버 delegate, 컨테이너의 <code>DbDataSource</code>에서 연결, 스케줄러의 상태 검사, 및 Quartz의 두 개의 원격 측정 신호 <code>ServiceDefaults</code> <code>OpenTelemetry</code> 파이프 라인에 등록.</p>
+<p><a href="https://aspire.dev/"><code>Quartz.Aspire</code></a>은 Aspire에 대한 클라이언트 통합입니다. 그것은 지속 가능한 작업 저장소에 Aspire 연결 이름을 회전 : 그 데이터베이스에 대한 드라이버 delegate, 컨테이너의 <code>DbDataSource</code>에서 연결, 스케줄러의 상태 검사, 및 Quartz의 두 개의 원격 측정 신호 <code>ServiceDefaults</code> <code>OpenTelemetry</code> 파이프 라인에 등록.</p>
 <pre data-lang="csharp"><code>builder.AddQuartzPersistentStore("quartz");
 builder.AddQuartz();</code></pre>
 <p><code>Aspire.*</code> 패키지 의존도가 없습니다 (<code>IHostApplicationBuilder</code>는 전체 계약입니다), 그래서 그것은 일반적인 호스트 애플리케이션에 작동. 호스팅 통합이 없습니다 : <code>AppHost</code>는 데이터베이스 리소스 자체를 선언합니다. <a href="#/quartz-4.x/packages/aspire">Aspire 통합</a> 목록은 <code>Aspire:Quartz</code>에서 읽습니다. Aspire의 런닝 Quartz은 통화가 확장되는 것을 보여줍니다. <a href="#/quartz-4.x/how-tos/aspire">↗ Aspire에서 Quartz 실행하기</a></p>
@@ -3882,7 +3882,7 @@ END</code></pre>
 <li><code>quartz.*</code> 키 Quartz는 등록시 <code>SchedulerConfigException</code>를 던지지지 않습니다. 예를 들어 <code>quartz.jobstore.type</code> (<code>quartz.jobStore.type</code> 용)는 침묵적으로 당신에게 in-memory 가게를 제공합니다.</li>
 <li>키 4.0은 읽는 것은 이름에 의해, 그것의 보충과 더불어 보고됩니다.</li>
 <li><code>quartz.checkConfiguration</code>을 <code>false</code>로 설정하여 키를 자신의 키로 허용하십시오.</li>
-<li><code>IConfiguration</code> 하중 초과는 Quartz이 그들에게 또는 아닙니다 읽는지 여부를 결정하는 섹션를 평평하게 하기 때문에, 검사되지 않습니다.</li>
+<li>섹션을 펼치면 Quartz가 읽지 않는 키도 <code>quartz.*</code> 형식으로 만들어지므로 <code>IConfiguration</code> 오버로드는 검사하지 않습니다.</li>
 </ul>
 <h3 id="a-property-key-without-the-quartz-prefix-is-refused"><code>quartz.</code> 접두사없이 속성 키가 거부됩니다</h3>
 <p><code>services.Configure&lt;QuartzOptions&gt;(…)</code>은 전혀 검사되지 않았습니다. <code>QuartzOptions.Properties</code>는 플랫 <code>quartz.*</code> 키와 <code>QuartzPropertyBridge</code>는 유일한 독자이므로 접두사없이 키는 아무도에 의해 읽지 않고 증상이 없습니다. <code>IValidateOptions&lt;QuartzOptions&gt;</code>는 이제 호스트 시작에 대해 하나가 거부합니다.</p>
@@ -3975,7 +3975,7 @@ END</code></pre>
 -     store.AcceptEnlistedTransactions();
 +     store.ConfigureStore(options =&gt; options.AcceptEnlistedTransactions = true);
   });</code></pre>
-<p>옵션, 키 Quartz.jobStore.acceptEnlistedTransactions 및 섹션 항목 작업 저장소:AcceptEnlistedtransactions는 변경되지 않습니다. <code>UseClustering()</code>는 동사에게 두 가지를 설정하기 때문에: <code>ClusteringOptions</code> 및 <code>UseDbLocks</code>에 사용.</p>
+<p>옵션, <code>quartz.jobStore.acceptEnlistedTransactions</code> 키, <code>JobStore:AcceptEnlistedTransactions</code> 섹션 항목은 그대로입니다. <code>UseClustering()</code>은 <code>ClusteringOptions</code>의 <code>Enabled</code>와 <code>AdoJobStoreOptions</code>의 <code>UseDbLocks</code> 두 가지를 설정하므로 기존 동사를 유지합니다.</p>
 <h3 id="two-names-that-said-the-wrong-thing">잘못된 것을 말했다 두 이름</h3>
 <table>
 <thead>
@@ -4198,7 +4198,7 @@ END</code></pre>
 +     store.ConfigureStore(options =&gt; options.StoreJobDataAsStrings = true);
   });</code></pre>
 <p>다른 데이터베이스가 다른 이름 아래 등록 된 일정은, 각각의 자신의 서비스.</p>
-<h3 id="the-quartz-config-file-is-no-longer-read">Quartz.config 파일이 더 이상 읽지 않습니다</h3>
+<h3 id="the-quartz-config-file-is-no-longer-read">더 이상 <code>quartz.config</code> 파일을 읽지 않음</h3>
 <p>디스크에서 아무런 부하가 없습니다. <code>quartz.config</code> 환경 변수에 의해 지명 된 애플리케이션에 대한 <code>quartz.config</code> 파일 및 배에 사용되는 내장 된 복사 Quartz은 모든 무시됩니다. <code>QuartzSchedulerBuilder.UseProperties</code>로 전달된 속성을 가진 스케줄러를 구성하고, <code>AddQuartz</code>로 전달된 <code>IConfiguration</code> 섹션 또는 코드.</p>
 <p>3 값은 임베디드 파일 공급 (<code>quartz.scheduler.instanceName</code>, <code>quartz.threadPool.threadCount</code>, <code>quartz.jobStore.misfireThreshold</code>)은 더 이상 기본이 없습니다. 이전과 새로운 값으로 변경된 기본이 표시됩니다. <code>StdSchedulerFactory.Initialize()</code>만 파일을 읽습니다. <code>StdSchedulerFactory</code>를 봅니다. 값을 명시적으로 설정하면 오래된 것을 원한다. <a href="#/quartz-4.x/migration-guide#defaults-that-changed">↗ 변경된 기본값</a> <a href="#/quartz-4.x/migration-guide#stdschedulerfactory-is-gone">↗ StdSchedulerFactory이 사라집니다</a></p>
 <p>ADO.NET 드라이버 Quartz를 설명하려면 메타데이터가 없습니다. 아래 코드-첫 번째 양식을 사용하십시오. <code>quartz.dbprovider.*</code> 키는 <code>IConfiguration</code> 또는 <code>NameValueCollection</code>을 통해 여전히 작동합니다.</p>
@@ -4435,7 +4435,7 @@ services.AddQuartz(/* ... */);</code></pre>
 <p><code>UseProperties</code>은 동일한 번역기를 사용하므로 모든 키는 <code>quartz.checkConfiguration</code> 체크를 포함한 모든 키가 놓은 키를 거부합니다. 코드에서 작성된 구성은 주문에 있는 속성을 통해 이깁니다: 속성 파생된 옵션은 먼저 적용되며, 속성 이름은 <code>AddQuartz</code>로 등록됩니다. (옵션은 최후의 윈, 등록 첫 번째 윈, 등록).</p>
 <p><code>Initialize()</code>에서 살았던 두 가지 행동은 사라진다 :</p>
 <ul>
-<li>Quartz.* 환경 가변 오버레이. 새로운 StdSchedulerFactory()는 모든 Quartz.* 환경 변수를 읽습니다. 아무것도 없습니다. <code>AddEnvironmentVariables()</code>와 <code>IConfiguration</code>을 사용하여 <code>AddQuartz</code>에 섹션을 통과하거나 <code>UseProperties</code>를 손으로 <code>NameValueCollection</code>에 평평하게하십시오.</li>
+<li><code>quartz.*</code> 환경 변수 덮어쓰기 기능이 제거되었습니다. 이전에는 <code>new StdSchedulerFactory()</code>가 모든 <code>quartz.*</code> 환경 변수를 읽었습니다. 이제 <code>IConfiguration</code>과 <code>AddEnvironmentVariables()</code>를 사용해 섹션을 <code>AddQuartz</code>에 전달하거나, 평탄화한 설정을 <code>NameValueCollection</code>에 담아 <code>UseProperties</code>에 전달하세요.</li>
 <li>임베디드 <code>quartz.config</code> 디폴트 (<code>instanceName = DefaultQuartzScheduler</code>, <code>threadCount = 10</code>, <code>misfireThreshold = 60000</code>). 속성이 없는 빌더는 typed defaults를 사용하며, <a href="#/quartz-4.x/migration-guide#defaults-that-changed">변경된 기본값</a>을 참조합니다. 그 값이 정해져야 한다. <code>new StdSchedulerFactory(properties)</code> 파일을 읽지 못했습니다.</li>
 </ul>
 <p><code>IsSupportedConfigurationKey</code>는 사라지므로 더 이상 공장에서 하위 클래스로 키가 허용 할 수 없습니다. <code>quartz.checkConfiguration</code>를 <code>false</code>로 설정하십시오.</p>
@@ -4473,7 +4473,7 @@ services.AddQuartz(/* ... */);</code></pre>
 <tr>
 <td><code>PropertySchedulerThreadName</code></td>
 <td><code>quartz.scheduler.threadName</code></td>
-<td>아무것도; 키가 거부되지 않습니다. 스케줄링 루프는 작업, 스레드가 아닙니다.</td>
+<td>대체 설정은 없습니다. 이 키는 지정하면 거부됩니다. 스케줄링 루프는 <code>Thread</code>에서 <code>Task</code>로 변경되었습니다.</td>
 </tr>
 <tr>
 <td><code>PropertySchedulerBatchTimeWindow</code></td>
@@ -4703,7 +4703,7 @@ services.AddQuartz(/* ... */);</code></pre>
 <tr>
 <td><code>PropertiesFile</code></td>
 <td><code>quartz.config</code></td>
-<td>디스크에서 아무것도 읽지 않습니다; 더 이상 읽지 않은 Quartz.config 파일을 볼 <a href="#/quartz-4.x/migration-guide#the-quartz-config-file-is-no-longer-read">↗ Quartz.config 파일이 더 이상 읽지 않습니다</a></td>
+<td>디스크에서 파일을 읽지 않습니다. <code>quartz.config</code> 변경 사항을 참고하세요. <a href="#/quartz-4.x/migration-guide#the-quartz-config-file-is-no-longer-read">↗ Quartz.config 파일이 더 이상 읽지 않습니다</a></td>
 </tr>
 <tr>
 <td><code>PropertySchedulerName</code></td>
@@ -4746,7 +4746,7 @@ services.AddQuartz(/* ... */);</code></pre>
 </tr>
 <tr>
 <td><code>Dispose()</code>, <code>Dispose(bool)</code></td>
-<td><code>StandaloneSchedulerFactory</code>를 빌드() 반환합니다. 컨테이너를 소유하고 <code>IDisposable</code> 및 <code>IAsyncDisposable</code>을 구현합니다.</td>
+<td><code>Build()</code>가 반환하는 <code>StandaloneSchedulerFactory</code>를 해제하세요. 이 객체는 자체 컨테이너를 소유하며 <code>IDisposable</code>과 <code>IAsyncDisposable</code>을 구현합니다.</td>
 </tr>
 <tr>
 <td><code>GetSchedulerRepository()</code></td>
@@ -5412,7 +5412,7 @@ ValueTask&lt;DateTimeOffset&gt; ScheduleJob(IJobDetail jobDetail, ITrigger trigg
 + ITrigger trigger = TriggerBuilder.Create(scheduler.TimeProvider)
 +     .StartAt(scheduler.TimeProvider.GetUtcNow().AddMinutes(10))
 +     .Build();</code></pre>
-<p>작업은 <code>context.Scheduler.TimeProvider</code>로 읽습니다. 원위 스케줄Job&lt;TJob, TInput&gt;는 <code>TimeSpan</code> 형태로 사용하며, 트리거를 위해 사용되었습니다.</p>
+<p>자신을 다시 예약하는 작업에서는 <code>context.Scheduler.TimeProvider</code>로 읽습니다. 아래의 <code>ScheduleJob&lt;TJob, TInput&gt;</code> 단일 호출 오버로드는 <code>TimeSpan</code>을 받는 형태와 트리거를 만들 때 이 값을 사용합니다.</p>
 <h2 id="a-typed-job-can-be-scheduled-in-one-call">입력된 작업이 한 호출에서 예약 될 수 있습니다</h2>
 <p>새로운 4.0, 입력 입력에 건물: 두 <code>IScheduler</code> 확장 방법 일정 한 번의 서류의 작업과 함께 페이로드와 시간. <a href="#/quartz-4.x/migration-guide#a-job-can-take-a-typed-input">↗ 입력된 입력을 취할 수 있는 작업 설명</a></p>
 <pre data-lang="csharp"><code>ValueTask&lt;ScheduledOneOffJob&gt; ScheduleJob&lt;TJob, TInput&gt;(this IScheduler scheduler, TInput input, DateTimeOffset at,
@@ -5865,7 +5865,7 @@ public enum SchedulerOrigin { Container, Runtime }</code></pre>
 </tr>
 </tbody></table>
 <ul>
-<li>상태 및 스케줄러에서 <code>null</code>을 처리합니다. 스케줄러만 나열하려면 상태에 필터링하십시오.</li>
+<li><code>status</code>와 <code>schedulerInstanceId</code>가 <code>null</code>인 경우를 처리하세요. 실행 중인 스케줄러만 보려면 <code>status</code>로 필터링하세요.</li>
 <li>스케줄러의 자신의 경로는 여전히 저장소를 통해 해결, 그래서 <code>GET /schedulers/{name}</code> 답변 <code>404</code> 등록 아무것도 내장.</li>
 <li><code>Quartz.Dashboard</code>: <code>SchedulerHeaderDto.Status</code> 및 <code>SchedulerInstanceId</code>는 무효이며 <code>Origin</code> 및 <code>IsCreated</code>를 얻고 있습니다. <code>SchedulerDetailDto</code>는 <code>SchedulerMetadata</code> 필드 <code>Clustered</code>, <code>Persistent</code>, <code>JobStoreTypeName</code>, <code>ThreadPoolTypeName</code>, <code>ThreadPoolSize</code>, <code>RunningSince</code>, <code>JobsExecuted</code> 및 <code>Version</code>를 얻었다. <code>IQuartzApiClient</code>이 대신할 수 있기 때문에 두 가지 유형이 공개됩니다. 자신의 구현은 새로운 구성원을 채우해야 합니다.</li>
 </ul>
@@ -5903,7 +5903,7 @@ services.ConfigureAllQuartzSchedulers(q =&gt;
 <ul>
 <li><strong>주문은 사정이 아닙니다.</strong> 이미 등록 된 스케줄러는 통화로 구성되며, 나중에 자신의 <code>AddQuartz</code>에 의해 하나씩. 그래서 라이브러리는 애플리케이션의 순서를 알 수없는 모든 스케줄러에 추가 할 수 있습니다.</li>
 <li>delegate는 스케줄러당 빌더를 얻고, 그 등록은 스케줄러의 서비스 키 아래에서 이동하여 <code>AddQuartz(name, q =&gt; …)</code>을 작성한 경우입니다. 플러그인 또는 리스너는 이 방법을 추가 한 스케줄러 당 한 인스턴스, 그 스케줄러의 이름을 초기화.</li>
-<li>각 스케줄러의 콜백이 끝난 후 실행됩니다. 등록은 첫 번째 윈이므로, 작업 저장소 또는 스레드 풀 스케줄러가 유지됩니다. 옵션은 마지막으로-wins이므로, <code>ConfigureAll&lt;TOptions&gt;</code>가 이름을 지정하는 구성으로 단일 스케줄러에 1 세트를 덮습니다.</li>
+<li>각 스케줄러의 콜백이 끝난 뒤 실행됩니다. 등록은 먼저 지정한 값이 우선이므로 스케줄러가 선택한 작업 저장소와 스레드 풀은 유지됩니다. 옵션은 마지막 설정이 우선하므로 <code>ConfigureAll&lt;TOptions&gt;</code>가 이름을 지정한 <code>Configure</code>를 덮어쓰듯 여기서 지정한 값이 개별 스케줄러의 설정을 덮어씁니다.</li>
 <li><code>AddQuartzHttpClient</code>의 원격 스케줄러가 건너뛰고 있습니다. 스케줄러가 등록되지 않은 상태에서 호출하면 오류가 없습니다.</li>
 </ul>
 <p><code>AddQuartzDashboard()</code>은 라이브 일레븐스와 역사 플러그인을 설치하기 위해 사용하므로 <code>AddQuartz("acme", …)</code>에 등록 된 스케줄러는 이제 팝업 라이브 뷰와 실행 기록을 가지고 있습니다.</p>
@@ -6343,7 +6343,7 @@ public FileScanJob(TimeProvider? timeProvider = null);</code></pre>
       .Build();</code></pre>
 <ul>
 <li>저장된 데이터는 변경되지 않습니다. 확장자는 동일한 키와 <code>FromJobData</code>을 읽습니다. 그래서 3.x가 <code>StoreJobDataAsStrings</code>의 문자열 값을 포함하여 동일한 작업을 읽습니다.</li>
-<li>키-by-key 구성은 여전히 작동합니다. <code>SEARCH_PATTERN</code> 및 <code>INCLUDE_SUB_DIRECTORIES</code>, 이전에 문서화 된 내부 consts는 공공 consts입니다.</li>
+<li>키별 설정은 계속 작동합니다. 문서에 없던 <code>internal const</code>인 <code>SEARCH_PATTERN</code>과 <code>INCLUDE_SUB_DIRECTORIES</code>가 <code>public const</code>로 변경되었습니다.</li>
 <li><code>MinimumUpdateAge</code>은 옵션의 <code>TimeSpan</code>이며, 이전의지도에서 밀리 초 카운트입니다.</li>
 <li>확장은 구성기에 일반적입니다. <code>JobBuilder&lt;TJob&gt;</code> 체인은 여전히 <code>Build()</code> 및 <code>AddJob</code>의 <code>IJobConfigurator&lt;TJob&gt;</code>에 종료되어 자체 회원을 체인으로합니다.</li>
 </ul>
@@ -6511,12 +6511,12 @@ LogProvider.SetLogProvider(loggerFactory);</code></pre>
 <p>레벨과 메시지 템플릿은 3.x에서 다르게 변경되지 않습니다. 예외:</p>
 <ul>
 <li>클러스터 복구 카운트. <code>JobStoreSupport.LogWarnIfNonZero</code>의 여섯 메시지는 0 때 비 호 및 디버그 정보를 기록. 그들은 이제 비 호 조사에 대해만 제기 된 경고 이벤트입니다.</li>
-<li><strong>4개의 typos 조정.</strong> <code>Removed {Count} 'complete' triggers.</code>은 이중 공간을 잃었습니다. <code>complete triggers(s)</code>는 <code>complete trigger(s)</code>가되었습니다. <code>Found {TriggerGroupDeleteCount}delete trigger group commands.</code>는 공간을 얻었으며 "아직이 이미 존재" 메시지가 하나에 두 배로 쌓아 서로 단일 공간에서 하나의 이벤트입니다. 이 텍스트에 일치 하는 쿼리를 업데이트 합니다.</li>
+<li>오타 네 곳을 수정했습니다. <code>Removed  {Count} 'complete' triggers.</code>에서 중복 공백을 제거하고 <code>complete triggers(s)</code>를 <code>complete trigger(s)</code>로 바꿨습니다. <code>Found {TriggerGroupDeleteCount}delete trigger group commands.</code>에는 빠진 공백을 넣었습니다. "trigger already exists" 메시지는 공백 수가 다른 두 형태를 단일 공백을 쓰는 이벤트 하나로 통합했습니다. 해당 문자열과 일치하는 항목을 찾는 쿼리를 수정하세요.</li>
 <li><strong>NativeJob 출력.</strong> 각 선은 <code>stdout</code> 또는 <code>stderr</code>를 붙들고 <code>Type</code>와 더불어 1개의 템플렛, <code>{Type}&gt;{Line}</code>를 통해서 갔습니다. 스트림 당 하나의 이벤트가 있습니다: <code>stdout&gt;{Line}</code> 정보 (7201) 및 <code>stderr&gt;{Line}</code> 경고 (7202). 렌더링 된 텍스트와 레벨은 변경되지 않습니다. <code>Type</code>를 색인 한 구조 된 싱크는 ID에 필터해야 합니다.</li>
 <li><strong>역사 플러그인.</strong> <code>LoggingJobHistoryPlugin</code> 및 <code>LoggingTriggerHistoryPlugin</code> 형식의 <code>{0}</code>- 스타일 템플릿 (<code>JobSuccessMessage</code> 및 그 siblings) 전에, 그리고 그 템플릿이 <code>{Message}</code> 인 이벤트를 통해 결과를 로그. 렌더링 된 텍스트는 변경되지 않으며 각 발생률은 id가 있습니다. 작업 플러그인의 경우 6000-6003, 트리거 플러그인의 6010-6012. <code>StructuredLoggingJobHistoryPlugin</code> 및 <code>StructuredLoggingTriggerHistoryPlugin</code>은 일반 <code>ILogger</code> 통화를 유지하고 템플릿이 캡처 할 구조화 된 싱크에 대한 위주인을 명명 한 이후로 이벤트 아이가 없습니다.</li>
 </ul>
 <h3 id="each-scheduling-path-logs-under-its-own-category">각 스케줄링 경로는 자신의 범주에 로그</h3>
-<p>작업 및 트리거는 스케줄링 파일, JSON 스케줄링 파일 또는 <code>AddJob</code>/<code>AddTrigger</code> in <code>AddQuartz</code>에 선언되어 <code>Quartz.Xml.XmlSchedulingDataProcessor</code>에 로그를 사용했습니다. <code>ContainerConfigurationProcessor</code> 및 JsonSchedulingdataProcessor는 로그에 전달되었습니다. 각 경로는 이제 자신의 범주에 로그:</p>
+<p>기존에는 <code>ContainerConfigurationProcessor</code>와 <code>JsonSchedulingDataProcessor</code>가 같은 로거를 전달하여 일정 파일, JSON 일정 파일, <code>AddQuartz</code>의 <code>AddJob</code>/<code>AddTrigger</code>로 선언한 작업과 트리거가 모두 <code>Quartz.Xml.XmlSchedulingDataProcessor</code>로 기록됐습니다. 이제 각 경로에 자체 로그 범주가 있습니다.</p>
 <table>
 <thead>
 <tr>
@@ -6750,7 +6750,7 @@ LogProvider.SetLogProvider(loggerFactory);</code></pre>
 <li>모든 측정은 <code>quartz.scheduler.name</code> 태그이므로 여러 스케줄러가 하나의 프로세스에 분리 된 시리즈가 있습니다. 총 하나가있을 때 스케줄러 당 한 개. 모든 것을 가로 질러내는 쿼리는 이제 Prometheus에서 <code>sum without (quartz_scheduler_name)</code>와 같은 말을해야 합니다. 값은 작은 고정된 스케줄러 이름입니다.</li>
 <li>클러스터 노드가 하나의 스케줄러 이름을 공유했기 때문에 <code>quartz.scheduler.id</code>과 함께 합니다. 느린 노드, 멈춤나사, 또는 느린 체크 인 쇼와 함께 추적하지. 노드당 1개의 시리즈입니다. 값은 클러스터의 인스턴스 ids입니다.</li>
 <li>계측기는 컨테이너의 <code>IMeterFactory</code>을 통해 생성되며, 모든 일반 호스트 애플리케이션이 있습니다. 미터는 모든 컨테이너에 의해 공유 된 프로세스 전체 정적이었다; 각 컨테이너는 이제 <code>MetricCollector</code> (<code>Microsoft.Extensions.Diagnostics.Testing</code>)에서 그들을 볼 수 있도록 자신의 자신의에 게시. 미터의 이름은 변하지 않고 <code>AddMetrics()</code> Quartz이 전과 같이 미터를 직접 만듭니다. Quartz은 <code>AddMetrics()</code>와 <code>AddQuartz</code>의 순서 무엇이든, 그것의 자신의 <code>IMeterFactory</code>를 등록하지 않습니다, 그래서 신청의, 결코 방해하지 않습니다.</li>
-<li><strong>quartz.job.execution.active는 위 아래로 카운터입니다.</strong> 카운터는 단색이므로 수출자는 그 decrements와 "작업 실행"전세를 떨어뜨릴 수 있습니다. 비-monotonic 시리즈의 대시보드와 경고를 다시 작성합니다. <code>IsMonotonic = false</code>와 함께 Prometheus의 게이지입니다.</li>
+<li><code>quartz.job.execution.active</code>는 증감하는 카운터입니다. <code>Counter</code>는 단조 증가하므로 내보내기 도구가 감소분을 무시하면 실행 중인 작업 수가 그래프에서 계속 증가할 수 있습니다. 대시보드와 경보에는 비단조 시계열을 사용하세요. <code>OpenTelemetry</code> SDK에서는 <code>IsMonotonic = false</code>인 <code>Sum</code>, Prometheus에서는 게이지를 사용합니다.</li>
 <li><code>scheduling.quartz.exception_type</code>은 이제 <code>error.type</code>이고, 그 외의 이름을 지어 봅니다. 3.x에서 태그가 오류 카운터에 도달하지 않고, 그 값은 <code>JobExecutionException</code> 작업 실행 쉘은 모든 실패를 포장했다. 이제 <code>InvalidOperationException</code> 보고서 <code>System.InvalidOperationException</code>, <code>JobExecutionException</code> -&gt; <code>JobExecutionProcessException</code> -&gt; 원인 체인; <code>JobExecutionException</code> 자체 보고서 <code>Quartz.JobExecutionException</code>을 던지는 작업. 이 값은 완전히 qualified 유형 이름만, cardinality를 지키기 위해 경계. <code>scheduling.quartz.exception_type</code>에 쿼리 또는 경고를 씁니다. <code>JobExecutionException</code>가 예상 한 것 중 하나는 thrown 유형을 참조하십시오.</li>
 <li><code>error.type</code>은 <code>quartz.job.execution.duration</code>에, <code>quartz.job.execution.active</code>에, 그의 증가 및 decrement는 시리즈에 동일한 속성을 0로 돌려야한다.</li>
 <li>vetoed 실행는 실행되지 않으며 악기가 나타나지 않습니다. Vetoes는 <code>Quartz.Job.Veto</code> 스팬으로 추적합니다.</li>
@@ -6787,7 +6787,7 @@ of its own has to be serialized by the job and stored as a string.</code></pre>
 <li><code>AddJsonTypeInfoResolver</code>과 함께 한 유형의 트리밍 또는 네이티브 AOT 출판이 필요하면됩니다. 다른 것과 같이 쓰여져서 문자열 맵으로 다시 읽습니다. 저장 형식은 어떤 객체를 제공합니다.</li>
 <li>HTTP API는 작업 데이터 맵 변환기를 공유하므로 체크는 저장, <code>RAMJobStore</code> 포함 된 모든 것을 적용합니다. 이러한 작업의 <code>GET</code>는 위의 메시지와 실패합니다. 서버가 payload <code>Quartz.HttpClient</code>를 보내지 못하면됩니다. <code>AddTypeInfoResolver</code>는 두 끝을 고쳤습니다.</li>
 </ul>
-<p>Newtonsoft는 동일한 선언에 대해 확인 된 동일한 세트를 거부하므로 serializers는 동일한 값을 허용합니다. Json.NET은 {"$type":"System.<code>TimeZoneInfo</code>, ...","Id":"Tokyo Standard Time", ...}으로 썼고 다시 읽을 수 없습니다. 메시지의 치료법 만 다릅니다.</p>
+<p>Newtonsoft도 같은 선언을 기준으로 동일한 타입 집합을 거부하므로 두 직렬화 도구가 허용하는 값은 같습니다. 여기에는 <code>Json.NET</code>이 <code>{"$type":"System.TimeZoneInfo, …","Id":"Tokyo Standard Time", …}</code>로 기록하고 다시 읽지 못했던 <code>TimeZoneInfo</code>도 포함됩니다. 메시지에 표시되는 해결 방법만 다릅니다.</p>
 <pre data-lang="text"><code>Job data entry 'zone' holds a System.TimeZoneInfo, which Quartz's JSON format cannot read back. … or a
 type the application declares through NewtonsoftJsonSerializerRegistry.AddJobDataValueType. …</code></pre>
 <p><code>AddJobDataValueType&lt;T&gt;()</code>은 <code>AddTypeInfoResolver</code>에 이 패키지의 대응입니다. 유형이 다시 읽는 기록 만 기록합니다.</p>
@@ -6885,11 +6885,11 @@ var serializer = new SystemTextJsonObjectSerializer(registry);</code></pre>
 </tr>
 <tr>
 <td><code>Quartz.Converters.NameValueCollectionConverter</code></td>
-<td>내부; serializer는 시스템.Text.Json 패키지로 그것을, 항상 가지고 있습니다 등록합니다</td>
+<td>internal로 변경되었습니다. 기존 <code>System.Text.Json</code> 패키지와 마찬가지로 직렬화 도구가 직접 등록합니다.</td>
 </tr>
 </tbody></table>
 <p>4.x에서 코어 패키지는 <code>Quartz.Serialization.SystemTextJson.Triggers</code>을 소유하고, 네임스페이스는 오래된 것. <code>UseNewtonsoftJsonSerializer</code> 자체는 변하지 않습니다; <code>using</code>이 유형 변경을 남는 만.</p>
-<p>add<code>CalendarSerializer&lt;TCalendar&gt;</code>는 트리거 측과 같은 <code>ICalendar</code>에, 그리고 둘 다 포장에서 <code>ICalendar</code>Sdenizer 대신에 CalendarSerializer&lt;Calendar&gt;를 가지고 갑니다, 그래서 달력 유형 및 그것의 serializer는 동의해야 합니다:</p>
+<p><code>AddCalendarSerializer&lt;TCalendar&gt;</code>에는 트리거와 마찬가지로 <code>ICalendar</code> 제약 조건이 있습니다. 두 패키지 모두 <code>ICalendarSerializer</code> 대신 <code>CalendarSerializer&lt;TCalendar&gt;</code>를 받으므로 캘린더와 직렬화 도구의 타입이 일치해야 합니다.</p>
 <pre data-lang="diff"><code>- // compiled fine, then threw InvalidCastException on the first calendar that round-tripped
 - json.AddCalendarSerializer&lt;HolidayCalendar&gt;(new AnnualCalendarSerializer());
 + json.AddCalendarSerializer(new HolidayCalendarSerializer());   // TCalendar is inferred</code></pre>
@@ -6984,7 +6984,7 @@ protected void AddCommandParameter(DbCommand command, string paramName, object? 
 <li><code>LoggingJobHistoryPlugin</code> 및 <code>LoggingTriggerHistoryPlugin</code>는 보호 <code>IsInfoEnabled</code> / <code>IsWarnEnabled</code> / <code>WriteInfo</code> / <code>WriteWarning</code> 후크를 잃었습니다. <code>ILogger</code>을 <code>(ILogger&lt;T&gt;, TimeProvider)</code> 생성기에 전달하십시오.</li>
 </ul>
 <h3 id="the-shipped-implementations-are-sealed">배송된 구현이 밀봉됩니다</h3>
-<p>이 공석은 <code>virtual</code> 회원으로 3.x:</p>
+<p>3.x에서는 다음 타입이 <code>virtual</code> 멤버가 있는 <code>public class</code>였습니다.</p>
 <table>
 <thead>
 <tr>
@@ -7010,7 +7010,7 @@ protected void AddCommandParameter(DbCommand command, string paramName, object? 
 </tr>
 </tbody></table>
 <p><strong>5 *TriggerImpl 유형은 열려 있습니다.</strong> <code>TriggerBase</code> 또는 <code>HasAdditionalProperties</code>의 모든 사용자 정의 트리거 파생물은 <code>TriggerBase</code>에 <code>virtual</code>이며, 그 트리거의 내장 JSON serializer에서 파생 된 serializer와 결합됩니다. 그 serializers는 둘 다 포장에서 대중 적이고 unsealed, 그래서 subclass는 <code>base.SerializeFields</code>/<code>base.DeserializeFields</code>를 저장한 모양을 지키는. <code>CalendarIntervalTriggerImpl</code>, <code>DailyTimeIntervalTriggerImpl</code> 및 <code>RecurrenceTriggerImpl</code>는 4.x의 개발 중에 밀봉되었으며이를 위해 다시 열었습니다. <a href="#/quartz-4.x/migration-guide#other-breaking-changes">다른 Breaking Changes</a>를 참조하십시오.</p>
-<p><code>JobChainingJobListener</code>은 <code>Quartz.Listener.JobListenerSupport</code>가 사라지기 때문에 <code>IJobListener</code>를 직접 구현합니다. <code>Name</code>와 <code>JobWasExecuted</code>는 더 이상 과도합니다. <code>IJobListener</code>를 사용하여 서브 클래스를 교체하여 한 번이나 앞으로 나옵니다.</p>
+<p><code>Quartz.Listener.JobListenerSupport</code>가 제거되어 <code>JobChainingJobListener</code>가 <code>IJobListener</code>를 직접 구현합니다. 따라서 <code>Name</code>과 <code>JobWasExecuted</code>는 더 이상 <code>override</code> 멤버가 아닙니다. 하위 클래스를 만드는 대신 해당 객체를 보관하고 호출을 전달하는 <code>IJobListener</code>를 구현하세요.</p>
 <p><code>RAMJobStore</code>은 너무 밀봉되어 교체 솔기; <code>RAMJobStore</code>이 밀봉됩니다. <a href="#/quartz-4.x/migration-guide#ramjobstore-is-sealed">↗ RAMJobStore이 밀봉됩니다</a></p>
 <h2 id="triggerbase-property-removals"><code>TriggerBase</code> 속성 제거</h2>
 <p><code>AbstractTrigger</code>은 <strong>TriggerBase</strong>를 이름을 변경합니다. 그것은 초록색이므로 구성이나 JSON <code>$type</code> 값으로 나타나지 않습니다. 기본 목록과 recompile을 업데이트하십시오. <code>BinaryFormatter</code> 페이로드는 개인 기본 클래스 필드 <code>AbstractTrigger+field</code>를 지명하므로 3.x <code>BLOB_TRIGGERS</code> 페이로드는 호환성 패키지로 4.x에 읽을 수 없습니다. 3.x에 바이너리 마이그레이션의 일부가 권장되는 경로. 바이너리 serialization에서 마이그레이션을 참조하십시오. <a href="#/quartz-4.x/packages/json-serialization#migrating-from-binary-serialization">↗ 바이너리 직렬화에서 마이그레이션</a></p>
@@ -7206,7 +7206,7 @@ protected void AddCommandParameter(DbCommand command, string paramName, object? 
 <li><code>…FromString</code> 변형은 필요하지 않습니다. 액세스자는 <code>StoreJobDataAsStrings</code> 및 <code>PutAsString</code> 저장으로 문자열로 저장 된 값을 구합니다.</li>
 <li><code>GetNullableGuidValue</code>는 <code>null</code>를 반환합니다. 둘 다 복부와 <code>Guid</code>가 아닌 경우; <code>TryGet&lt;Guid&gt;</code>는 그(것)들을 떨어져 말합니다.</li>
 </ul>
-<p><code>PutAsString</code>의 eleven 하중은 T : IFormattable, <code>bool</code>, <code>char</code>, <code>DateTime</code>, <code>DateTime</code>set, <code>DateOnly</code>, <code>TimeOnly</code>, <code>Guid</code> 및 <code>TimeSpan</code>의 명시적 하중을 가진 하나의 일반 PutAsStling&lt;T&gt;(string key, T value)입니다. 해당 이용 후기에 달린 코멘트가 없습니다.</p>
+<p><code>PutAsString</code>의 오버로드 11개가 제네릭 메서드 <code>PutAsString&lt;T&gt;(string key, T value) where T : IFormattable</code> 하나와 <code>bool</code>, <code>char</code>, <code>DateTime</code>, <code>DateTimeOffset</code>, <code>DateOnly</code>, <code>TimeOnly</code>, <code>Guid</code>, <code>TimeSpan</code>용 명시적 오버로드로 통합되었습니다. 다음 두 경우를 제외하면 호출 코드는 그대로입니다.</p>
 <h3 id="one-accessor-per-type-for-the-types-job-data-is-made-of">유형별 1개의 접속자, 유형별 작업 데이터가 만들어져 있습니다</h3>
 <p><code>Get&lt;T&gt;</code>, <code>TryGet&lt;T&gt;</code> 및 <code>GetValueOrDefault&lt;T&gt;</code> coerce, 이름의 accessors ' 규칙에 의해: 저장 유형은, 그 후에 각 유형 <code>PutAsString</code>의 invariant 끈 모양, 이름 (case-insensitively)에 의해 enum, 및 다른 어떤 저장 유형든지를 위한 <code>Convert</code>를 쓴다. Quartz 문자열 형식이 없는 타입은, 자신의 옵션 클래스와 같은 일반 타입의 테스트입니다. 4.0의 미리보기는 유형 테스트 만 있었고 <code>Get&lt;Guid&gt;</code>는 <code>PutAsString</code> 값에 실패했습니다. <code>GetGuid</code> 패딩.</p>
 <p>미리보기의 희소한 이름의 accessors (모든 수신기 당 33)는 일반적인 형태로 대체됩니다:</p>
@@ -7253,7 +7253,7 @@ protected void AddCommandParameter(DbCommand command, string paramName, object? 
 <p><code>JobDataMap</code>과 <code>SchedulerContext</code> 모두에 이름 접근자 유지: <code>GetInt</code>, <code>GetLong</code>, <code>GetFloat</code>, <code>GetDouble</code>, <code>GetBoolean</code>, <code>GetString</code> 및 <code>GetDateTimeOffset</code>, <code>TryGet…</code> 트윈, 세 가지 일반적인 리더와 함께 각각. 즉, 33 대신 수신기 당 17 명의 회원이며 <code>StoreJobDataAsStrings = true</code> 아래를 포함한 모든 것이 여전히 읽기 쉬워졌습니다.</p>
 <p><code>Get&lt;T&gt;</code>은 <code>KeyNotFoundException</code>를 입력하지 않을 때 키로 나타낸다. <code>InvalidCastException</code>는 키로 나타날 때 저장된 유형과 요청한 유형이 <code>T</code>로 읽을 수 없을 때이다. <code>TryGet&lt;T&gt;</code>는 <code>false</code>을 반환합니다. <code>GetValueOrDefault&lt;T&gt;(key, defaultValue)</code>은 fallback을 반환합니다.</p>
 <blockquote class="warn">
-<p><code>GetValueOrDefault&lt;T&gt;</code>와 <code>TryGet&lt;T&gt;</code>는 문자열에 대한 답변을 변경했습니다. map.GetValueOrdefault("retries", <code>-1</code>)는 미리보기에 <code>-1</code>을 유지하고 4.0에서 <code>42</code>을 반환하고, <code>TryGet&lt;int&gt;</code>는 <code>false</code>보다 <code>true</code>를 반환합니다. 구 행동을 사용하여 "문자로 저장" <code>map.TryGet("key", out string _)</code>를 필요로 합니다.</p>
+<p>주의 — 문자열에 대한 <code>GetValueOrDefault&lt;T&gt;</code>와 <code>TryGet&lt;T&gt;</code>의 결과가 달라졌습니다. 이제 타입을 변환합니다. <code>"42"</code>가 저장된 항목에 <code>map.GetValueOrDefault("retries", -1)</code>을 호출하면 미리 보기 버전에서는 <code>-1</code>을 반환했지만 4.0에서는 <code>42</code>를 반환합니다. <code>TryGet&lt;int&gt;</code>도 <code>false</code> 대신 <code>true</code>를 반환합니다. 문자열로 저장되었는지 확인하려면 <code>map.TryGet("key", out string _)</code>를 사용하세요.</p>
 </blockquote>
 <h3 id="putasstring-writes-round-trip-formats-now"><code>PutAsString</code>이 지금 라운드 스트립 형식을 작성합니다</h3>
 <p><code>PutAsString(key, dateTimeOffset)</code>은 부분적으로 변형된 일반형을 썼고, 분수 초가 없고 <code>DateTime</code> 인수는 <code>IConvertible</code> 과부하에 바인딩되어 하위 초 정밀도와 <code>DateTimeKind</code>를 잃습니다. 이제는 원트 트랙 ( "O") 형식을 작성하고, 진드기에 정확하고, 친절하고 오프셋. accessors는 두 형태를 읽었습니다, 그러나:</p>
@@ -7723,7 +7723,7 @@ ValueTask TriggersInError(IScheduler scheduler, JobKey jobKey, CancellationToken
 <td>오류로보고</td>
 </tr>
 </tbody></table>
-<p>스케줄링 파일에서 무시-duplicates와 지시어를 처리하고, XML과 JSON 플러그인 모두에서 덮어쓰기-data 턴을 덮어쓰지 않고, 덮어쓰는 지시어를 처리한다.</p>
+<p>XML과 JSON 플러그인 모두 일정 파일의 처리 지시문에 <code>ignore-duplicates</code>가 있고 <code>overwrite-existing-data</code>가 없으면 덮어쓰기를 비활성화합니다.</p>
 <blockquote class="warn">
 <p>경고 beta.1는 베타.1에 한 라이너를 거부, <code>options.Scheduling.IgnoreDuplicates = true</code> 혼자 <code>OptionsValidationException</code>와 함께 시작 실패. <code>OverwriteExistingData = false</code> 추가의 작업은 동일한 의미와 함께 작동한다. <code>OverwriteExistingData = true</code>를 추가하면 제거하십시오. 그 쌍이 이제 거부됩니다.</p>
 </blockquote>
@@ -8070,7 +8070,7 @@ static bool IsUnrestricted(string field) =&gt; field is "*" or "?";</code></pre>
 +     .UsingJobData(x =&gt; x.InjectedString, "Hello")
 +     .UsingJobData(x =&gt; x.InjectedBool, true)
   );</code></pre>
-<p>속성의 이름이며, 값은 속성 유형이 있어야하므로 문자열 속성에 대한 잘못된 값 (문자 속성에 대한 <code>int</code>) 또는 다른 작업의 속성이 컴파일되지 않습니다.</p>
+<p>키는 속성 이름이며 값은 속성 타입과 일치해야 합니다. <code>string</code> 속성에 <code>int</code> 값을 주거나 다른 작업의 속성을 지정하면 컴파일되지 않습니다.</p>
 <p>컴파일러가 작업 데이터가 기록될 때 규칙을 룰 수 없는 것은, 키가 작업 공장의 조회를 통해 동일한 속성으로 다시 리드를 확인하여 거절됩니다. Rejected:</p>
 <ul>
 <li>공공 세터가없는 재산, 또는 둥지가 된 경로;</li>
@@ -8533,7 +8533,7 @@ scheduler.ListenerManager.AddJobListener(runningJobs);</code></pre>
 </tr>
 <tr>
 <td>대시보드</td>
-<td>IQuartzApiClient.Query<strong>Cluster</strong>Nodes(name, CancellationToken), <code>/quartz/cluster</code>의 클러스터 페이지</td>
+<td>IQuartzApiClient.QueryClusterNodes(name, CancellationToken), <code>/quartz/cluster</code>의 클러스터 페이지</td>
 </tr>
 </tbody></table>
 <p>schema가 변경되지 않고 쓰기가 없습니다. 체크 인 루프가 이미 유지됩니다.</p>
@@ -8756,7 +8756,7 @@ scheduler.ListenerManager.AddJobListener(runningJobs);</code></pre>
 <td><code>SelectTriggersToAcquire</code>이 이미 <code>TriggerAcquisitionCriteria.ExcludedJobTypeNames</code>를 나타낸지 여부. <code>false</code>에 기본값; <code>StdAdoDelegate</code>는 <code>true</code>를 반환합니다.</td>
 </tr>
 </tbody></table>
-<p><code>ExcludedJobTypeNames</code>를 무시하면 노드가 제외된 작업 유형이 될 것입니다. 그래서 <code>AdoJobStoreBase</code>는 인수가 반환된 작업 유형 이름에 의해 제외된 후보자를 삭제하는 백스톱을 유지합니다. <code>true</code>를 반환하는 데 delegate는 신뢰와 backstop은 건너 뛰는 것입니다. 당신은 상급 <code>StdAdoDelegate</code> 및 override <code>GetSelectNextTriggerToAcquireSql</code>을 exclusion 측면에서 결합하지 않는 진술을 가진, 과도한 filtersAcquisitionJobTypeExclusions는 거짓으로 돌아갑니다, 또는 예외는 아무 것도 시행됩니다.</p>
+<p><code>ExcludedJobTypeNames</code>를 무시하면 제외 대상 작업까지 실행되므로 <code>AdoJobStoreBase</code>는 트리거를 확보할 때 읽은 작업 타입 이름으로 제외 대상을 한 번 더 걸러냅니다. 델리게이트가 <code>true</code>를 반환하면 이 검사를 생략합니다. <code>StdAdoDelegate</code>의 하위 클래스에서 <code>GetSelectNextTriggerToAcquireSql</code>을 재정의하면서 제외 조건을 넣지 않는다면 <code>FiltersAcquisitionJobTypeExclusions</code>를 <code>false</code>로 재정의하세요. 생략하면 어느 쪽에서도 제외 규칙을 적용하지 않습니다.</p>
 <p>행동 노트:</p>
 <ul>
 <li><code>StdAdoDelegate.SelectTriggersForJob</code>은 작업의 트리거 키, 그 후에 세트에 대한 <code>SelectTriggers</code>, 대신 각 트리거를 별도로 읽습니다. 트리거와 그들의 순서는 동일합니다.</li>
@@ -8994,7 +8994,7 @@ Console.WriteLine($"{failed.TotalCount} triggers need attention");</code></pre>
 </ul>
 <p>다른 delegate 변경, 모든 <code>StdAdoDelegate</code> 하위 클래스에 의해 상속:</p>
 <ul>
-<li><a href="#/quartz-4.x/how-tos/dialect-delegate#paging">Paging</a>. ANSI OFFSET 이외의 행 제한 ... FETCH NEXT, override <strong>ApplyPaging(sql, takeLimited)</strong> (항구가 부과) 및 AddPagingParameters(cmd, Skip, <code>take</code>Limited)(이중; 건너뛰고 테이크아웃). 두 항목이 다른 순서의 매개 변수를 이름을 지정할 때, 위치 공급자가 문 순서에 바인딩 된 이후, <code>MySQLDelegate</code>와 <code>SQLiteDelegate</code>는 LIMIT에 대한 ... OFFSET. 이름은 새로운 공공 <code>AdoConstants.ParameterPageSkip</code> 및 AdoConstors.ParameterpageTake입니다. 감사합니다.</li>
+<li>페이징에 ANSI <code>OFFSET … FETCH NEXT</code> 이외의 구문을 사용한다면 절을 추가하는 <code>Apply<a href="#/quartz-4.x/how-tos/dialect-delegate#paging">Paging</a>(sql, takeLimited)</code>과 매개변수를 바인딩하는 <code>AddPagingParameters(cmd, skip, take, takeLimited)</code>을 재정의하세요. <code>skip</code>과 <code>take</code>는 <code>int</code>입니다. 위치 기반 공급자는 SQL에 나오는 순서대로 바인딩하므로 매개변수 순서가 다르면 둘 다 재정의해야 합니다. <code>MySQLDelegate</code>와 <code>SQLiteDelegate</code>의 <code>LIMIT … OFFSET</code> 구현이 예입니다. 새 공개 상수는 <code>AdoConstants.ParameterPageSkip</code>과 <code>AdoConstants.ParameterPageTake</code>입니다.</li>
 <li><strong>AdditionalLikeWildcards</strong>은 <code>%</code> 및 <code>_</code>를 넘어 방언 <code>LIKE</code> 와일드 카드 목록 : <code>""</code> <code>StdAdoDelegate</code>, <code>"["</code> <code>SqlServerDelegate</code>. T-SQL은 <code>[</code>을 캐릭터 클래스로 읽습니다. <code>?nameContains=[a-z]</code>은 SQL Server 및 Sybase 및 다른 곳에서 클래스에 의해 일치합니다. <code>[</code>는 믿을 수 없을 수 없습니다. <code>PostgreSQL</code>는 아무것도 전에 탈출을 거부하지만 와일드 카드 또는 자체. <code>EscapeSqlLikeWildcards</code>은 추가 문자를 가지고 하중을 가지고 있습니다. 1-argument 형태는 표준 3을 탈출합니다.</li>
 <li><code>IDbAccessor</code> 값 변환의 boolean 쌍은 Oracle의 <code>GetDbBooleanValue</code> / <code>GetBooleanFromDbValue</code>를 overridable 유지한다. 날짜/시간 및 시간 경전 변환은 얼어붙습니다, 선호하는 양극 생동감 SQL는 <code>LAST_CHECKIN_TIME</code>와 <code>CHECKIN_INTERVAL</code>에 똑똑하게 하다; 3.x는 그런 과도한 것에 관하여 경고했습니다. <code>DATETIME</code>를 저장하는 데이터베이스는 <code>IDriverDelegate</code>을 직접 구현합니다.</li>
 <li><code>UpdateTriggerStateFromOtherStateWithNextFireTime</code>은 <code>virtual</code>이며, 다른 모든 문 발급 회원과 같습니다. 트리거에 대한 잠금없는 취득 경로의 주장입니다. 첨가제.</li>
@@ -9069,7 +9069,7 @@ await scheduler.ResetTriggersFromErrorState(GroupMatcher&lt;TriggerKey&gt;.Group
 <li><code>Matchers</code>과 per-type 공장 모두 빌드 매커 - <code>Matchers</code>을 참조하는 항목 포인트입니다. 유형의 공장이 비교; <code>Matchers</code>의 루트는 값으로 걸립니다. <a href="#/quartz-4.x/migration-guide#matchers-is-the-entry-point-combinators-are-extensions">↗ Matchers는 입장 점입니다; 결합자는 연장입니다</a></li>
 </ul>
 <h2 id="trigger-states-are-typed-on-the-driver-delegate">더 큰 국가는 운전사 delegate에 타자를 칩니다</h2>
-<p>8een <code>IDriverDelegate</code> 회원은 문자열로 트리거 상태를 가져 왔습니다 (<code>AdoConstants.State*</code> 상수), 그래서 태풍 또는 스왑 된 <code>newState</code>/<code>oldState</code> 컴파일 및 일치하지 않는 행. 그들은 지금 <code>StoredTriggerState</code>를 가지고. 그것은 모든 저장소이 그것을 사용했기 때문에 Quartz에 살고 있습니다. <code>RAMJobStore</code>는 그것 (그것의 개인적인 <code>InternalTriggerState</code>는 사라집니다)에 있는 그것의 트리거를 지키고, 주문 <code>IJobStore</code>는 역시 할 수 있습니다.</p>
+<p><code>IDriverDelegate</code>의 멤버 18개는 트리거 상태를 <code>AdoConstants.State*</code> 중 하나인 <code>string</code>으로 받아서, 오타가 있거나 <code>newState</code>와 <code>oldState</code>를 바꿔도 컴파일은 되지만 일치하는 행이 없었습니다. 이제 <code>StoredTriggerState</code>를 받습니다. 모든 저장소가 사용하므로 <code>Quartz.Extensibility</code>에 정의되어 있습니다. <code>RAMJobStore</code>도 기존 비공개 <code>InternalTriggerState</code> 대신 이 타입으로 트리거를 관리하며 사용자 정의 <code>IJobStore</code>에서도 사용할 수 있습니다.</p>
 <p>저장 상태를 끄는 선행은 "그것 실행"으로 보고 <code>TriggerState</code>는 공개된다:</p>
 <pre data-lang="csharp"><code>TriggerState reported = TriggerStateResolver.Resolve(stored, isExecuting);</code></pre>
 <p><code>Resolve</code>은 <code>None &gt; Error &gt; Paused &gt; Executing &gt; Blocked &gt; Complete &gt; Normal</code>를 적용합니다. 모든 내장 저장소은 그것을 사용하므로 ADO 저장소이 무엇인지보고 할 수 있는 맞춤 저장소이 있습니다.</p>
@@ -9351,7 +9351,7 @@ quartz.jobStore.type = Quartz.Impl.AdoJobStore.LocalTransactionJobStore, Quartz<
 <li>공개: <code>Clustered</code>, <code>SupportsPersistence</code> 및 <code>EstimatedTimeToReleaseAndAcquireTrigger</code>, <code>IJobStore</code> 회원이기 때문에.</li>
 </ul>
 <p>저장 자체가 내부이므로 <code>protected</code> 목록은 해머가 아닌 포트링 노트입니다. <a href="#/quartz-4.x/migration-guide#the-ado-net-store-is-a-store-not-a-base-class">↗ ADO.NET 저장소은 기본 클래스가 아닌 저장소입니다</a></p>
-<p>예상시간ToReleaseAndAcquireTrigger는 <code>IJobStore</code>에서 밀리 초의 긴, 그래서 모든 저장소에 시간 팬입니다. 스케줄러 스레드는 수면에서 빼냅니다. <code>70</code> 반환된 저장 <code>TimeSpan.FromMilliseconds(70)</code>, Not <code>TimeSpan</code>.fromTicks.</p>
+<p><code>IJobStore</code>와 모든 구현에서 <code>EstimatedTimeToReleaseAndAcquireTrigger</code>는 밀리초 단위의 <code>long</code>에서 <code>TimeSpan</code>으로 바뀌었습니다. 스케줄러 스레드는 대기 시간에서 이 값을 뺍니다. 기존에 <code>70</code>을 반환하던 저장소는 <code>TimeSpan.FromTicks</code> 대신 <code>TimeSpan.FromMilliseconds(70)</code>을 반환하세요.</p>
 <p>저장 대신 <code>IOptions&lt;AdoJobStoreOptions&gt;</code>에서 설정을 읽고 저장 빌더에 설정하십시오.</p>
 <pre data-lang="diff"><code>- var store = new JobStoreTX(...) { Clustered = true, MaxTransientRetries = 5 };
 + services.AddQuartz(q =&gt; q.UsePersistentStore(store =&gt; store.ConfigureStore(options =&gt;
@@ -9573,7 +9573,7 @@ quartz.jobStore.type = Quartz.Impl.AdoJobStore.LocalTransactionJobStore, Quartz<
 - bool blocked = AdoConstants.StatePausedBlocked == status.Status;
 + StoredTriggerHeader? status = await Delegate.SelectTriggerHeader(conn, triggerKey, cancellationToken);
 + bool blocked = status.State == StoredTriggerState.PausedBlocked;</code></pre>
-<p>그것은 저장소를 사용<code>TriggerState</code>, 보고 <code>TriggerState</code>하지, resuming 해야 합니다 <code>PausedBlocked</code>에서 <code>Paused</code>Blockd.</p>
+<p>재개할 때 <code>PausedBlocked</code>와 <code>Paused</code>를 구분해야 하므로 외부에 보고되는 <code>TriggerState</code> 대신 <code>StoredTriggerState</code>를 사용합니다.</p>
 <p><code>FiredTriggerQuery</code>은 doc의 의견으로, 지금 말 그대로 유지: FIRED_TRIGGERS는 비행에서 실행 당 한 줄을 보유, 모든 콜러는 유지 보수 패스 (복각, 클러스터 실패, 차단 상태 체크) 그들 모두를 볼 수 있어야합니다.</p>
 <h2 id="the-initialization-seams-are-context-records">초기화 솔기는 context 레코드입니다</h2>
 <p>ADO.NET 저장소는 건설 후 세 가지를 초기화합니다. 모든 세 가지는 현재 상황에 따라 기록되며, 모든 스케줄러의 이름 <code>SchedulerName</code>을 호출합니다.</p>
@@ -9712,7 +9712,7 @@ quartz.jobStore.type = Quartz.Impl.AdoJobStore.LocalTransactionJobStore, Quartz<
 <p>두 개의 배송 된 진술은 다음과 같습니다.</p>
 <ul>
 <li><code>MySQLDelegate</code>의 불 검사는 <code>FORCE INDEX</code> 힌트를 무제한 청소를 유지. 그것은 전에 그것을 잃었다, 힌트와 행 제한이 1 초기 반환을 공유했기 때문에.</li>
-<li><code>MySQLDelegate</code>의 두 가지 불 힌트 이름 IDX_..._T_NFT_ST, 인수 인덱스, IDX_... _T_NFT _ST_MISFIRE. 청소 및 계산하는 방식을 필터 <code>SCHED_NAME</code> 및 <code>TRIGGER_STATE</code>는 다음_FIRE_TIME의 범위, 다음_FIRE _ TIME ASC, PRIORITY DESC의 순서, <code>MISFIRE_INSTR</code>을 재시동적으로 확인합니다. 인수 지수의 모양입니다. <code>(SCHED_NAME, MISFIRE_INSTR, NEXT_FIRE_TIME, TRIGGER_STATE)</code>는, 추구를 멈추는 <code>&lt;&gt;</code>와 두 번째 열을 비교합니다. 다른 방언의 최적화자는 이미 취득 지수를 선택; MySQL의 hint는 그것을 방지. 5,000로우 백로를 가진 100,000리더 테이블에, 청소는 15,561 버퍼 풀에서 129로 읽었으며, 모든 불 핸들러 패스에서 실행되는 계산 엿보입니다. 4,594에서 8 (<a href="https://github.com/quartznet/quartznet/issues/3608">#3608</a>). 어떤 방언에 남아 있지 않은 리더가없는 IDX_..._T_NFT_ST_MISFIRE는 더 이상 생성되지 않습니다. 잘못된 인덱스가 떨어졌습니다. <a href="#/quartz-4.x/migration-guide#the-misfire-index-is-dropped-optional">↗ misfire 인덱스가 떨어졌다 (옵션)</a></li>
+<li><code>MySQLDelegate</code>의 두 실행 누락 힌트는 <code>IDX_…_T_NFT_ST_MISFIRE</code> 대신 트리거 확보 인덱스인 <code>IDX_…_T_NFT_ST</code>를 지정합니다. 일괄 검사와 개수 조회 모두 <code>SCHED_NAME</code>과 <code>TRIGGER_STATE</code>에는 동등 조건을, <code>NEXT_FIRE_TIME</code>에는 범위 조건을 적용하고 <code>NEXT_FIRE_TIME ASC, PRIORITY DESC</code>로 정렬한 뒤 <code>MISFIRE_INSTR</code>를 추가로 검사합니다. 이 구조는 확보 인덱스에 맞습니다. 실행 누락 인덱스 <code>(SCHED_NAME, MISFIRE_INSTR, NEXT_FIRE_TIME, TRIGGER_STATE)</code>는 두 번째 열의 <code>&lt;&gt;</code> 비교에서 인덱스 탐색이 멈춥니다. 다른 DB의 옵티마이저는 이미 확보 인덱스를 선택했지만 <code>MySQL</code>은 힌트 때문에 그러지 못했습니다. 트리거 100,000개와 밀린 행 5,000개로 테스트한 결과 일괄 검사의 버퍼 풀 읽기는 15,561회에서 129회로, 누락 처리기 실행마다 수행하는 개수 조회는 4,594회에서 8회로 줄었습니다(<a href="https://github.com/quartznet/quartznet/issues/3608">#3608</a>). 이제 어떤 DB에서도 <code>IDX_…_T_NFT_ST_MISFIRE</code>를 읽지 않아 생성하지 않습니다. <a href="#/quartz-4.x/migration-guide#the-misfire-index-is-dropped-optional">↗ misfire 인덱스가 떨어졌다 (옵션)</a></li>
 </ul>
 <h2 id="the-connection-manager-is-gone">연결 관리자 제거</h2>
 <p><code>IDbConnectionManager</code>, <code>DbConnectionManager</code> 및 <code>DBConnectionManager.Instance</code>는 교체 유형이 없어 제거됩니다. 컨테이너는 <code>IDbProvider</code>s의 등록자입니다. 스케줄러의 공급자는 서비스 키로 스케줄러의 이름을 등록하고 작업 저장소는 하나가 내장되었습니다. (공정 전체 관리자에서 데이터 소스가 서로를 지나치게 공유 한 두 스케줄러 집니다.)</p>
@@ -9779,7 +9779,7 @@ quartz.jobStore.type = Quartz.Impl.AdoJobStore.LocalTransactionJobStore, Quartz<
 <li>변경되지 않음: 레벨은 작업 저장소를 연결하기 만 적용. 애플리케이션에 대한 작업은 트랜잭션의 수준을 사용하고, 그 시작에 대한 저장소 경고를 사용합니다.</li>
 </ul>
 <h2 id="ramjobstore-is-sealed"><code>RAMJobStore</code>이 밀봉됩니다</h2>
-<p><code>RAMJobStore</code>은 <code>sealed</code>이며, 가상의 갔다, <code>GetFiredTriggerRecordId</code>는 개인입니다. 이 방법은 잠금을 유지, 고정 주문에 인덱스를 업데이트하고 잠금을 해제 한 후 청취를 통지, 과도한 유지에 물어 수 없습니다. 행동을 추가하려면 새로운 <code>Quartz.Impl.DelegatingJobStore</code>에서 포장하십시오.</p>
+<p><code>RAMJobStore</code>는 <code>sealed</code>로 변경되고 <code>virtual</code> 멤버가 사라졌으며 <code>GetFiredTriggerRecordId</code>는 private이 되었습니다. 내부 메서드는 잠금을 유지한 상태로 일정한 순서에 따라 인덱스를 갱신한 뒤 잠금을 풀고 리스너에 알립니다. 재정의 메서드에 이러한 규칙을 강제할 수 없기 때문입니다. 동작을 추가하려면 새 <code>Quartz.Impl.DelegatingJobStore</code>로 감싸세요.</p>
 <pre data-lang="diff"><code>- public class SlowJobStore : RAMJobStore
 + public sealed class SlowJobStore : DelegatingJobStore
   {
@@ -10109,7 +10109,7 @@ public sealed class BusAwareJobFactory(IServiceProvider provider, LateBound&lt;I
 </ul>
 <blockquote class="warn">
 <p>3.x, <code>Quartz.Serialization.Json.Triggers</code> 및 <code>Quartz.Serialization.Json.Calendars</code>의 3.x <strong>Newtonsoft</strong> serializer를 포트링하는 것은 Newtonsoft 패키지의 네임스페이스였습니다. 4.x에서 <code>Quartz.Serialization.SystemTextJson.*</code>는 System.Text.Json의이며, Newtonsoft의 <code>Quartz.Serialization.Newtonsoft.Triggers</code> 및 <code>Quartz.Serialization.Newtonsoft.Calendars</code>입니다.</p>
-<p>사용 하는 3.x Newtonsoft serializer는 Quartz으로 변경 됩니다. 직렬화. 시스템텍스트Json.Triggers는 시스템.Text.Json 기본 클래스에 대해 컴파일, 다음 overrides에 실패, <code>Utf8JsonWriter</code>와 <code>JsonElement</code> 대신 <code>JsonWriter</code> 및 <code>JObject</code>. Newtonsoft Base에 유지하십시오. Newtonsoft 유형이 핵심 네임스페이스에서 이동했습니다. <a href="#/quartz-4.x/migration-guide#newtonsoft-types-moved-out-of-the-core-namespaces">↗ Newtonsoft 유형은 핵심 네임스페이스에서 이동</a></p>
+<p>3.x Newtonsoft 직렬화 도구의 <code>using</code>을 <code>Quartz.Serialization.SystemTextJson.Triggers</code>로 바꾸면 <code>System.Text.Json</code> 기본 클래스에 연결되지만 재정의한 메서드에서 컴파일 오류가 발생합니다. <code>JsonWriter</code>와 <code>JObject</code> 대신 <code>Utf8JsonWriter</code>와 <code>JsonElement</code>가 필요하기 때문입니다. 기존 Newtonsoft 기본 클래스를 유지하세요. <a href="#/quartz-4.x/migration-guide#newtonsoft-types-moved-out-of-the-core-namespaces">↗ Newtonsoft 유형은 핵심 네임스페이스에서 이동</a></p>
 </blockquote>
 <h2 id="the-scheduler-and-the-job-store-speak-the-same-verbs">스케줄러와 작업 저장소는 같은 동사를 말합니다</h2>
 <p><code>IJobStore</code>은 이제 <code>IScheduler</code>의 동사 (스케일/Add/Delete/Get)를 사용하며, 대신 Store/Remove/Retrieve를 사용합니다. 작업 저장소를 구현하는 경우, 이름을 변경합니다. <code>IScheduler</code>의 통화는 비공식적입니다.</p>
@@ -10222,7 +10222,7 @@ public sealed class BusAwareJobFactory(IServiceProvider provider, LateBound&lt;I
 <ul>
 <li>일반적인 <code>replace: true</code> 케이스에는 각 레코드의 이름을 가지고 있습니다 : <code>AddJobOptions.Replacing</code>, <code>ScheduleJobOptions.Replacing</code>, <code>AddCalendarOptions.Replacing</code> 및 <code>AddCalendarOptions.ReplacingAndUpdatingTriggers</code> - 일반적인 경우 5 개의 짧은 핸드를 참조하십시오. <a href="#/quartz-4.x/migration-guide#five-shorthands-for-the-common-case">↗ 일반적인 경우 5 개의 단축키</a></li>
 <li><code>AddJobOptions</code>과 <code>AddCalendarOptions</code>는 Quartz 네임스페이스에 있으며 <code>IJobStore</code>는 너무 걸립니다. 저장은 동일한 옵션이 있습니다. <code>IScheduler</code>는 <code>AddJobOptions.StoreNonDurableWhileAwaitingScheduling</code>를 저장하기 전에 적용하므로 저장소은 <code>Replace</code>만 읽습니다. <a href="#/quartz-4.x/migration-guide#the-store-takes-the-same-options">↗ 저장소이 같은 옵션을 가지고</a></li>
-<li>둘 다 readonly 기록 구조이고, 모수는 <code>AddJobOptions options = default</code>, <code>AddJobOptions? options = null</code> 아닙니다: <code>default</code>는 항상 의미하지 않는 무슨입니다. 더 이상 <code>options ??= new()</code>를 저장하지 않습니다.</li>
+<li>둘 다 <code>readonly record struct</code>입니다. 매개변수는 <code>AddJobOptions? options = null</code> 대신 <code>AddJobOptions options = default</code>입니다. 인수를 생략하면 원래부터 <code>default</code>의 의미였으므로 저장소에서 <code>options ??= new()</code>를 호출할 필요가 없습니다.</li>
 </ul>
 <pre data-lang="diff"><code>- await scheduler.AddJob(job, null);
 + await scheduler.AddJob(job);
@@ -10457,7 +10457,7 @@ public sealed class BusAwareJobFactory(IServiceProvider provider, LateBound&lt;I
 </tbody></table>
 <ul>
 <li><code>false</code>에서는 스케줄러 목록제 이벤트가 발생하지 않습니다. 그래서 더 이상 국가 변경과 같은 모습이 없습니다. Awaiting call sites compile unchanged; no-op pauses notices에 대한 보청기에 의존하는 <code>ISchedulerListener</code> 만.</li>
-<li>HTTP에 이러한 엔드 포인트는 빈 몸에 <code>200 OK</code>에 응답; 그들은 지금 대답 {"응용": bool} 단일 키 양식과 {"그룹에 대 한: [...]} 그룹 - 매퍼 양식에 대 한. 신체를 무시한 클라이언트는 비범죄가 아니지만 4.0-preview 서버가 이러한 통화에 던지는 4.0-final <code>HttpScheduler</code>는 이전 서버가 결코 보내지 않도록하기 때문에, 오래된 서버를 읽습니다. 서버를 이전 또는, 그 원격 클라이언트로 업그레이드하십시오.</li>
+<li>이 HTTP 엔드포인트들은 기존에 빈 본문과 <code>200 OK</code>를 반환했습니다. 이제 단일 키 요청에는 <code>{"applied": bool}</code>, 그룹 매처 요청에는 <code>{"groups": [...]}</code>를 반환합니다. 본문을 무시하는 클라이언트에는 영향이 없습니다. 4.0 정식 버전의 <code>HttpScheduler</code>는 4.0 미리 보기 서버가 보내지 않는 본문을 읽으려다 예외를 던집니다. 서버를 원격 클라이언트보다 먼저 또는 동시에 업그레이드하세요.</li>
 </ul>
 <h2 id="a-set-of-keys-pauses-resumes-or-resets-in-one-call">키 패러져 세트, 이력서 또는 한 통화로 재설정</h2>
 <p><code>IScheduler</code> 및 <code>IJobStore</code>는 키 세트뿐만 아니라 하나의 키 또는 그룹 매커를 가지고 있으므로 forty 트리거는 하나의 호출, forty (및 데이터베이스 저장소에, 금지 거래 및 forty 스케줄링 신호) :</p>
@@ -10602,7 +10602,7 @@ List&lt;TriggerKey&gt; calledOff = await scheduler.UnscheduleJobs(GroupMatcher&l
 + List&lt;TriggerKey&gt; reset = await scheduler.ResetTriggersFromErrorState(matcher);   // IScheduler member</code></pre>
 <p><code>QueryTriggers</code> 이상의 기본 인터페이스 멤버이며 키 세트 <code>ResetTriggersFromErrorState</code>이므로 다른 곳에서는 변경이 필요하지 않으며, 하나의 문에 저장 할 수 있습니다.</p>
 <ul>
-<li><code>IScheduler</code>를 보유하는 코드는 변경되지 않습니다. 콘크리트 스케줄러(<code>HttpScheduler</code>, <code>StdScheduler</code>)가 필요한 변수(<code>IScheduler</code>) 스케줄러로 입력합니다.ResetTriggersFromErrorState(matcher)를 C#가 구현 유형에 기본 인터페이스 멤버를 적용하지 않기 때문에,</li>
+<li><code>IScheduler</code>로 선언한 코드는 그대로입니다. 구체적인 스케줄러 타입(<code>HttpScheduler</code>, <code>StdScheduler</code>)으로 선언한 변수에는 <code>((IScheduler) scheduler).ResetTriggersFromErrorState(matcher)</code>가 필요합니다. C#에서는 구현 타입을 통해 기본 인터페이스 멤버를 직접 호출할 수 없기 때문입니다.</li>
 <li>확장이 된대로 여전히 두 개의 왕복 여행입니다 : <code>TriggerState.Error</code> 및 그룹에 필터링 된 목록, 다음 키 세트 재설정. 그 중 실패 트리거는 다음 통화를 기다립니다.</li>
 </ul>
 <h2 id="one-wire-contract-and-its-enums-have-names">1개의 철사 계약 및 그것의 enums에는 이름이 있습니다</h2>
@@ -10717,7 +10717,7 @@ List&lt;TriggerKey&gt; calledOff = await scheduler.UnscheduleJobs(GroupMatcher&l
 <li><code>500</code>은 수행하지 않습니다. 통화자는 행동 할 수 없으며 서버 내부를 노출합니다.</li>
 <li>몸이 없는 한 <code>400</code>은 API가 아닙니다. 쿼리 매개 변수는 틀을 바인딩하지 못하게 엔드포인트에 도달 할 수 없습니다.</li>
 </ul>
-<h2 id="durations-are-timespans-wherever-they-are"><code>TimeSpans</code>, 즉 그들은</h2>
+<h2 id="durations-are-timespans-wherever-they-are">모든 기간 값에 <code>TimeSpan</code> 사용</h2>
 <p>3개의 내구 멤버들은 트리거 바디 <code>"repeatIntervalTimeSpan": "120.02:30:59.9990000"</code>과 달리 전체 밀리 초를 계산하고 밀리 초 미만의 모든 것을 떨어뜨렸습니다.</p>
 <table>
 <thead>
@@ -11029,7 +11029,7 @@ List&lt;TriggerKey&gt; calledOff = await scheduler.UnscheduleJobs(GroupMatcher&l
 <td><code>QuartzDashboardOptions.SchedulerAuthorizationPolicy</code> (새로운, <code>null</code>)</td>
 </tr>
 </tbody></table>
-<p>왼손잡이, 아무것도 변경하지 않습니다: API는 RequireAuthorization(...)에 의해 보호되고, 지도로 덮인 그룹에, 그리고 <code>QuartzDashboardOptions.AuthorizationPolicy</code>에 의하여 대쉬보드에 의하여 대쉬 보드.</p>
+<p><code>null</code>로 두면 기존 동작을 유지합니다. API는 애플리케이션이 매핑된 그룹에 지정한 <code>RequireAuthorization(…)</code>으로, 대시보드는 <code>QuartzDashboardOptions.AuthorizationPolicy</code>로 보호됩니다.</p>
 <p>하나, Quartz 통화 <code>IAuthorizationService.AuthorizeAsync(user, new SchedulerResource(name), policy)</code>, ASP.NET 코어의 자원 기반 허가를 설정합니다. 애플리케이션은 <code>AuthorizationHandler&lt;TRequirement, SchedulerResource&gt;</code>를 작성합니다. Quartz 통화 입력 또는 클레 이름 규칙이 없습니다.</p>
 <ul>
 <li>문제 세부 사항이있는 API 답변 <code>403</code>, 스케줄러 조회 전에 결정, 그래서 <code>404</code>는 호출자가에 대해 묻을 수 있다고 응답합니다. 그것은 <code>GET {ApiPath}/schedulers</code>을 호출자가 행동 할 수 있는 것을 필터링합니다.</li>
@@ -11133,7 +11133,7 @@ List&lt;TriggerKey&gt; calledOff = await scheduler.UnscheduleJobs(GroupMatcher&l
 </tr>
 </tbody></table>
 <ul>
-<li><strong>DbMetadata</strong>: <code>UseGenericDatabase</code>의 설명 과부하는 <code>Func&lt;DbMetadata&gt;</code> 새로운 DbMetaData { ... }를 돌려줍니다. Quartz 파생물 <code>DbBinaryType</code> (<code>Enum.Parse</code> of DbBinerTypeName against <code>ParameterDbType</code>) 및 <code>ParameterDbTypeProperty</code> (GetProperty (<code>ParameterDbType</code>ProPERtyName) 매개변수Type); 그 4개의 속성은 공개 및 변경되지 않습니다.</li>
+<li><code>DbMetadata</code>를 설명하는 <code>UseGenericDatabase</code> 오버로드는 <code>new DbMetadata { … }</code>를 반환하는 <code>Func&lt;DbMetadata&gt;</code>를 받습니다. Quartz는 <code>ParameterDbType</code>을 대상으로 <code>DbBinaryTypeName</code>에 <code>Enum.Parse</code>를 적용해 <code>DbBinaryType</code>을 구하고, <code>ParameterType</code>에서 <code>GetProperty(ParameterDbTypePropertyName)</code>를 호출해 <code>ParameterDbTypeProperty</code>를 구합니다. 해당 공개 속성 네 개는 그대로 유지됩니다.</li>
 <li><strong>TriggerFiredBundle</strong>는 <code>scheduledFireTimeUtc</code> 및 <code>previousFireTimeUtc</code>를 컴파일하는 8 위치 구성기를 잃었습니다. 사용자 정의 작업 저장소 <code>TriggerFired</code>는 <code>new TriggerFiredBundle { JobDetail = …, Trigger = …, Recovering = …, FireTimeUtc = …, ScheduledFireTimeUtc = …, PreviousFireTimeUtc = …, NextFireTimeUtc = … }</code>를 작성합니다. <code>Calendar</code> 만 선택 사항입니다.</li>
 <li><strong>XmlSchedulingDataProcessorPlugin</strong>: 그것의 배열된 <code>JobFile</code> 종류 및 <code>JobFiles</code>, <code>FileNames</code>, <code>ScanInterval</code>, <code>FailOnFileNotFound</code>, <code>FailOnSchedulingError</code>, <code>Name</code> 및 <code>Scheduler</code>는 내부 — 2개의 스케줄링 자료 플러그인이 1개의 표면이 있습니다. <a href="#/quartz-4.x/migration-guide#the-two-scheduling-data-plugins-have-one-surface">↗ 2개의 스케줄링 데이터 플러그인에는 1개의 표면이 있습니다</a></li>
 <li><strong>SchedulingDataValidationException.ValidationExceptions</strong>는 <code>IReadOnlyList&lt;Exception&gt;</code>, <code>List&lt;Exception&gt;</code>가 아닙니다.</li>
@@ -11541,7 +11541,7 @@ if (CronExpression.TryParseWithHash(userInput, "nightly-cleanup", out CronExpres
 }
 
 CronExpression local = new CronExpression("0 H H(0-7) * * ?", null);   // compiles now</code></pre>
-<p><code>ParseWithHash</code>는 표현을 읽고 파스가처럼 변형 된 것을 <code>FormatException</code>을 던졌습니다. <code>CronExpression.ResolveHash</code>는 해결 된 문자열을 반환하며 변경되지 않습니다.</p>
+<p><code>ParseWithHash</code>는 표현식을 읽고 형식이 잘못되면 <code>Parse</code>와 마찬가지로 <code>FormatException</code>을 던집니다. 해석된 문자열을 반환하는 <code>CronExpression.ResolveHash</code>는 변경되지 않았습니다.</p>
 <h3 id="the-derived-calendars-declare-the-equality-they-implement">파생된 달력은 그들이 실행하는 평등을 선언합니다</h3>
 <p><code>AnnualCalendar</code>, <code>CronCalendar</code>, <code>DailyCalendar</code>, <code>HolidayCalendar</code>, <code>MonthlyCalendar</code> 및 <code>WeeklyCalendar</code>는 각각 <code>IEquatable&lt;X&gt;</code>을 선언하고 <code>public bool Equals(X obj)</code>은 <code>BaseCalendar</code>의 항상 행해지는 만큼 무효 인수가 필요합니다. 기존 통화 컴파일.</p>
 <p>모든 6은 <code>sealed</code>입니다. <code>BaseCalendar</code>에서 자신의 파생물의 달력은 열리게됩니다. <code>?</code>을 <code>Equals</code> 매개 변수에 추가하십시오. 배송 된 구현은 <code>sealed</code>입니다 . <a href="#/quartz-4.x/migration-guide#the-shipped-implementations-are-sealed">↗ 배송된 구현이 밀봉됩니다</a></p>
@@ -12318,7 +12318,7 @@ public interface ITriggerConfigurator&lt;TJob&gt; : ITriggerConfigurator where T
 </tr>
 </tbody></table>
 <ul>
-<li><code>n</code> i<code>n</code> <code>WithSimpleSchedule(i, n)</code>는 트리거의 자신의 반복Cou<code>n</code>t입니다. with<code>RepeatCount</code>는 그것을 가지고 있으므로 <code>n + 1</code> 번 실행을 붙입니다. 영원히 반복하기 위해 그것을 오릅니다.</li>
+<li><code>WithSimpleSchedule(i, n)</code>의 <code>n</code>은 <code>WithRepeatCount</code>가 받는 트리거의 <code>RepeatCount</code>입니다. 최초 실행을 포함해 총 <code>n + 1</code>번 실행됩니다. 생략하면 무기한 반복합니다.</li>
 <li><code>IScheduler.ScheduleJob&lt;TJob&gt;(trigger, configure)</code>은 컨테이너의 <code>q.ScheduleJob&lt;TJob&gt;(...)</code>의 런타임 트윈이며, 같은 방법을 이름을 붙입니다. <code>configure</code>에서 다른 작업은 <code>ForJob</code>를 통해 트리거 포인트를 갖게됩니다. <code>JobBuilder</code>를 사용하는 네이터:</li>
 </ul>
 <pre data-lang="csharp"><code>// at start-up, in AddQuartz
@@ -12332,7 +12332,7 @@ ITrigger trigger = TriggerBuilder.Create()
 
 await scheduler.ScheduleJob&lt;ReportJob&gt;(trigger);</code></pre>
 <ul>
-<li><code>TriggerBuilder&lt;TJob&gt;.Key</code>는 키가 트리거의 정체성을보고, JobBuilder&lt;Tjob&gt;.<code>Key</code>가, 그래서 트리거와 동의해야 할 코드는 키를 읽을 수 있습니다. 작업 빌더와는 달리, 아무도 지명되었을 때 생성 된 키 빌드 ()를 유지: 빌드 후 두 번 동일한 트리거를 제공, 그리고 키는 빌드 ()는 <code>null</code>보다 키는보고.</li>
+<li><code>TriggerBuilder&lt;TJob&gt;.Key</code>는 <code>JobBuilder&lt;TJob&gt;.Key</code>처럼 식별자를 제공하므로 다른 코드에서 트리거 키를 확인할 수 있습니다. 작업 빌더와 달리 이름을 생략하면 <code>Build()</code>가 생성한 키를 유지합니다. 두 번 빌드해도 같은 트리거가 만들어지고 <code>Build()</code> 이후 <code>Key</code>는 <code>null</code> 대신 생성된 키를 반환합니다.</li>
 </ul>
 <h2 id="day-selection-on-dailytimeintervalschedulebuilder"><code>DailyTimeIntervalScheduleBuilder</code>의 Day selection</h2>
 <p>두 <code>OnDaysOfTheWeek</code> 하중 초과는 C# 13 params 수집, 그래서 두 개의 호출 모양 컴파일:</p>
@@ -12619,7 +12619,7 @@ x.OnDaysOfTheWeek(daysFromConfiguration);                   // still fine</code>
 </tr>
 </tbody></table>
 <ul>
-<li><code>TimeRange</code>는 Quartz 네임스페이스에서 시작과 끝의 readonly 레코드 구조입니다. A <code>(start, end)</code> 튜플은 위 작품의 할당을 부정적으로 변환합니다. 범위를 유지 하는 변수는 <code>TimeRange</code>, not <code>ValueTuple</code>, 그래서 유형 값과 비교: 캘린더.<code>TimeRange</code> == new <code>TimeRange</code><code>(start, end)</code>.</li>
+<li><code>Quartz</code> 네임스페이스의 <code>TimeRange</code>는 <code>Start</code>와 <code>End</code>로 구성된 <code>readonly record struct</code>입니다. <code>(start, end)</code> 튜플은 암시적으로 변환되므로 위와 같이 대입할 수 있습니다. 범위를 보관하는 변수의 타입은 <code>ValueTuple</code>이 아닌 <code>TimeRange</code>이므로 <code>calendar.TimeRange == new TimeRange(start, end)</code>처럼 타입을 명시해 비교하세요.</li>
 <li><code>"HH:MM:SS:mmm"</code> 문자열 형식 (밀리 초 전에 대장관을 나타냅니다) 사라집니다. .NET에서 다른 것은 그것을 파 즈.</li>
 <li><code>InvertTimeRange</code>, <code>GetTimeRangeStartingTimeUtc</code> 및 <code>GetTimeRangeEndingTimeUtc</code>는 변경되지 않습니다.</li>
 <li>더 이상 생성자는 <code>TimeProvider</code>을 가지고; 그것은 단지 범위를 종료하기 전에 시작 확인하는 것을 사용.</li>
@@ -12786,7 +12786,7 @@ weekends.AddExcludedDay(DayOfWeek.Friday);</code></pre>
 if (jobException?.InnerException is ImportFailed failure) { … }</code></pre>
 <p><code>JobExecutionException</code>이 두 번 감싸지 않는 예외는 <code>JobExecutionException</code> → <code>JobExecutionProcessException</code> → 예외입니다. 두 노선을 모두 처리하는 리스너는 <code>InnerException</code>을 알 수 있기 때문에 알아냅니다.</p>
 <h2 id="the-two-exceptions-moved-out-of-quartz-core"><code>Quartz.Core</code>에서 두 예외로 이동했습니다</h2>
-<p><code>JobExecutionProcessException</code> 및 <code>JobInstantiationException</code>, Quartz의 유일한 공공 유형. 코어, <code>SchedulerException</code> (their base), JobExecutIONException 및 <code>SchedulerConfigException</code> 옆에 Quartz으로 이동. <code>Quartz.Core</code>의 아무것도 지금 공개됩니다.</p>
+<p><code>Quartz.Core</code>의 유일한 공개 타입인 <code>JobExecutionProcessException</code>과 <code>JobInstantiationException</code>은 기본 클래스 <code>SchedulerException</code> 및 <code>JobExecutionException</code>, <code>SchedulerConfigException</code>이 있는 <code>Quartz</code> 네임스페이스로 이동했습니다. 이제 <code>Quartz.Core</code>에는 공개 타입이 없습니다.</p>
 <pre data-lang="diff"><code>- using Quartz.Core;
 -
 - public ValueTask SchedulerError(string msg, SchedulerException cause, CancellationToken ct = default)
@@ -13058,7 +13058,7 @@ if (jobException?.InnerException is ImportFailed failure) { … }</code></pre>
 <li><code>ObjectAlreadyExistsException.JobKey</code> / <code>.TriggerKey</code> 추가 : 메시지 전용에서 작업 세부 사항이나 트리거 및 <code>null</code>를 복용하는 생성자에 의해 설정된 충돌 정체성. 메시지는 변경되지 않습니다.</li>
 <li><strong>SchedulingDataValidationException derives from SchedulerException</strong>, not <code>System.Exception</code>, 그래서 <code>catch (SchedulerException)</code> 주위에 로딩 XML 또는 JSON 스케줄링 파일을 지금 잡아. <code>catch (Exception)</code> 및 <code>catch (SchedulingDataValidationException)</code>는 비공식.</li>
 <li><code>JobExecutionProcessException</code> 및 <code>JobInstantiationException</code>는 Quartz로 이동했습니다. <a href="#/quartz-4.x/migration-guide#the-two-exceptions-moved-out-of-quartz-core">↗ Quartz.Core에서 두 예외로 이동했습니다</a></li>
-<li><code>SchedulerConstants</code>는 정적 클래스이며, 구조가 아닙니다. 일정한 참조는 변경되지 않습니다.</li>
+<li><code>SchedulerConstants</code>는 <code>struct</code>에서 <code>static class</code>로 변경되었습니다. 상수 참조 방식은 동일합니다.</li>
 <li><code>TimeSpanParseRuleAttribute</code>은 공개. 구성의 베어 번호가 <code>TimeSpan</code>로 읽는 방법을 말한다.</li>
 <li><strong>Quartz.Util.DictionaryExtensions 제거.</strong></li>
 <li><code>Quartz.Util.ObjectExtensions</code>은 내부입니다. <code>AssemblyQualifiedNameWithoutVersion()</code>는 Quartz의 blob 및 유형 이름의 철사 철근, 일반적인 돕기 아닙니다.</li>
@@ -13189,7 +13189,7 @@ if (jobException?.InnerException is ImportFailed failure) { … }</code></pre>
 <li><code>AdoJobStoreBase.LockTriggerAccess</code> / <code>.LockStateAccess</code> 제거. <code>SchedulerLock.TriggerAccess</code> / <code>.StateAccess</code>를 사용하십시오.</li>
 <li><strong>ADO 저장소은 한 번 실패를보고, 둥지 수준 당 한 번.</strong> 공급자 예외는 여전히 가동을 naming <code>JobPersistenceException</code>에서 감싸이고, 그러나 다시 감싸지 않습니다, 그래서 deliberate 실패 (<code>The job (…) referenced by the trigger does not exist.</code>, <code>Calendar cannot be removed if it is referenced by a trigger!</code>, <code>ObjectAlreadyExistsException</code>)는 외침에 자체로 도달합니다. 3.x는 가동 (<code>Couldn't store trigger '…' for '…' job: The job (…) …</code>)로 그것을 접힙니다. 배열된 메시지의 텍스트에 일치하는 코드는 내부 메시지를 지금 읽습니다; <code>catch (JobPersistenceException)</code> 및 HTTP API의 매핑은 비범합니다.</li>
 <li>저장 작업이 <code>OperationCanceledException</code>을 제기, <code>JobPersistenceException</code> 포장 하나. 잠금 및 거래 롤을 다시 유지하고 <code>Unexpected runtime exception</code> 또는 <code>Failed to obtain DB connection</code>보고보다 잠금을 해제 할 수 없습니다. 콜러의 자체 토큰이 취소되지 않는 동안 <code>OperationCanceledException</code>이 제기됩니다.</li>
-<li><strong>데이터베이스가 뒤로 돌아갈 거래는 드라이버가 호출하는 것을 망설입니다.</strong> <code>AdoJobStoreBase.IsTransient</code>는 또한 <code>40002</code>를 제외하고 SQLSTATE 클래스 <code>40</code>를 retries, 그래서 Firebird는 충돌을 작성 (<code>40001</code>) 그리고 <code>MySQL</code> <code>1213</code> <code>MySql</code>에 deadlock.Data는 SQL Server의 1205 및 SQLite의 <code>BUSY</code>와 같은 재향 군인입니다. Retries는 <code>MaxTransientRetries</code>와 <code>TransientRetryInterval</code>에 의해 경계됩니다. <code>IsTransient</code>는 여전히 전체적인 verdict를 대체합니다.</li>
+<li>드라이버의 오류 명칭과 무관하게 데이터베이스가 롤백한 트랜잭션을 재시도합니다. <code>AdoJobStoreBase.IsTransient</code>는 <code>40002</code>를 제외한 SQLSTATE 클래스 <code>40</code>도 재시도합니다. Firebird 쓰기 충돌(<code>40001</code>)과 <code>MySql.Data</code>의 <code>MySQL</code> <code>1213</code> 교착 상태도 SQL Server의 1205, SQLite의 <code>BUSY</code>처럼 처리됩니다. <code>MaxTransientRetries</code>와 <code>TransientRetryInterval</code>로 제한하며 <code>IsTransient</code>를 재정의하면 판단 로직 전체를 대체합니다.</li>
 <li><code>AdoJobStoreOptions.TxIsolationLevelSerializable</code>은 <code>TransactionIsolationLevel</code>, <code>IsolationLevel?</code>입니다. - 격리 레벨이 고립 수준입니다. <a href="#/quartz-4.x/migration-guide#the-isolation-level-is-an-isolation-level">↗ 고립 수준이 고립 수준입니다</a></li>
 <li><strong>AdoJobStoreOptions.CommandTimeout 추가.</strong> 저장 문제, 잠금 핸들러 포함, <code>DriverDelegateContext.CommandTimeout</code> 및 <code>LockHandlerContext.CommandTimeout</code>를 통해 모든 문에 바인딩합니다. 각 공급자의 기본값을 유지하지 마십시오. 3.22의 <code>quartz.jobStore.commandTimeout</code> (milliseconds) 번역; <code>0</code> ("provider default") 4.x가 비례적인 타임아웃을 거부하기 때문에, 설치하지 않는지도를 설정합니다.</li>
 <li><code>AdoJobStoreOptions.LockWaitWarningThreshold</code> 추가: 작업 저장소 잠금을 가져 오는 방법 긴 하나 시도는 경고 <strong>3716</strong>이 기록되기 전에 실행 될 수있다, 한 번 인수 당. 기본값 30 초; <code>null</code>가 꺼져, 0은 거부됩니다. 그것은 단지 보고; <code>CommandTimeout</code> 또는 <code>SelectWithLockSql</code>의 대기 시간 대기. 3.x 키가 없습니다. Gone이 연결하여 잠금을 해제하십시오. <a href="#/troubleshooting#a-lock-held-by-a-connection-that-is-gone">↗ Gone이 연결에 의해 잠금을 해제합니다</a></li>
@@ -13209,7 +13209,7 @@ if (jobException?.InnerException is ImportFailed failure) { … }</code></pre>
 <li>Oracle 드라이버 설명 <code>DbBinaryTypeName = "Blob"</code>. ODP.NET은 <code>Raw</code>을 인서트로 사용했으며 2000 바이트에서 작업 데이터 맵을 캡; Oracle에 도달하는 두 가지 방법 모두 <code>BLOB</code>을 작성합니다.</li>
 <li><code>IDbConnectionManager</code> / <code>DbConnectionManager</code> 제거. <a href="#/quartz-4.x/migration-guide#the-connection-manager-is-gone">↗ 연결 관리자 제거</a></li>
 <li><code>DbMetadataFactory</code>은 내부입니다. <code>UseGenericDatabase</code>의 메타데이터 공장을 통해 드라이버를 설명합니다.</li>
-<li><code>DbProvider.PropertyDbProvider</code> 및 <code>.DbProviderResourceName</code> 제거; 아무것도 이러한 보호 된 consts를 읽으십시오.</li>
+<li><code>DbProvider.PropertyDbProvider</code>와 <code>.DbProviderResourceName</code>은 사용되지 않던 <code>protected const</code>이므로 제거되었습니다.</li>
 </ul>
 <p><strong>Lock handlers</strong></p>
 <ul>
@@ -13224,7 +13224,7 @@ if (jobException?.InnerException is ImportFailed failure) { … }</code></pre>
 <li><code>ILockHandler.Shutdown(CancellationToken)</code>은 아무것도하지 않는 기본 인터페이스 회원으로 추가, 그래서 기존 핸들러는 구현하지 필요가 없습니다 — 잠금 핸들러가 열릴 때 말했다. <a href="#/quartz-4.x/migration-guide#a-lock-handler-is-told-when-to-close-what-it-opened">↗ 자물쇠 핸들러가 열릴 때 말했다</a></li>
 <li><code>LockHandlerContext</code>은 <code>TimeProvider</code>, <code>CommandTimeout</code>, <code>LockWaitWarningThreshold</code>를 운반합니다. <code>DbLockHandler</code>는 <code>protected TimeProvider</code>로 시계를 노출하고, 두 줄 자물쇠 핸들러가 그것을 다시 꺼냅니다, 그래서 재기 실제 대기없이 테스트 할 수 있습니다. 임계 값은 <code>DbLockHandler</code> 로그가 경고 3716 이전에 실행될 수 있는 얼마나 긴 인수가 되었는지입니다.</li>
 <li><code>DbLockHandler.LockSql</code> (W<code>Sql</code>) 및 <code>InsertSql</code>는 생성자에 의해 설정된 get-only입니다. <a href="#/quartz-4.x/migration-guide#the-semaphores-are-lock-handlers">↗ semaphores는 lock handlers입니다</a></li>
-<li><code>DbLockHandler.PrepareCommand</code> / <code>.AddCommandParameter</code>는 보호되므로, 하위 클래스는 AdoUtil이 불가능한 개인 보호 된 AdoUtil을 구현할 수 있습니다. <a href="#/quartz-4.x/migration-guide#sealed-and-internalized-types">밀봉 및 내부화 된 유형</a>.</li>
+<li><code>DbLockHandler.PrepareCommand</code>와 <code>.AddCommandParameter</code>가 <code>protected</code>로 변경되어 하위 클래스에서 <code>ExecuteSql</code>을 구현할 수 있습니다. 이전에는 <code>private protected AdoUtil</code> 때문에 불가능했습니다. <a href="#/quartz-4.x/migration-guide#sealed-and-internalized-types">↗ 밀봉 및 내부화 된 유형</a></li>
 <li><code>SelectForUpdateLockHandler.MaxRetry</code> / <code>.RetryPeriod</code>는 <code>init</code>-만입니다. 객체 초기화기에 설정하십시오. <code>quartz.jobStore.lockHandler.maxRetry</code> / <code>.retryPeriod</code>는 여전히 그들을 도달합니다.</li>
 <li><code>UpdateRowLockHandler.RetryPeriod</code> 추가. 그것의 백 오프는 <code>quartz.jobStore.lockHandler.retryPeriod</code>를 무시 한 고정 된 1 초였다; 기본은 여전히 1 초입니다.</li>
 </ul>
@@ -13232,7 +13232,7 @@ if (jobException?.InnerException is ImportFailed failure) { … }</code></pre>
 <ul>
 <li><code>IDriverDelegate</code> 트리거 상태는 <code>StoredTriggerState</code>입니다. <a href="#/quartz-4.x/migration-guide#trigger-states-are-typed-on-the-driver-delegate">↗ 더 큰 국가는 운전사 delegate에 타자를 칩니다</a></li>
 <li><code>…FromOtherStates</code> 회원은 2 개 또는 3 개 고정 된 오래된 상태 매개 변수 대신 <code>IReadOnlyCollection&lt;StoredTriggerState&gt;</code>를 취합니다.</li>
-<li><code>FiredTriggerRecord</code>, <code>RecoverMisfiredJobsResult</code>, <code>DriverDelegateContext</code>는 밀봉된 기록입니다. <a href="#/quartz-4.x/migration-guide#the-driver-delegate-speaks-in-records">↗ 드라이버 delegate가 레코드</a></li>
+<li><code>FiredTriggerRecord</code>, <code>RecoverMisfiredJobsResult</code>, <code>DriverDelegateContext</code>는 <code>sealed record</code>입니다. <a href="#/quartz-4.x/migration-guide#the-driver-delegate-speaks-in-records">↗ 드라이버 delegate가 레코드</a></li>
 <li><code>DelegateInitializationArgs</code>은 <code>DriverDelegateContext</code>이고 <code>InstanceName</code>는 <code>SchedulerName</code>입니다. <a href="#/quartz-4.x/migration-guide#the-initialization-seams-are-context-records">↗ 초기화 솔기는 context 레코드입니다</a></li>
 <li><code>ITriggerPersistenceDelegate.Initialize</code>는 <code>TriggerPersistenceDelegateContext</code>를 사용합니다. <a href="#/quartz-4.x/migration-guide#the-initialization-seams-are-context-records">↗ 초기화 솔기는 context 레코드입니다</a></li>
 <li><code>DriverDelegateContext.InitString</code>은 <code>TriggerPersistenceDelegates</code>로 대체했습니다. <a href="#/quartz-4.x/migration-guide#the-trigger-family-interfaces-are-read-models">↗ 트리거 가족 인터페이스는 모델을 읽습니다</a></li>
@@ -14464,7 +14464,7 @@ TypeLoaderOptions</code></pre>
 </tr>
 <tr>
 <td>rc.1</td>
-<td>상태 검사 보고서는 마지막으로 체크 인이 <code>QuartzHealthCheckOptions.ClusterCheckinTolerance</code> (<code>3</code>) 배 자신의 간격보다 오래 된 클러스터 노드에 대해 설명합니다. <code>null</code> 또는 <code>0</code>은 쿼리를 건너 뛰습니다. un<strong>clustered</strong> Scheduler는 물어지지 않습니다.</td>
+<td>클러스터 노드의 마지막 체크인 이후 경과 시간이 자체 주기에 <code>QuartzHealthCheckOptions.ClusterCheckinTolerance</code>(기본값 <code>3</code>)를 곱한 시간을 넘으면 상태 검사에서 <code>Degraded</code>를 보고합니다. <code>null</code> 또는 0이면 조회를 건너뛰며 클러스터에 속하지 않는 스케줄러는 검사하지 않습니다.</td>
 <td><a href="#/quartz-4.x/migration-guide#the-health-check-reports-the-state-it-found">상태 검사에서 관측한 상태 보고</a></td>
 </tr>
 <tr>

@@ -103,7 +103,7 @@ protected void AddCommandParameter(DbCommand command, string paramName, object? 
 <p>과부하가 공급자 별 유형 또는 크기가 없습니다: 자물쇠 문은 2개의 끈을 묶습니다.</p>
 <p><code>public</code>과 unsealed 모두, <code>TimeProvider</code>에 대기 그래서 retries는 테스트할 수 있습니다:</p>
 <ul>
-<li><strong>UpdateRowLockHandler</strong> — UPDATE {0}LOCKS SET LOCK_NAME = LOCK_NAME WHERE SCHED_NAME = @schedulerName AND LOCK_NAME= @lockName, Retried <code>RetryCount</code> 시간 (기본값으로 보호되는 가상, 2) 시도 사이에 <code>RetryPeriod</code>, 업데이트된 경우 행을 삽입. <code>SqlServerMemoryOptimizedUpdateRowLockHandler</code>는 (SNAPSHOT) 힌트를 추가하고 재량 계산을 5로 올리십시오. 그것은 table_sqlServerMOT.sql에 대한 핸들러입니다. 메모리 최적화 <code>QRTZ_LOCKS</code>는 <code>UPDLOCK,ROWLOCK</code> 힌트를 저장 자체 SQL Server 핸들을 거부합니다.</li>
+<li><code>UpdateRowLockHandler</code>는 <code>UPDATE {0}LOCKS SET LOCK_NAME = LOCK_NAME WHERE SCHED_NAME = @schedulerName AND LOCK_NAME = @lockName</code>을 실행합니다. <code>RetryPeriod</code> 간격으로 <code>RetryCount</code>회(<code>protected virtual</code>, 기본값 2) 재시도하며 갱신된 행이 없으면 삽입합니다. <code>SqlServerMemoryOptimizedUpdateRowLockHandler</code>는 <code>WITH (SNAPSHOT)</code> 힌트를 추가하고 재시도 횟수를 5로 늘립니다. <code>tables_sqlServerMOT.sql</code>의 메모리 최적화 <code>QRTZ_LOCKS</code>는 기본 SQL Server 처리기의 <code>UPDLOCK,ROWLOCK</code> 힌트를 허용하지 않으므로 이 처리기를 사용합니다.</li>
 <li><strong>SelectForUpdateLockHandler</strong> — <code>SELECT * FROM {0}LOCKS … FOR UPDATE</code>, <code>PostgreSqlSelectForUpdateLockHandler</code>의 방언 변형으로.</li>
 </ul>
 <p><code>DbLockHandler</code>는 <code>RequiresConnection</code>를 <code>true</code>로 수정하므로 <code>conn</code>는 절대 null이 없습니다.</p>

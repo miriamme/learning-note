@@ -56,7 +56,7 @@ IJobDetail job = JobBuilder.Create&lt;DumbJob&gt;()
    Console.Error.WriteLine("Instance " + key + " of DumbJob says: " + jobSays + ", and val is: " + myFloatValue);
  }
 } </code></pre>
-<p>만약 당신이 지속 가능한 작업 저장소 (이 튜토리얼의 작업 저장소 섹션에서 처리) 당신은 작업 데이터지도에서 어떤 것을 결정하는 데 도움이되어야, 그것은 직렬화되기 때문에, 그들은 따라서 클래스 버전 문제로 머리가된다. 분명히 표준 .NET 유형은 매우 안전해야하지만 그 이상은 어떤 시간 누군가가 직렬화 된 인스턴스를 가지고있는 클래스의 정의를 변경, 관심은 호환성을 파괴하지 않는 것을 가지고있다.</p>
+<p>이 튜토리얼의 <code>JobStore</code> 절에서 설명하는 영구 <code>JobStore</code>를 사용한다면 <code>JobDataMap</code>에 어떤 값을 넣을지 신중히 결정하세요. 저장할 객체는 직렬화되므로 클래스 버전이 바뀌면 호환성 문제가 생길 수 있습니다. 표준 .NET 타입은 대체로 안전하지만 그 외의 클래스는 이미 직렬화한 인스턴스가 있다면 클래스 정의를 변경할 때 호환성이 깨지지 않도록 주의해야 합니다.</p>
 <p>선택적으로, 당신은 <code>AdoJobStore</code> 및 <code>JobDataMap</code>를 모드로 넣을 수 있습니다. primitives 및 문자열은지도에 저장 될 수 있으므로 나중에 직렬화 문제의 가능성을 제거하십시오.</p>
 <p><code>JobDataMap</code>의 키의 이름과 일치하는 작업 클래스에 대한 설정 액세스 권한을 추가하면 Quartz의 기본 <code>JobFactory</code> 구현은 작업이 즉시 처리 될 때 설정자를 호출합니다. 따라서 실행 방법 내에서지도에서 값을 명시적으로 얻을 필요가 방지. 이 기능을 사용자 정의 <code>JobFactory</code>을 사용할 때 기본적으로 유지하지 않습니다.</p>
 <p>트리거는 <code>JobDataMaps</code>이 그들과 관련있을 수 있습니다. 이 경우, 여러 개의 트리거에 의해 일정한/재포 된 사용을 위해 일정한/재피되는 작업에 저장되는 작업이 있지만, 각 독립적 인 트리거 실행으로 다른 데이터 입력으로 작업에 공급하고 싶습니다.</p>
@@ -104,18 +104,18 @@ IJobDetail job = JobBuilder.Create&lt;DumbJob&gt;()
 <li>속성과 <code>JobDataMap</code>의 자신의 세트와 각각 - 그리고 그들에게 모든 스케줄러를 추가.</li>
 </ul>
 <p>예를 들어, IJob 인터페이스를 "<code>SalesReportJob</code>"이라고 구현하는 클래스를 만들 수 있습니다. 작업은 코드가 될 수 있습니다. 매개 변수가 전송 (<code>JobDataMap</code>) 을 통해 판매 보고서가 기반해야 판매 사람의 이름을 지정합니다. 해당 작업에 입력한 <code>JobDataMaps</code>에 지정된 "Joe"와 "Mike"가 있는 "<code>SalesReportForJoe</code>"와 "<code>SalesReportForMike</code>"와 같은 작업의 다수 정의 (<code>JobDetails</code>)를 만들지도 모릅니다.</p>
-<p>트리거 불이 있을 때, <code>JobDetail</code> (instance 정의) 그것은 적재되고, 작업 클래스는 Scheduler에 구성된 <code>JobFactory</code>를 통해 즉석을 나타냅니다. 기본적으로 <code>JobFactory</code>는 Activator.<code>CreateInstance</code>를 사용하여 작업 클래스의 기본 생성기를 호출하고, <code>JobDataMap</code>의 키 이름을 일치시키는 클래스의 setter 속성을 호출하려고합니다. Application's IoC 또는 DI container produce/initialize job 인스턴스를 가지고 있는 것과 같은 작업을 수행하기 위해 <code>JobFactory</code>의 자체 구현을 만들 수 있습니다.</p>
+<p>트리거 불이 있을 때, <code>JobDetail</code> (instance 정의) 그것은 적재되고, 작업 클래스는 Scheduler에 구성된 <code>JobFactory</code>를 통해 즉석을 나타냅니다. 기본적으로 <code>JobFactory</code>는 <code>Activator.CreateInstance</code>를 사용하여 작업 클래스의 기본 생성기를 호출하고, <code>JobDataMap</code>의 키 이름을 일치시키는 클래스의 setter 속성을 호출하려고합니다. Application's IoC 또는 DI container produce/initialize job 인스턴스를 가지고 있는 것과 같은 작업을 수행하기 위해 <code>JobFactory</code>의 자체 구현을 만들 수 있습니다.</p>
 <p>"Quartz는 "작업 정의"또는 "<code>JobDetail</code> 인스턴스"로 각 저장 <code>JobDetail</code>를 참조하고 "작업 인스턴스"또는 "작업 정의의 인스턴스"로 각 실행 작업을 참조합니다. 보통 "job"이라는 단어를 사용한다면 우리는 이름의 정의 또는 <code>JobDetail</code>를 참조하고 있습니다. 우리가 작업 인터페이스를 구현하는 클래스에 참조 할 때, 우리는 일반적으로 용어 "작업 유형"을 사용합니다.</p>
 <h2 id="job-state-and-concurrency">Job State 및 Concurrency</h2>
 <p>이제 작업의 상태 데이터 (aka <code>JobDataMap</code>) 및 통화에 대한 추가 메모가 있습니다. Quartz의 행동에 영향을 미치는 작업 클래스에 추가 할 수 있는 몇 가지 속성이 있습니다.</p>
-<p><strong>DisallowConcurrentExecution</strong>은 주어진 작업 정의 (그것은 주어진 일 종류에 뜻합니다)의 다수 예를 실행하지 않는 Quartz에게 (그것은 현재로 Quartz을 말하는 일 종류에 추가될 수 있는 특성입니다. 그 안에 말씀을 전하고, 매우 신중하게 선택되었다. 이전 섹션에서 예를 들어, "<code>SalesReportJob</code>"이 속성이 있다면, "SalesREportForJoe"의 하나 예시가 주어진 시간에 실행할 수 있지만, "Sales ReportForMike"의 인스턴스와 동시 실행할 수 있습니다. constraint는 인스턴스 정의 (<code>JobDetail</code>)에 따라 작업 클래스의 인스턴스에 있지 않습니다. 그러나, 그것은 결정 (Quartz의 디자인) 클래스 자체에 수행 속성을 가지고, 그것은 종종 클래스가 코딩하는 방법에 차이를 만들 수 있기 때문에.</p>
-<p><strong>PersistJobDataAfterExecution</strong>은 실행 후 <code>JobDetail</code>의 <code>JobDataMap</code>의 저장된 복사본을 업데이트하기 위해 Quartz을 말하는 작업 클래스에 추가 될 수있는 속성입니다 () 방법 완료 (일부로 작업ExecutionException을 던지면), 같은 동일한 작업 (<code>JobDetail</code>)의 다음 실행은 원래 저장 값보다 오히려 업데이트 된 값을받습니다. <strong>DisallowConcurrentExecution</strong> 속성처럼, 이것은 작업 클래스 인스턴스가 아닌 작업 클래스 인스턴스에 적용되지만, 종종 클래스가 코드 (예를 들어 'statefulness')가 실행 방법 내에서 코드에 의해 명시적으로 'under 서둘러'되어야하는지 (예를 들어, 'statefulness'는).</p>
+<p>작업 클래스에 <code>DisallowConcurrentExecution</code> 특성을 추가하면 Quartz는 특정 작업 정의에 속한 여러 인스턴스를 동시에 실행하지 않습니다. 여기서 기준은 작업 정의입니다. 앞의 예에서 <code>SalesReportJob</code>에 이 특성을 붙이면 <code>SalesReportForJoe</code>는 한 번에 한 인스턴스만 실행할 수 있지만 <code>SalesReportForMike</code>와는 동시에 실행할 수 있습니다. 즉 제한은 작업 클래스의 인스턴스가 아닌 <code>JobDetail</code> 단위로 적용됩니다. 다만 동시 실행 가능 여부가 클래스 구현에 영향을 주므로 Quartz는 클래스에 이 특성을 표시하도록 설계했습니다.</p>
+<p>작업 클래스의 <code>PersistJobDataAfterExecution</code> 특성은 Execute()가 끝날 때 <code>JobExecutionException</code>이 발생했더라도 Quartz가 <code>JobDetail</code>에 저장된 <code>JobDataMap</code>을 갱신하도록 합니다. 다음에 같은 작업(<code>JobDetail</code>)을 실행할 때는 최초 저장값 대신 갱신된 값을 받습니다. <code>DisallowConcurrentExecution</code>과 마찬가지로 적용 단위는 작업 정의이며 작업 클래스의 개별 인스턴스가 아닙니다. Execute에서 상태 유지를 명시적으로 고려하는 등 구현 방식에 영향을 주므로 특성은 클래스에 붙입니다.</p>
 <p><strong>PersistJobDataAfterExecution</strong> 속성을 사용하는 경우 <strong>DisallowConcurrentExecution</strong> 속성을 사용하여 강하게 고려해야하며, 가능한 혼란 (자세한 조건)을 방지하기 위해 동일한 작업 (<code>JobDetail</code>)의 두 인스턴스가 동시 실행될 때 저장되었습니다.</p>
 <h2 id="other-attributes-of-jobs">기타 작업의 특성</h2>
 <p><code>JobDetail</code> 객체를 통해 작업 인스턴스에 정의 할 수 있는 다른 속성의 빠른 요약입니다.</p>
 <ul>
 <li>내구성 - 작업이 비 내구성이 있다면, 스케줄러에서 자동으로 삭제됩니다. 더 이상 어떤 활성 트리거와 관련된. 다른 말에서는 비 위험 작업은 트리거의 존재에 의해 경계 된 수명이 있습니다.</li>
-<li><strong>RequestsRecovery</strong> - 작업 "복구 복구"가면, 그것은 스케줄러 (즉, 프로세스가 충돌 내에서 실행되는 경우, 또는 기계가 차단됩니다)의 '하드 폐쇄'의 시간 동안 실행됩니다, 그 다음 스케줄러가 다시 시작될 때 재 컴파일됩니다. 이 경우 <code>JobExecutionContext</code>.Recovering 속성은 true로 반환됩니다.</li>
+<li><strong>RequestsRecovery</strong> - 작업 "복구 복구"가면, 그것은 스케줄러 (즉, 프로세스가 충돌 내에서 실행되는 경우, 또는 기계가 차단됩니다)의 '하드 폐쇄'의 시간 동안 실행됩니다, 그 다음 스케줄러가 다시 시작될 때 재 컴파일됩니다. 이 경우 <code>JobExecutionContext.Recovering</code> 속성은 true로 반환됩니다.</li>
 </ul>
 <h2 id="jobexecutionexception">JobExecutionException</h2>
 <p>마지막으로, 우리는 IJob.Execute(..) 메소드의 몇 가지 세부 사항을 알려야합니다. 실행 방법에서 던져야 하는 예외의 유일한 유형은 <code>JobExecutionException</code>입니다. 이 때문에, 'try-catch' 블록을 사용하여 실행 방법의 전체 내용을 일반적으로 감싸야합니다. 작업이 처리 될 수 있는 예외를 원하는대로 스케줄러의 다양한 지시를 제공하도록 작업이 가능한 작업이 가능한 작업으로 문서에 대한 문서를 찾는 데도 시간이 걸립니다.</p>

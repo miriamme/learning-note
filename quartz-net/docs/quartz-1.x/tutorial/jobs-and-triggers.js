@@ -17,8 +17,8 @@ registerDocument("/quartz-1.x/tutorial/jobs-and-triggers", {
 <p>많은 작업 스케줄러는 일과 트리거의 분리되지 않습니다. 일부 작은 작업 식별자와 함께 '작업'을 간단히 실행 시간 (또는 일정) 정의합니다. 다른 사람은 <code>Quartz.NET</code>의 일과 트리거 목표의 조합 같이 다량 입니다. Java를 위한 Quartz 개발 동안, Quartz 팀은 일정과 그 일정에 수행 할 작업 사이의 분리를 만드는 감각을 결정했습니다. 이것은 많은 혜택을 얻고 있습니다.</p>
 <p>예를 들어, 작업은 트리거의 독립적 인 작업 스케줄러에서 생성하고 저장 할 수 있으며 많은 트리거는 동일한 작업과 관련 될 수 있습니다. 이 느슨한 코업의 또 다른 이점은 그들의 관련 트리거가 만료된 후에 스케줄러에서 남아있는 일을 구성하는 능력입니다, 그래서 나중에 재개 될 수 있다, 그것을 재 정의하지 않고. 또한, 관련 작업을 재 정의하지 않고 트리거를 수정하거나 교체 할 수 있습니다.</p>
 <h2 id="identifiers">Identifiers</h2>
-<p>작업 및 트리거는 <code>Quartz.NET</code> 스케줄러에 등록되어 있는 것과 같이 이름을 식별합니다. 작업과 트리거는 또한 당신의 일을 조직하고 나중에 정비를 위한 종류로 트리거를 카테고리로 낙관할 수 있는 '그룹'로 둘 수 있습니다. 작업의 이름 또는 트리거는 그룹 내에서 고유해야 합니다 - 또는 다른 단어, 작업의 진정한 식별자 또는 트리거의 이름은 이름 + 그룹입니다. 작업 또는 트리거 'null'의 그룹을 떠날 경우 지정된 <code>SchedulerConstants</code>.<code>DefaultGroup</code>를 가지고와 동일합니다.</p>
-<p>이제는 작업과 트리거가 무엇인지에 대한 일반적인 아이디어가 있습니다. 제 3과 제 3과 제 4과 제 4과제에 대해 더 많은 정보를 얻을 수 있습니다. 트리거에 대해 더 알아보기 <a href="#/quartz-1.x/tutorial/more-about-jobs">↗ 3강 · 작업과 JobDetail 자세히 보기</a> <a href="#/quartz-1.x/tutorial/more-about-triggers">↗ 4강 · 트리거 자세히 보기</a></p>
+<p>작업 및 트리거는 <code>Quartz.NET</code> 스케줄러에 등록되어 있는 것과 같이 이름을 식별합니다. 작업과 트리거는 또한 당신의 일을 조직하고 나중에 정비를 위한 종류로 트리거를 카테고리로 낙관할 수 있는 '그룹'로 둘 수 있습니다. 작업의 이름 또는 트리거는 그룹 내에서 고유해야 합니다 - 또는 다른 단어, 작업의 진정한 식별자 또는 트리거의 이름은 이름 + 그룹입니다. 작업 또는 트리거 'null'의 그룹을 떠날 경우 지정된 <code>SchedulerConstants.DefaultGroup</code>를 가지고와 동일합니다.</p>
+<p>작업과 트리거의 기본 개념을 살펴봤습니다. 3강 작업과 <code>JobDetails</code> 자세히 보기와 4강 트리거 자세히 보기에서 더 알아보세요. <a href="#/quartz-1.x/tutorial/more-about-jobs">↗ 3강 · 작업과 JobDetail 자세히 보기</a> <a href="#/quartz-1.x/tutorial/more-about-triggers">↗ 4강 · 트리거 자세히 보기</a></p>
 `,
   en: `<p>As mentioned previously, you can make .NET component executable by the scheduler simply by making it
 implement the IJob interface. Here is the interface:</p>

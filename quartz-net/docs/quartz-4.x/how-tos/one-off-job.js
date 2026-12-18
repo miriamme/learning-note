@@ -197,12 +197,12 @@ public sealed class Invoicing
 </tbody></table>
 <ul>
 <li>대기 후 트리거의 다음 최종 완료가 시작됩니다. 트리거를 위해 이미 사라, 역사의 가장 새로운 마지막 줄. 검색 결과를 찾을 수 없음 한국어 사전에 veto, 그리고 건축 할 수없는 작업, 그것을 너무 종료.</li>
-<li><strong>Outcome는 역사 기록이 무엇인지.</strong> <code>JobRunReport.Failed</code>를 보고한 작업은 실패한 것, 즉, 그 threw는; 그것의 <code>Execution.ExceptionMessage</code>는 <code>null</code>이고 그것의 요약은 왜 말합니다.</li>
+<li>이력에는 <code>Outcome</code>이 기록됩니다. 예외를 던지지 않고 <code>JobRunReport.Failed</code>를 보고해도 예외를 던진 작업과 마찬가지로 <code>Failed</code>가 됩니다. 이때 <code>Execution.ExceptionMessage</code>는 <code>null</code>이며 <code>Summary</code>에 이유가 표시됩니다.</li>
 <li>완료된 답변을 처리하면 저장소가 커밋하므로, 한 번의 클릭이 사라질 때.</li>
 <li><code>TimeSpan.Zero</code>은 한 번 봐, <code>Timeout.InfiniteTimeSpan</code>는 제한이 없습니다. 둘 다 시스템 시계를 사용합니다. 토큰은 <code>OperationCanceledException</code>을 던지고 작업을 실행합니다.</li>
 <li>종료가 종료되면 <code>SchedulerException</code>을 종료하면 종료 창이 종료되었습니다.</li>
 <li><strong>Unknown</strong>: 트리거가 unscheduled 또는 그 작업이 삭제되었거나, 대기가 실행 역사없이 스케줄러에서 시작되기 전에 종료되거나, 그 행을 트리밍. <a href="#/quartz-4.x/how-tos/job-outcomes">↗ 작업 결과</a></li>
-<li>Quartz에 의해 건축되지 않은 자신의 스케줄러는 <code>NotSupportedException</code>으로 거부됩니다. Quartz의 밑줄 위에 위임장은 아닙니다.</li>
+<li>Quartz로 구성하지 않은 자체 스케줄러는 <code>NotSupportedException</code>으로 거부됩니다. Quartz 스케줄러를 감싼 <code>DelegatingScheduler</code>는 허용됩니다.</li>
 </ul>
 <h3 id="on-a-cluster">클러스터에</h3>
 <p>실행는 또 다른 노드에서 실행할 수 있습니다. 대기는 데이터베이스와 트리거의 상태에 대한 실행 기록을 읽고, 첫 번째로 200 ms의 출발을 polling하고 5 s로 투수합니다. <a href="#/quartz-4.x/tutorial/job-stores#execution-history-in-the-database">↗ 데이터베이스의 실행 기록</a></p>

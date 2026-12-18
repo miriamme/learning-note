@@ -140,7 +140,7 @@ registerDocument("/quartz-4.x/how-tos/trigger-persistence-delegate", {
 <ul>
 <li>내장 serializers는 대중적이고 밀봉됩니다: derive, override <code>SerializeFields</code>/<code>DeserializeFields</code>는, 기초를 이렇게 붙박이 분야 저장한 모양을 지킵니다.</li>
 <li><code>Quartz.Serialization.Newtonsoft</code>은 동일한 이름 (<code>NewtonsoftJsonSerializerRegistry.AddTriggerSerializer&lt;T&gt;(…)</code>를 통해 <code>UseNewtonsoftJsonSerializer(…)</code>)를 사용하므로 등록을 변경하여 사용자 정의 트리거 포트를 사용합니다.</li>
-<li>작업 데이터는 다릅니다. addJobDataValueType&lt;T&gt;()를 사용하여 <code>JobDataMap</code> 내부의 자체 값 유형 선언하고, 시스템.Text.Json을 위한 q.AddJsonTypeInfoResolver(...)을 지정합니다. 둘 다 쓰기 시간에 undeclared 유형을, 방법을 naming.</li>
+<li><code>JobDataMap</code>에 넣을 사용자 정의 값 타입은 Newtonsoft에서는 <code>AddJobDataValueType&lt;T&gt;()</code>로, <code>System.Text.Json</code>에서는 <code>q.AddJsonTypeInfoResolver(…)</code>로 선언합니다. 두 직렬화 도구 모두 쓰기 시점에 선언되지 않은 타입을 거부하고 필요한 메서드 이름을 알려 줍니다.</li>
 </ul>
 <blockquote class="warn">
 <p>Callback을 가진 <code>UseSystemTextJsonSerializer(configure)</code>를 경고하는 것은 컨테이너에 게시되지 않는 <strong>per-scheduler</strong> 레지스트리를 사용합니다. 콜백이 없다면 컨테이너 전체 레지스트리가 읽습니다. 콜백에 등록 된 serializers는 HTTP 클라이언트에 알려줍니다.</p>
